@@ -783,9 +783,19 @@ try {
   await expect(page.getByTestId('weather-temperature')).toHaveText('14.2°C');
   const weather = page.getByRole('region', { exact: true, name: 'Current weather' });
   await expect(weather.locator('[data-forecast-hour]').first()).toContainText('15.1°C');
-  // The strip holds the next day and a half, not just a few hours, and says where tomorrow starts.
+  // The strip holds the next day and a half, not just a few hours, and labels the first day break.
   expect(await weather.locator('[data-forecast-hour]').count()).toBeGreaterThanOrEqual(36);
-  await expect(weather.locator('[data-forecast-day-break]').first()).toHaveText('Tomorrow');
+  const expectedFirstDayBreak =
+    new Date(hour + 3_600_000).toLocaleDateString('en-CA', { timeZone: 'Europe/Warsaw' }) ===
+    new Date(hour).toLocaleDateString('en-CA', { timeZone: 'Europe/Warsaw' })
+      ? 'Tomorrow'
+      : new Date(hour + 2 * 86_400_000).toLocaleDateString('en-US', {
+          timeZone: 'Europe/Warsaw',
+          weekday: 'short',
+        });
+  await expect(weather.locator('[data-forecast-day-break]').first()).toHaveText(
+    expectedFirstDayBreak,
+  );
   await expect(weather.getByTestId('weather-feels-like')).toHaveText('Feels like 12.6°C');
   await expect(weather.getByTestId('weather-range')).toContainText('High 17.0°C');
   await expect(weather.getByTestId('weather-range')).toContainText('Low 9.0°C');
