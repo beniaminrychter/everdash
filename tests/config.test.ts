@@ -5,14 +5,7 @@ import { defaultCardRows } from '@everdash/contracts/config/cardRows';
 import { validateDashboard } from '@everdash/contracts/config/validate';
 import { isWidget, resolveDashboard } from '@everdash/dashboard/features/dashboard/data/discovery';
 import type { ResolvedWidget } from '@everdash/dashboard/features/dashboard/data/types';
-import {
-  accessorySpan,
-  cardSpan,
-  effectiveSize,
-  gridColumns,
-  widgetSize,
-  widgetSpan,
-} from '@everdash/dashboard/features/dashboard/data/gridLayout';
+import { effectiveSize, widgetSize } from '@everdash/dashboard/features/dashboard/data/gridLayout';
 
 const config = () =>
   defineConfig({
@@ -292,50 +285,6 @@ test('a quarter stays as wide as an accessory tile and collapses when tiles are 
   assert.equal(effectiveSize('half', 576), 'half');
   assert.equal(effectiveSize('half', 575), 'full');
   assert.equal(effectiveSize('full', 320), 'full');
-});
-
-test('widget and accessory column spans come from one function of the container width', () => {
-  assert.equal(gridColumns, 12);
-  assert.deepEqual(
-    (['quarter', 'half', 'full'] as const).map((size) => widgetSpan(size, 1000)),
-    [3, 6, 12],
-  );
-  assert.deepEqual(
-    (['quarter', 'half', 'full'] as const).map((size) => widgetSpan(size, 700)),
-    [4, 6, 12],
-  );
-  assert.deepEqual(
-    (['quarter', 'half', 'full'] as const).map((size) => widgetSpan(size, 600)),
-    [6, 6, 12],
-  );
-  assert.deepEqual(
-    (['quarter', 'half', 'full'] as const).map((size) => widgetSpan(size, 400)),
-    [12, 12, 12],
-  );
-  // Accessory tiles go four, three, two per row.
-  assert.deepEqual([1000, 800, 799, 620, 619, 400].map(accessorySpan), [3, 3, 4, 4, 6, 6]);
-
-  const { cards } = resolveDashboard(
-    defineConfig({
-      views: [
-        {
-          cards: [
-            { type: 'light', entity: 'light.kitchen' },
-            { type: 'clock' },
-            { type: 'value', entity: 'sensor.power', template: 'hero' },
-          ],
-          id: 'home',
-          title: 'Home',
-        },
-      ],
-    }),
-    [],
-  ).views[0];
-
-  assert.deepEqual(
-    cards.map((card) => cardSpan(card, 760)),
-    [4, 4, 12],
-  );
 });
 
 const withCard = (card: Record<string, unknown>) =>

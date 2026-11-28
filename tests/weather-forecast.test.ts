@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { forecastKey, resolveForecastType } from '@everdash/contracts/config/weatherForecast';
+import { resolveForecastType } from '@everdash/contracts/config/weatherForecast';
 import {
   calendarDay,
   forecastDayLabel,
@@ -67,7 +67,6 @@ test('the forecast type an entity offers follows its supported_features bits', (
   // An entity that does not report its features is asked for what the card wants.
   assert.deepEqual(resolveForecastType('daily', undefined), { fellBack: false, type: 'daily' });
   assert.deepEqual(resolveForecastType('hourly', '2'), { fellBack: false, type: 'hourly' });
-  assert.notEqual(forecastKey('weather.home', 'hourly'), forecastKey('weather.home', 'daily'));
 });
 
 test('hourly entries start after now, are sorted and unique, and reach into tomorrow', () => {
@@ -75,17 +74,21 @@ test('hourly entries start after now, are sorted and unique, and reach into tomo
   const now = Date.parse('2026-10-16T20:30:00Z');
   const raw = [
     hour('2026-10-16T23:00:00Z'),
-    hour('2026-10-16T22:00:00Z', { temperature: 12 }),
+    hour('2026-10-16T22:00:00Z', { temperature: 12, condition: 'rainy' }),
     hour('2026-10-16T21:00:00Z', { temperature: 11 }),
     hour('2026-10-16T21:00:00Z', { temperature: 99 }),
     hour('2026-10-16T20:00:00Z', { temperature: 1 }),
+    hour('2026-10-17T00:00:00Z', { temperature: null }),
+    hour('invalid', { temperature: 4 }),
     hour('2026-10-18T20:30:01Z', { temperature: 2 }),
   ];
-  const entries = mapHourlyForecast(raw, now, warsaw);
+  const entries = mapWeather(weather(), raw, now, { timeZone: warsaw }).forecast;
   assert.deepEqual(
     entries.map((entry) => entry.temperature),
     [11, 12, 10],
   );
+  assert.equal(entries[1].condition, 'Rainy');
+  assert.equal(mapWeather(undefined, raw, now).available, false);
   assert.deepEqual(
     entries.map((entry) => [entry.day, entry.dayOffset]),
     [
@@ -291,14 +294,18 @@ test('forecast entries carry the extra fields Home Assistant sends and nothing i
   );
 });
 
-test('forecast responses name the entity and a forecast list', () => {
+test('forecast responses require a list for the requested entity', () => {
   const forecast = [{ datetime: '2026-10-16T13:00:00Z', temperature: 15 }];
-  assert.equal(
+  assert.deepEqual(
     parseForecastResponse({ service_response: { 'weather.home': { forecast } } }, 'weather.home'),
     forecast,
   );
-  assert.throws(
-    () => parseForecastResponse({ service_response: { 'weather.home': {} } }, 'weather.home'),
-    /Forecast unavailable/,
-  );
+  assert.throws(() => parseForecastResponse(null, 'weather.home'), /Invalid weather forecast/);
+  for (const invalid of [
+    { service_response: { 'weather.other': { forecast } } },
+    { service_response: { 'weather.home': { forecast: null } } },
+    { service_response: { 'weather.home': {} } },
+  ]) {
+    assert.throws(() => parseForecastResponse(invalid, 'weather.home'), /Forecast unavailable/);
+  }
 });

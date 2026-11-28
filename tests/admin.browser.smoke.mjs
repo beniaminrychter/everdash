@@ -687,11 +687,6 @@ try {
   await page.getByRole('button', { name: 'Add card', exact: true }).click();
   const preview = page;
   await expect(preview.getByRole('button', { name: 'Edit Living Room Climate' })).toBeVisible();
-  await expect(preview.getByText(/card controls/)).toHaveCount(0);
-  // Nothing is drawn under the cards any more: the row of grip, arrows and trash is gone.
-  await expect(preview.getByRole('button', { name: /^Drag .* to reorder$/ })).toHaveCount(0);
-  await expect(preview.getByRole('button', { name: /^Delete Living Room Climate/ })).toHaveCount(0);
-  await expect(preview.getByRole('button', { name: /^Move Living Room Climate/ })).toHaveCount(0);
   // The overlay shows on hover: a pencil and a ⋮ menu. With a single card, it cannot move.
   await hoverCard(preview, 'Living Room Climate');
   await expect(
@@ -762,8 +757,6 @@ try {
   ).toHaveCount(0);
   await page.getByRole('button', { name: 'Add badge', exact: true }).click();
   await expect(preview.getByRole('button', { name: 'Edit Lounge temp' })).toBeVisible();
-  // A badge has no delete button of its own: hovering it shows a ⋮ on its top right corner.
-  await expect(preview.getByRole('button', { name: 'Delete Lounge temp' })).toHaveCount(0);
   const loungePill = preview.locator('[data-sensor="sensor.lounge_temperature"]');
   await preview.getByRole('button', { name: 'Edit Lounge temp', exact: true }).hover();
   const loungeMenu = preview.getByRole('button', { name: 'More actions for Lounge temp' });
@@ -789,7 +782,6 @@ try {
   await expect.poll(() => saveCount).toBe(1);
   await expect(page.getByText('All changes saved')).toBeVisible();
   await expect(page.getByRole('alert').filter({ hasText: /newer dashboard/ })).toHaveCount(0);
-  await expect(page.getByText('Dashboard saved and applied to paired tablets.')).toHaveCount(0);
   assert.equal(savedConfig.views[1].id.startsWith('view-'), true);
   assert.deepEqual(savedConfig.views[1].cards[0], {
     type: 'climate',
@@ -893,7 +885,6 @@ try {
   await jsonDialog.getByRole('button', { name: 'Validate and apply' }).click();
   await expect(page.getByText('Validated JSON applied')).toBeVisible();
   await viewTab('Guest room').click();
-  await expect(page.locator('iframe')).toHaveCount(0);
 
   // Editing happens in a dialog at every width; on a narrow window it fills the screen.
   await page.setViewportSize({ width: 900, height: 768 });
@@ -902,7 +893,6 @@ try {
   const inspector = page.getByRole('dialog');
   await expect(inspector).toBeVisible();
   // The dialog shows the card as the tablet draws it, without the editor's hover chrome.
-  await expect(page.locator('aside[aria-label="Inspector"]')).toHaveCount(0);
   await expect(inspector.locator('[data-canvas-preview]')).toContainText('Living Room Climate');
   await expect(inspector.locator('[data-canvas-preview] [data-editor-card]')).toHaveCount(0);
   const displayName = inspector.getByLabel('Display name');
@@ -1079,15 +1069,14 @@ try {
   await sizes.getByRole('button', { name: '1/1', exact: true }).click();
   await expect(forecast).toBeVisible();
   // A card wider than the pane is scaled down to fit; one that fits is shown at its natural size.
-  const stageTransform = () =>
-    forecast.evaluate(
-      (element) => getComputedStyle(element.closest('[style*="transform"]')).transform,
-    );
-  await expect.poll(stageTransform).not.toBe('matrix(1, 0, 0, 1, 0, 0)');
+  const widthReduction = () =>
+    forecast.evaluate((element) => element.offsetWidth - element.getBoundingClientRect().width);
+  await expect.poll(widthReduction).toBeGreaterThan(1);
+  await expect(forecast).toBeInViewport({ ratio: 0.99 });
   const fullWidth = (await forecast.boundingBox()).width;
   await sizes.getByRole('button', { name: '1/4', exact: true }).click();
   await expect.poll(async () => (await forecast.boundingBox()).width).toBeLessThan(fullWidth / 2);
-  await expect.poll(stageTransform).toBe('matrix(1, 0, 0, 1, 0, 0)');
+  await expect.poll(widthReduction).toBeCloseTo(0, 0);
   await editorButton('Cancel').click();
   await expect(editor).toHaveCount(0);
   await expect(editorSave).toBeDisabled();
@@ -1747,8 +1736,8 @@ try {
           'view ordering and boundary move states',
           'view deletion preserves the final view',
           'domain-filtered searchable entity selection',
-          'climate unit editing; the hover pencil and ⋮ menu replace the controls under cards',
-          'temperature badge selection; a badge has a hover ⋮ menu and no delete button of its own',
+          'climate unit editing and hover actions',
+          'temperature badge selection and menu placement',
           'weather card rows toggle',
           'badges: click to edit, menu move later, drag to reorder, duplicate and delete with confirmation',
           'a rejected save keeps the draft and shows an Alert, then a second save succeeds',

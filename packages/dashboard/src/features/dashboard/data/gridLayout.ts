@@ -10,7 +10,7 @@ import { isWidget } from './discovery';
  */
 
 /** Columns of a card grid. Accessories and quarters span 3 (four per row), a half 6 and a full row 12. */
-export const gridColumns = 12;
+const gridColumns = 12;
 
 /** Space between cards in px; the CSS grid-gap must match it. */
 export const gridGap = 16;
@@ -34,7 +34,7 @@ export function widgetSize(card: ResolvedWidget): CardSize {
 }
 
 /** Columns an accessory tile spans: 3 (four per row), 4 (three per row) or 6 (two per row). */
-export function accessorySpan(width: number): number {
+function accessorySpan(width: number): number {
   if (width >= fourTilesFrom) {
     return 3;
   }
@@ -66,7 +66,7 @@ export function effectiveSize(size: CardSize, width: number): CardSize {
 }
 
 /** Columns a widget of this size spans in a container of this width. */
-export function widgetSpan(size: CardSize, width: number): number {
+function widgetSpan(size: CardSize, width: number): number {
   const effective = effectiveSize(size, width);
 
   // A quarter is exactly as wide as the accessory tile beside it, whatever that is at this width.

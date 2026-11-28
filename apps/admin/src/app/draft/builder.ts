@@ -13,47 +13,6 @@ import * as m from '@everdash/ui/i18n/paraglide/messages.js';
 
 export type CardKind = CardConfig['type'];
 
-export interface CardEditorMessage {
-  type: `everdash.editor.card.${'edit' | 'delete' | 'move'}`;
-  nonce: string;
-  generation: number;
-  viewId: string;
-  /** The section the card is in; null or omitted for the cards outside any section. */
-  section?: string | null;
-  index: number;
-  /** A move names its destination as an offset from the card or as a target index. */
-  offset?: number;
-  to?: number;
-  /** The section a move to `to` ends in; the card's own section when omitted. */
-  toSection?: string | null;
-}
-
-export function isCardEditorMessage(
-  value: unknown,
-  nonce: string,
-  generation: number,
-  viewId: string,
-  cardCount: number,
-): value is CardEditorMessage {
-  if (typeof value !== 'object' || value === null) {
-    return false;
-  }
-  const message = value as Partial<CardEditorMessage>;
-  return (
-    typeof message.type === 'string' &&
-    /^everdash\.editor\.card\.(edit|delete|move)$/.test(message.type) &&
-    message.nonce === nonce &&
-    message.generation === generation &&
-    message.viewId === viewId &&
-    Number.isInteger(message.index) &&
-    message.index! >= 0 &&
-    message.index! < cardCount &&
-    (message.type !== 'everdash.editor.card.move' ||
-      Number.isInteger(message.offset) ||
-      (Number.isInteger(message.to) && message.to! >= 0 && message.to! < cardCount))
-  );
-}
-
 export function moveItem<T>(items: readonly T[], index: number, offset: -1 | 1): T[] {
   const destination = index + offset;
   if (index < 0 || index >= items.length || destination < 0 || destination >= items.length) {
@@ -80,7 +39,7 @@ export function createSection(view: ViewConfig): SectionConfig {
   return { id, title: m.admin_default_new_section(), cards: [] };
 }
 
-export function createCard(type: CardKind): CardConfig {
+function createCard(type: CardKind): CardConfig {
   switch (type) {
     case 'light': {
       return { type, entity: 'light.select_entity' };
@@ -130,19 +89,6 @@ export function placeholderEntity(type: CardKind): string {
   return hasCardEntity(card) ? card.entity : '';
 }
 
-export function createConfiguredCard(type: CardKind, entity: string): CardConfig {
-  if (cardEntityDomains(type).length === 0) {
-    return createCard(type);
-  }
-
-  if (!isCardEntity(type, entity)) {
-    throw new Error(
-      `Choose a valid ${cardEntityDomains(type).join(' or ')} entity before adding the card.`,
-    );
-  }
-  return { ...createCard(type), entity } as CardConfig;
-}
-
 /** Turns a card into another type, keeping its name and its entity when the new type accepts it. */
 export function convertCard(card: CardConfig, type: CardKind): CardConfig {
   if (card.type === type) {
@@ -158,11 +104,6 @@ export function convertCard(card: CardConfig, type: CardKind): CardConfig {
   const entity = hasCardEntity(card) && isCardEntity(type, card.entity) ? card.entity : '';
 
   return { ...createCard(type), entity, ...name } as CardConfig;
-}
-
-/** Card types that accept an entity, so an existing card can switch type without becoming invalid. */
-export function compatibleCardKinds(entity: string, kinds: readonly CardKind[]): CardKind[] {
-  return kinds.filter((kind) => isCardEntity(kind, entity));
 }
 
 export function toDocument(value: DashboardDocument): DashboardDocument {

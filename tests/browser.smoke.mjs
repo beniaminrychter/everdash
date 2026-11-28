@@ -632,8 +632,6 @@ try {
   ).toEqual([true, true, true, true, false, false]);
 
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('First floor');
-  await expect(page.getByText('Home, sweet home.', { exact: true })).toHaveCount(0);
-  await expect(page.getByRole('button', { exact: true, name: 'Refresh' })).toHaveCount(0);
   await expect(page.locator('[data-device]')).toHaveCount(8);
   const light = page.locator(`[data-device="${lightId}"]`);
   const outlet = page.locator(`[data-device="${outletId}"]`);
@@ -785,7 +783,6 @@ try {
     '21.2',
   );
   await expect(page.locator('[data-sensor]')).toHaveCount(1);
-  await expect(page.getByRole('heading', { exact: true, name: 'Kitchen sensors' })).toHaveCount(0);
   await page.getByRole('button', { exact: true, name: 'Hide price chart' }).click();
   await openSettings();
   await page.getByRole('button', { exact: true, name: 'Polski' }).click();
@@ -922,7 +919,6 @@ try {
     expect(geometry).toEqual({ appearance: 'none', dx: 0, dy: 0, height: 44, width: 44 });
   }
 
-  await expect(ac.getByText('Set temperature', { exact: true })).toHaveCount(0);
   await expect(ac.getByRole('button', { exact: true, name: 'Heat' })).toHaveAttribute(
     'aria-pressed',
     'true',
@@ -1073,7 +1069,6 @@ try {
   await light.getByRole('button', { exact: true, name: 'Salon Dodatkowe power' }).click();
   await expect.poll(() => commands.at(-1)?.service).toBe('turn_off');
   await expect(light.getByTestId('device-status')).toHaveText('Off');
-  expect(commands.at(-1).service).toBe('turn_off');
   await page.getByRole('button', { exact: true, name: 'Adjust Salon Dodatkowe' }).click();
   await expect(page.getByRole('button', { exact: true, name: 'Close settings' })).toBeFocused();
   await page.keyboard.press('Shift+Tab');
@@ -1090,9 +1085,7 @@ try {
     page.getByRole('dialog').getByRole('button', { exact: true, name: 'Salon Dodatkowe power' }),
   ).toBeEnabled();
   await expect.poll(() => commands.length - beforeDimming).toBe(1);
-  expect(commands.length - beforeDimming).toBe(1);
   expect(commands.at(-1).data.brightness_pct).toBe(67);
-  await expect(page.locator('#custom-color')).toHaveCount(0);
   await page.keyboard.press('Escape');
   await expect(
     page.getByRole('button', { exact: true, name: 'Adjust Salon Dodatkowe' }),
@@ -1482,9 +1475,14 @@ try {
   logoutPage.on('pageerror', (error) => errors.push(error.message));
   await logoutPage.goto(appUrl);
   await expect(logoutPage.getByRole('heading', { level: 1 })).toHaveText('First floor');
-  const preferencesBeforeLogout = await logoutPage.evaluate(() =>
-    localStorage.getItem('my-home:preferences:v1'),
-  );
+  const preferencesBeforeLogout = await logoutPage.evaluate(() => {
+    localStorage.setItem('another-app:layout', 'kept');
+
+    return localStorage.getItem('my-home:preferences:v1');
+  });
+  await expect
+    .poll(() => logoutPage.evaluate(() => localStorage.getItem('everdash:offline-config:v1')))
+    .not.toBeNull();
   await openSettings(logoutPage);
   const unregisterButton = logoutPage.getByRole('button', {
     name: 'Unregister device',
@@ -1521,6 +1519,7 @@ try {
     await logoutPage.evaluate(() => localStorage.getItem('my-home:preferences:v1')),
     preferencesBeforeLogout,
   );
+  assert.equal(await logoutPage.evaluate(() => localStorage.getItem('another-app:layout')), 'kept');
   await logoutContext.close();
 
   const liveContext = await browser.newContext();

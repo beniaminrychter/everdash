@@ -94,9 +94,7 @@ export type DraftAction =
   | { type: 'update-badge'; index: number; badge: BadgeConfig }
   | { type: 'delete-badge'; index: number }
   /** Inserts a copy of a badge right after it and selects the copy. */
-  | { type: 'duplicate-badge'; index: number }
   /** Moves a badge to a final position among the badges and selects it there. */
-  | { type: 'move-badge'; index: number; to: number }
   | { type: 'update-home'; home: Partial<HomeConfig> };
 
 const viewSelection: Selection = { kind: 'view' };
@@ -1216,14 +1214,6 @@ export function draftReducer(state: DraftState, action: DraftAction): DraftState
           { selection: viewSelection },
         ),
       );
-    }
-
-    case 'duplicate-badge': {
-      return keepingPending(state, (current) => duplicateBadge(current, action.index));
-    }
-
-    case 'move-badge': {
-      return keepingPending(state, (current) => moveBadge(current, action.index, action.to));
     }
 
     case 'update-home': {

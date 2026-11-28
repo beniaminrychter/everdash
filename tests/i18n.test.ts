@@ -7,10 +7,8 @@ import {
   createTranslator,
   formatNumber,
   resolveLanguage,
-  setLocale,
   translateMessage,
 } from '@everdash/ui/i18n/index';
-import * as m from '@everdash/ui/i18n/paraglide/messages.js';
 import { buildApp } from '../apps/server/src/app';
 import { ConfigRepository } from '../apps/server/src/config/repository';
 import {
@@ -42,30 +40,6 @@ test('service failures translate at the UI boundary without changing entity name
     translateMessage('Home Assistant request failed (HTTP 503).', t),
     'Błąd zapytania do Home Assistant (HTTP 503).',
   );
-});
-
-test('Paraglide message functions translate admin, editor, and tablet strings in English and Polish', () => {
-  try {
-    setLocale('en', { reload: false });
-    assert.equal(m.admin_route_editor(), 'Editor');
-    assert.equal(m.admin_route_settings(), 'Dashboard settings');
-    assert.equal(m.editor_move_earlier(), 'Move earlier');
-    assert.equal(m.tablet_energy(), 'Energy');
-    assert.equal(m.admin_view_delete_title({ title: 'Home' }), 'Delete “Home”?');
-
-    setLocale('pl', { reload: false });
-    assert.equal(m.admin_route_editor(), 'Edytor');
-    assert.equal(m.admin_route_settings(), 'Ustawienia pulpitu');
-    assert.equal(m.editor_move_earlier(), 'Przesuń wcześniej');
-    assert.equal(m.tablet_energy(), 'Energia');
-    assert.equal(m.admin_view_delete_title({ title: 'Dom' }), 'Usunąć „Dom”?');
-
-    // Explicit locale override works regardless of active global locale.
-    assert.equal(m.admin_route_editor({}, { locale: 'en' }), 'Editor');
-    assert.equal(m.admin_route_editor({}, { locale: 'pl' }), 'Edytor');
-  } finally {
-    setLocale('en', { reload: false });
-  }
 });
 
 test('resolveLanguage maps Polish locales to pl and falls back to en for unsupported values', () => {

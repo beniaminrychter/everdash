@@ -1,10 +1,8 @@
 export const runtimeConfigStorageKey = 'everdash:offline-config:v1';
 
-export function clearOfflineRuntimeConfig(
-  storage: Pick<Storage, 'removeItem'> = localStorage,
-): void {
+export function clearOfflineRuntimeConfig(): void {
   try {
-    storage.removeItem(runtimeConfigStorageKey);
+    localStorage.removeItem(runtimeConfigStorageKey);
   } catch {
     // Browser storage is optional; server authorization remains authoritative.
   }

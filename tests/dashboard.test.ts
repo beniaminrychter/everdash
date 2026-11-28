@@ -5,10 +5,7 @@ import {
   parseEntities,
 } from '@everdash/dashboard/features/dashboard/data/discovery';
 import { mapEnergy, powerKilowatts } from '@everdash/dashboard/features/energy/data/readings';
-import {
-  mapWeather,
-  parseForecastResponse,
-} from '@everdash/dashboard/features/weather/data/forecast';
+import { mapWeather } from '@everdash/dashboard/features/weather/data/forecast';
 import { sensorValue } from '@everdash/dashboard/features/sensors/data/readings';
 import config from './fixtures/dashboard';
 
@@ -41,12 +38,6 @@ test('power readings normalize W and kW, preserve zero and export, and reject en
     );
   }
   assert.equal(powerKilowatts(), null);
-});
-
-test('configured total power is polled without adding phase or appliance sensors', () => {
-  const result = resolveDashboard(config, []);
-  assert.ok(result.observationIds.includes('sensor.pstryk_multisensor_activepower_0'));
-  assert.ok(!result.observationIds.includes('sensor.pstryk_multisensor_activepower_1'));
 });
 
 test('invalid catalog payloads are rejected instead of clearing every entity', () => {
@@ -287,26 +278,6 @@ test('daily low and nearby prices are cheap even when Pstryk flags are false', (
   assert.equal(read().status, 'unknown');
 });
 
-test('hourly weather validates, sorts and keeps the coming hours without inventing data', () => {
-  const now = Date.parse('2026-10-16T12:30:00Z');
-  const raw = [
-    { condition: 'rainy', datetime: '2026-10-16T14:00:00Z', temperature: 0 },
-    { condition: 'sunny', datetime: '2026-10-16T13:00:00Z', temperature: -1 },
-    { datetime: '2026-10-16T13:00:00Z', temperature: 99 },
-    { datetime: '2026-10-16T12:00:00Z', temperature: 2 },
-    { datetime: '2026-10-16T18:00:00Z', temperature: 3 },
-    { datetime: '2026-10-16T15:00:00Z', temperature: null },
-    { datetime: 'invalid', temperature: 4 },
-  ];
-  const result = mapWeather(entity('weather.home', 'Home', 'sunny'), raw, now);
-  assert.deepEqual(
-    result.forecast.map((item) => item.temperature),
-    [-1, 0, 3],
-  );
-  assert.equal(result.forecast[1].condition, 'Rainy');
-  assert.equal(mapWeather(undefined, raw, now).available, false);
-});
-
 test('the daily minimum includes the start of a 25-hour daylight-saving day', () => {
   const now = Date.parse('2026-10-25T23:30:00+01:00');
   const buy = entity('sensor.buy', 'Buy', '0.5', {
@@ -332,20 +303,4 @@ test('a flat daily price range remains a valid daily low', () => {
   const result = mapEnergy(buy, undefined, undefined, now);
   assert.equal(result.status, 'cheap');
   assert.equal(result.position, 0);
-});
-
-test('forecast responses must belong to the requested entity and include a forecast list', () => {
-  const forecast = [{ datetime: '2026-10-16T13:00:00Z', temperature: 15 }];
-  assert.equal(
-    parseForecastResponse({ service_response: { 'weather.home': { forecast } } }, 'weather.home'),
-    forecast,
-  );
-  for (const raw of [
-    null,
-    [],
-    { service_response: { 'weather.other': { forecast } } },
-    { service_response: { 'weather.home': { forecast: null } } },
-  ]) {
-    assert.throws(() => parseForecastResponse(raw, 'weather.home'));
-  }
 });

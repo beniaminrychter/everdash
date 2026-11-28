@@ -79,12 +79,3 @@ export function withoutIncomplete(document: DashboardDocument): DashboardDocumen
 
   return mapView(document, (cards) => cards.filter((card) => !isIncomplete(card)));
 }
-
-/** The dashboard with every marker removed, for the places that must never see one. */
-export function withoutMarkers(document: DashboardDocument): DashboardDocument {
-  if (!hasIncomplete(document)) {
-    return document;
-  }
-
-  return mapView(document, (cards) => cards.map(finishCard));
-}

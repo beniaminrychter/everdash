@@ -25,13 +25,17 @@ function contrast(first: string, second: string): number {
 
 const accents = ['#ffc414', '#ff6b6b', '#2f95ff', defaultAccent, '#3489fa', '#ffffff', '#0000ff'];
 
-/** The icon disc as drawn: the accent at 26% over the lit tile surface. */
-function litDisc(accent: string, surface: string): string {
-  const hex = [1, 3, 5].map((start) => {
-    const channel = Number.parseInt(accent.slice(start, start + 2), 16);
+function litDisc(disc: string, surface: string): string {
+  const match = /^rgba\((\d+), (\d+), (\d+), ([\d.]+)\)$/.exec(disc);
+  assert.ok(match, `Expected a translucent disc, got ${disc}`);
+  const alpha = Number(match[4]);
+  assert.ok(alpha > 0 && alpha < 1);
+
+  const hex = [1, 3, 5].map((start, index) => {
+    const channel = Number(match[index + 1]);
     const base = Number.parseInt(surface.slice(start, start + 2), 16);
 
-    return Math.round(channel * 0.26 + base * 0.74)
+    return Math.round(channel * alpha + base * (1 - alpha))
       .toString(16)
       .padStart(2, '0');
   });
@@ -39,21 +43,12 @@ function litDisc(accent: string, surface: string): string {
   return `#${hex.join('')}`;
 }
 
-test('a device colour becomes a disc tint plus a light and a dark ink', () => {
-  assert.deepEqual(deviceTint('#ffc414'), {
-    color: '#ffc414',
-    disc: 'rgba(255, 196, 20, 0.26)',
-    inkLight: '#80620a',
-    inkDark: '#ffdf7e',
-  });
-});
-
 test('the ink is readable on the icon disc as drawn, in the light and the dark theme', () => {
   for (const accent of accents) {
     const tint = deviceTint(accent);
 
-    assert.ok(contrast(tint.inkLight, litDisc(accent, '#ffffff')) >= 4.5, `${accent} light ink`);
-    assert.ok(contrast(tint.inkDark, litDisc(accent, '#354458')) >= 4.5, `${accent} dark ink`);
+    assert.ok(contrast(tint.inkLight, litDisc(tint.disc, '#ffffff')) >= 4.5, `${accent} light ink`);
+    assert.ok(contrast(tint.inkDark, litDisc(tint.disc, '#354458')) >= 4.5, `${accent} dark ink`);
   }
 });
 
@@ -102,9 +97,8 @@ test('non-RGB lights, switches, and toggles share the same on-state tint while R
     state: 'on',
   });
 
-  const expectedDefaultTint = deviceTint(defaultAccent);
-  assert.deepEqual(deviceTint(deviceAccent(plainLight)), expectedDefaultTint);
-  assert.deepEqual(deviceTint(deviceAccent(outlet)), expectedDefaultTint);
-  assert.deepEqual(deviceTint(deviceAccent(toggle)), expectedDefaultTint);
-  assert.deepEqual(deviceTint(deviceAccent(rgbLight)), deviceTint('#ff7c79'));
+  assert.equal(deviceAccent(plainLight), defaultAccent);
+  assert.equal(deviceAccent(outlet), defaultAccent);
+  assert.equal(deviceAccent(toggle), defaultAccent);
+  assert.equal(deviceAccent(rgbLight), '#ff7c79');
 });

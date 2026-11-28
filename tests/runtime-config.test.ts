@@ -102,7 +102,8 @@ test('the published JSON schema rejects unknown fields and advertises every supp
   const sectionSchema = viewSchema.properties.sections.items;
   assert.equal(sectionSchema.additionalProperties, false);
   assert.deepEqual(sectionSchema.required, ['id', 'title']);
-  assert.equal(sectionSchema.properties.cards, viewSchema.properties.cards);
+  assert.deepEqual(sectionSchema.properties.cards, viewSchema.properties.cards);
+  assert.deepEqual(viewSchema.properties.badges.items.properties.icon.enum, [...iconNames]);
   assert.ok(
     cardSchemas
       .filter((schema) =>

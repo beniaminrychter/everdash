@@ -9,12 +9,7 @@ import {
   serializeDocument,
   unfinishedCardIssue,
 } from '../apps/admin/src/app/draft/draftReducer';
-import {
-  hasIncomplete,
-  isIncomplete,
-  withoutIncomplete,
-  withoutMarkers,
-} from '../apps/admin/src/app/draft/incomplete';
+import { hasIncomplete, isIncomplete } from '../apps/admin/src/app/draft/incomplete';
 import type {
   CardLocation,
   DraftAction,
@@ -188,25 +183,14 @@ test('a new card is a draft change that blocks saving until it is finished or re
   const started = draftReducer(start(), { type: 'start-card', kind: 'light' });
 
   assert.equal(isDirty(started), true);
-  assert.equal(unfinishedCardIssue(started), 'Finish or remove the new card before saving.');
   assert.deepEqual(draftIssues(started), ['Finish or remove the new card before saving.']);
-
-  // The rest of the dashboard is checked as it will be saved, with the new card left out.
-  assert.deepEqual(
-    withoutIncomplete(started.document).views[0]!.cards,
-    start().document.views[0]!.cards,
-  );
-  assert.deepEqual(
-    JSON.parse(serializeDocument(withoutMarkers(withoutIncomplete(started.document)))),
-    JSON.parse(serializeDocument(start().document)),
-  );
 
   const broken = draftReducer(started, {
     type: 'update-home',
     home: { timeZone: 'Not/AZone' },
   });
 
-  assert.equal(draftIssues(broken).length >= 2, true);
+  assert.ok(draftIssues(broken).some((issue) => issue.startsWith('timeZone:')));
 
   const removed = draftReducer(started, { type: 'delete-card', index: 2 });
 
@@ -225,23 +209,6 @@ test('the save gate names the view that holds the unfinished card', () => {
     unfinishedCardIssue(started),
     'Finish or remove the new card in “Home” before saving.',
   );
-});
-
-test('ignores canvas selection from an old generation', () => {
-  const state = start();
-  const base = { type: 'everdash.editor.card.edit', viewId: 'home', index: 0 };
-
-  const stale = draftReducer(state, {
-    type: 'canvas-message',
-    message: { ...base, generation: state.generation - 1 },
-  });
-  assert.deepEqual(stale.selection, state.selection);
-
-  const current = draftReducer(state, {
-    type: 'canvas-message',
-    message: { ...base, generation: state.generation },
-  });
-  assert.deepEqual(current.selection, { kind: 'card', index: 0 });
 });
 
 test('canvas messages with a wrong view or out-of-range index are ignored', () => {
@@ -377,17 +344,6 @@ test('a badge that is still being added survives a canvas move', () => {
 
   assert.deepEqual(badgeOrder(moved), ['sensor.b', 'sensor.a']);
   assert.equal(moved.selection.kind, 'pending-badge');
-});
-
-test('the move-badge and duplicate-badge actions do what the canvas messages do', () => {
-  const state = badgeState(badge('sensor.a'), badge('sensor.b'));
-  const moved = draftReducer(state, { type: 'move-badge', index: 0, to: 1 });
-  const copied = draftReducer(state, { type: 'duplicate-badge', index: 1 });
-
-  assert.deepEqual(badgeOrder(moved), ['sensor.b', 'sensor.a']);
-  assert.deepEqual(badgeOrder(copied), ['sensor.a', 'sensor.b', 'sensor.b']);
-  assert.deepEqual(copied.selection, { kind: 'badge', index: 2 });
-  assert.equal(draftReducer(state, { type: 'move-badge', index: 0, to: 5 }), state);
 });
 
 test('canvas delete messages select the item and never delete it', () => {
@@ -527,7 +483,7 @@ test('discard restores baseline and clears changes', () => {
   assert.ok(discarded.generation > edited.generation);
 });
 
-test('generation increases on every document change', () => {
+test('canvas selections from before a document change are ignored', () => {
   let state = start();
   const actions: DraftAction[] = [
     { type: 'rename-view', title: 'A' },
@@ -543,11 +499,17 @@ test('generation increases on every document change', () => {
   ];
 
   for (const action of actions) {
+    const message = canvas(state, { type: 'everdash.editor.card.edit', index: 0 });
     const next = draftReducer(state, action);
-    assert.ok(next.generation > state.generation, action.type);
+
+    assert.deepEqual(draftReducer(next, message).selection, { kind: 'view' }, action.type);
+    assert.deepEqual(
+      draftReducer(next, canvas(next, { type: 'everdash.editor.card.edit', index: 0 })).selection,
+      { kind: 'card', index: 0 },
+      action.type,
+    );
     state = next;
   }
-  assert.equal(state.revision, 'r2');
 });
 
 test('saved keeps selection and view; loaded resets selection', () => {
