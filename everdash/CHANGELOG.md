@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.0
+
+- Make weather cards clickable to open a full-screen weather forecast view with current conditions, detailed metrics, a 24-hour temperature curve, scrollable hourly strip, and multi-day forecast with temperature range bars.
+- Replace the **Header style** selector with a **Hide view switcher from main screen** option that places sensor badges inline with the Settings button and moves view switching into Settings.
+- Refine **Compact** mode to keep standard grid and page spacing while using shorter cards (`84px`) and slightly smaller icon buttons (`46px`).
+- Show `View - Section` above the card name in modal headers when an entity belongs to a section.
+- Automatically scroll scrolled-down views back to the top and close the Settings modal after 30 seconds of inactivity.
+
 ## 0.4.0
 
 - Rebuild the light color picker with spectrum Color, Kelvin Temperature, and Swatch tabs, plus server-persisted favorite swatches shared across devices.
