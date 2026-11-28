@@ -1665,31 +1665,113 @@ try {
   await expect(livePage.getByRole('heading', { level: 1 })).toHaveText('First floor');
   liveDocument = structuredClone(dashboardDocument);
   liveDocument.views[0].title = 'Updated live';
-  liveDocument.theme = { compact: true, headerStyle: 'status' };
+  liveDocument.views[0].sections = [
+    {
+      id: 'living-section',
+      title: 'Living area',
+      cards: [
+        {
+          type: 'light',
+          entity: 'light.salon_glowne',
+          name: 'Salon Główne',
+          icon: 'pendant',
+        },
+        { type: 'weather', entity: 'weather.dom', name: 'Patio weather' },
+      ],
+    },
+  ];
+  liveDocument.views.push({
+    id: 'upstairs',
+    title: 'Upstairs',
+    badges: [],
+    cards: [{ type: 'clock', name: 'Upstairs clock' }],
+  });
+  liveDocument.theme = { compact: true, hideViewSwitcher: true };
   liveRevision = 'live-v2';
   await livePage.bringToFront();
   await livePage.evaluate(() => window.dispatchEvent(new Event('online')));
   await expect.poll(() => liveBootstrapCalls).toBeGreaterThan(1);
   await expect(livePage.getByRole('heading', { level: 1 })).toHaveText('Updated live');
-  // Compact theme + status header shortens tile card heights and puts sensor badges + clock in the header.
-  await expect(livePage.getByTestId('dashboard-header').getByTestId('header-clock')).toBeVisible();
+  // Hidden view switcher puts sensor badges inline with the Settings button and moves view switching to Settings.
+  await expect(livePage.getByRole('button', { name: /choose dashboard/i })).toHaveCount(0);
   await expect(
     livePage
       .getByTestId('dashboard-header')
       .locator('[data-sensor="sensor.czujnik_jadalnia_temperatura"]'),
   ).toBeVisible();
+  await livePage.getByRole('button', { exact: true, name: 'Settings' }).click();
+  await expect(livePage.getByRole('dialog')).toBeVisible();
+  await livePage
+    .getByRole('dialog')
+    .getByRole('button', { name: /Upstairs/ })
+    .click();
+  await expect(livePage.getByRole('dialog')).toHaveCount(0);
+  await expect(livePage.getByRole('heading', { level: 1 })).toHaveText('Upstairs');
+  await livePage.getByRole('button', { exact: true, name: 'Settings' }).click();
+  await livePage
+    .getByRole('dialog')
+    .getByRole('button', { name: /Updated live/ })
+    .click();
+  await expect(livePage.getByRole('dialog')).toHaveCount(0);
+  await expect(livePage.getByRole('heading', { level: 1 })).toHaveText('Updated live');
   await expect
     .poll(async () =>
       Math.round((await livePage.locator(`[data-device="${lightId}"]`).boundingBox()).height),
     )
-    .toBe(76);
-  // Packed compact grid must keep grid-row-gap at 0 so cards do not explode vertically.
+    .toBe(84);
+  // Packed compact grid keeps grid-row-gap at 0 and normal 16px column gap.
   expect(
     await livePage
       .locator('[data-packed]')
       .first()
-      .evaluate((grid) => getComputedStyle(grid).rowGap),
-  ).toBe('0px');
+      .evaluate((grid) => ({
+        columnGap: getComputedStyle(grid).columnGap,
+        rowGap: getComputedStyle(grid).rowGap,
+      })),
+  ).toEqual({ columnGap: '16px', rowGap: '0px' });
+
+  // Light modal inside a section shows "View - Section" in the header eyebrow, and card name below.
+  await livePage
+    .locator('section')
+    .filter({ has: livePage.getByRole('heading', { exact: true, name: 'Living area' }) })
+    .getByRole('button', { exact: true, name: 'Adjust Salon Główne' })
+    .click();
+  await expect(livePage.getByRole('dialog')).toBeVisible();
+  await expect(livePage.getByRole('dialog')).toContainText('Updated live - Living area');
+  await expect(
+    livePage.getByRole('dialog').getByRole('heading', { exact: true, name: 'Salon Główne' }),
+  ).toBeVisible();
+  await livePage.keyboard.press('Escape');
+  await expect(livePage.getByRole('dialog')).toHaveCount(0);
+
+  // Clicking a weather card opens the full-screen weather forecast modal with View - Section header,
+  // clean vertical scrolling, and zero horizontal overflow on the modal sheet.
+  await livePage.setViewportSize({ height: 520, width: 375 });
+  await livePage.getByRole('region', { exact: true, name: 'Patio weather' }).click();
+  await expect(livePage.getByTestId('weather-fullscreen')).toBeVisible();
+  await expect(livePage.getByRole('dialog')).toContainText('Updated live - Living area');
+  await expect(
+    livePage.getByRole('dialog').getByRole('heading', { exact: true, name: 'Patio weather' }),
+  ).toBeVisible();
+  await expect(livePage.getByTestId('weather-modal-temperature')).toHaveText('14.2°C');
+  expect(await livePage.locator('[data-modal-forecast-hour]').count()).toBeGreaterThanOrEqual(24);
+  expect(await livePage.locator('[data-modal-forecast-day]').count()).toBeGreaterThanOrEqual(5);
+  const weatherScrollMetrics = await livePage.getByRole('dialog').evaluate((dialog) => {
+    dialog.scrollTop = 240;
+    return {
+      clientHeight: dialog.clientHeight,
+      clientWidth: dialog.clientWidth,
+      scrollHeight: dialog.scrollHeight,
+      scrollTop: dialog.scrollTop,
+      scrollWidth: dialog.scrollWidth,
+    };
+  });
+  expect(weatherScrollMetrics.scrollWidth).toBeLessThanOrEqual(weatherScrollMetrics.clientWidth);
+  expect(weatherScrollMetrics.scrollHeight).toBeGreaterThan(weatherScrollMetrics.clientHeight);
+  expect(weatherScrollMetrics.scrollTop).toBeGreaterThanOrEqual(200);
+  await livePage.getByRole('button', { exact: true, name: 'Close weather forecast' }).click();
+  await expect(livePage.getByTestId('weather-fullscreen')).toHaveCount(0);
+  await livePage.setViewportSize({ height: 800, width: 1024 });
 
   // Light modal loads shared favorites from the server first and closes after 30s of inactivity.
   await livePage.getByRole('button', { exact: true, name: 'Adjust Salon Dodatkowe' }).click();
@@ -1708,6 +1790,24 @@ try {
   await expect(livePage.getByRole('dialog')).toBeVisible();
   await livePage.clock.runFor(11_000);
   await expect(livePage.getByRole('dialog')).toHaveCount(0);
+
+  // Settings modal closes automatically after 30s of inactivity.
+  await livePage.getByRole('button', { exact: true, name: 'Settings' }).click();
+  await expect(livePage.getByRole('dialog')).toBeVisible();
+  await livePage.clock.runFor(20_000);
+  await expect(livePage.getByRole('dialog')).toBeVisible();
+  await livePage.clock.runFor(11_000);
+  await expect(livePage.getByRole('dialog')).toHaveCount(0);
+
+  // Scrolling down a view automatically scrolls back to the top after 30s of inactivity.
+  await livePage.setViewportSize({ height: 500, width: 1024 });
+  await livePage.evaluate(() => {
+    window.scrollTo(0, 320);
+    window.dispatchEvent(new Event('scroll'));
+  });
+  await expect.poll(() => livePage.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+  await livePage.clock.runFor(31_000);
+  await expect.poll(() => livePage.evaluate(() => window.scrollY)).toBe(0);
 
   await liveContext.close();
 

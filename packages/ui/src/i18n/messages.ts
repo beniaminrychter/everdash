@@ -318,6 +318,16 @@ export const tabletMessages = {
   Daylight: m.tablet_daylight,
   'Cool white': m.tablet_cool_white,
   Scene: m.tablet_scene,
+  'Close weather forecast': m.tablet_close_weather_forecast,
+  'Open {name} forecast': m.tablet_open_name_forecast,
+  'Dew point': m.tablet_dew_point,
+  Visibility: m.tablet_visibility,
+  'UV index': m.tablet_uv_index,
+  'Cloud coverage': m.tablet_cloud_coverage,
+  'Wind gusts': m.tablet_wind_gusts,
+  'Next 24 hours': m.tablet_next_24_hours,
+  'Forecast details': m.tablet_forecast_details,
+  View: m.tablet_view,
 } as const;
 
 export type TranslationKey = keyof typeof tabletMessages;

@@ -652,28 +652,28 @@ test('discovery resolves section cards, observes and commands their entities', (
   assert.deepEqual(view.sections[0].cards.map(isWidget), [false, true, true]);
 });
 
-test('dashboard theme config accepts compact boolean and headerStyle and rejects invalid values', () => {
+test('dashboard theme config accepts compact and hideViewSwitcher booleans and rejects invalid values', () => {
   const valid = validateDashboard({
     schemaVersion: 1,
-    theme: { compact: true, headerStyle: 'status' },
+    theme: { compact: true, hideViewSwitcher: true },
     views: [{ id: 'home', title: 'Home', cards: [] }],
   });
   assert.equal(valid.ok, true);
   if (valid.ok) {
     assert.equal(valid.config.theme?.compact, true);
-    assert.equal(valid.config.theme?.headerStyle, 'status');
+    assert.equal(valid.config.theme?.hideViewSwitcher, true);
   }
 
   const invalidType = validateDashboard({
     schemaVersion: 1,
-    theme: { compact: 'yes', headerStyle: 'floating' },
+    theme: { compact: 'yes', hideViewSwitcher: 'no', headerStyle: 'floating' },
     views: [{ id: 'home', title: 'Home', cards: [] }],
   });
   assert.equal(invalidType.ok, false);
   if (!invalidType.ok) {
     assert.deepEqual(
       invalidType.issues.map((issue) => issue.path),
-      ['theme.compact', 'theme.headerStyle'],
+      ['theme.compact', 'theme.hideViewSwitcher', 'theme.headerStyle'],
     );
   }
 

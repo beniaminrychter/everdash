@@ -22,12 +22,6 @@
   padding: 4px 0;
   letter-spacing: -0.7px;
 }
-:global([data-compact]) .trigger {
-  font-size: 26px;
-  min-height: 38px;
-  padding: 4px 0;
-  letter-spacing: -0.7px;
-}
 .tabs {
   display: flex;
   align-items: center;

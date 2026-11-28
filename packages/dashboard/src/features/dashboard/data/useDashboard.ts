@@ -5,6 +5,7 @@ import { resolveDashboard } from './discovery';
 import { ObservationStore } from './store';
 import type { ObservationSnapshot } from './store';
 import type { AppConfig } from '@everdash/contracts/config';
+import type { ForecastType } from '@everdash/contracts/config/weatherForecast';
 
 export function useDashboard(
   config: AppConfig,
@@ -41,5 +42,8 @@ export function useDashboard(
   const refresh = useCallback(() => {
     void store.current?.refresh(true);
   }, []);
-  return { ...snapshot, refresh };
+  const loadForecast = useCallback((entityId: string, type: ForecastType) => {
+    void store.current?.loadForecast(entityId, type);
+  }, []);
+  return { ...snapshot, loadForecast, refresh };
 }

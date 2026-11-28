@@ -177,6 +177,7 @@ export const dashboardSchema = {
       additionalProperties: false,
       properties: {
         compact: { type: 'boolean' },
+        hideViewSwitcher: { type: 'boolean' },
         headerStyle: { enum: ['default', 'inline', 'tabs', 'status'] },
       },
     },

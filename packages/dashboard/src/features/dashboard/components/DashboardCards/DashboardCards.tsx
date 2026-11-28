@@ -48,7 +48,13 @@ interface Props {
   now: number;
   timeZone?: string;
   onToggle: (id: string) => void;
-  onDetails: (id: string) => void;
+  onDetails: (id: string, sectionId?: string | null) => void;
+  /** Opens a full-screen forecast view for a weather card. */
+  onWeatherDetails?: (selection: {
+    entityId: string;
+    sectionId: string | null;
+    index: number;
+  }) => void;
   /** Runs a scene or script; resolves when Home Assistant accepts the call. */
   onActivate?: (id: string) => Promise<void>;
   readOnly?: boolean;
@@ -84,6 +90,7 @@ export function DashboardCards({
   timeZone,
   onToggle,
   onDetails,
+  onWeatherDetails,
   onActivate,
   readOnly = false,
   editorMode = false,
@@ -102,7 +109,7 @@ export function DashboardCards({
   const { t, locale, language } = useI18n();
   const reading = (id: string | undefined) => (id ? readings[id] : undefined);
 
-  const renderAccessory = (card: ResolvedAccessory) => {
+  const renderAccessory = (card: ResolvedAccessory, section: string | null) => {
     const interactive = online && !(readOnly && !editorMode);
     switch (card.type) {
       case 'light':
@@ -117,7 +124,7 @@ export function DashboardCards({
             device={{ ...device, icon: card.icon, name: card.name, room: view.title }}
             disabled={!interactive}
             onToggle={editorMode ? () => undefined : onToggle}
-            onDetails={editorMode ? () => undefined : onDetails}
+            onDetails={editorMode ? () => undefined : (id) => onDetails(id, section)}
           />
         );
       }
@@ -196,7 +203,12 @@ export function DashboardCards({
     }
   };
 
-  const renderWidget = (card: ResolvedWidget, titleId: string) => {
+  const renderWidget = (
+    card: ResolvedWidget,
+    titleId: string,
+    section: string | null,
+    index: number,
+  ) => {
     switch (card.type) {
       case 'pstryk': {
         return (
@@ -254,6 +266,11 @@ export function DashboardCards({
             now={now}
             size={effectiveSize(widgetSize(card), width)}
             rows={card.rows ?? defaultCardRows}
+            onOpen={
+              !editorMode && !readOnly && onWeatherDetails
+                ? () => onWeatherDetails({ entityId: card.entity, index, sectionId: section })
+                : undefined
+            }
           />
         );
       }
@@ -306,7 +323,9 @@ export function DashboardCards({
     return cards.map((card, index) => {
       const titleId = `widget-${encodeURIComponent(view.id)}-${prefix}-${index}`;
       const widget = isWidget(card);
-      const content = widget ? renderWidget(card, titleId) : renderAccessory(card);
+      const content = widget
+        ? renderWidget(card, titleId, section, index)
+        : renderAccessory(card, section);
       const compact = card.type === 'value' && card.template === 'compact';
       const spacer = card.type === 'spacer';
       const key = keys?.[index] ?? `${prefix}-${index}`;

@@ -10,6 +10,7 @@ interface ModalProps {
   closeLabel: string;
   onClose: () => void;
   hideHeader?: boolean;
+  fullscreen?: boolean;
   className?: string;
   children: ComponentChildren;
 }
@@ -20,6 +21,7 @@ export function Modal({
   closeLabel,
   onClose,
   hideHeader = false,
+  fullscreen = false,
   className = '',
   children,
 }: ModalProps) {
@@ -92,7 +94,7 @@ export function Modal({
     // Escape and the close button provide keyboard dismissal; only direct backdrop clicks dismiss.
     // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions
     <div
-      class={styles.modalBackdrop}
+      class={`${styles.modalBackdrop} ${fullscreen ? styles.fullscreenBackdrop : ''}`}
       onClick={(event) => {
         if (event.target === event.currentTarget) {
           onClose();
@@ -100,7 +102,7 @@ export function Modal({
       }}
     >
       <section
-        class={`${styles.sheet} ${className}`}
+        class={`${styles.sheet} ${fullscreen ? styles.fullscreenSheet : ''} ${className}`}
         ref={sheet}
         role="dialog"
         aria-modal="true"
@@ -108,18 +110,20 @@ export function Modal({
         aria-label={hideHeader ? title : undefined}
         tabIndex={-1}
       >
-        {!hideHeader && (
-          <div class={styles.sheetHeader}>
-            <div>
-              {eyebrow && <span class={styles.sheetEyebrow}>{eyebrow}</span>}
-              <h2 id={titleId}>{title}</h2>
+        <div class={fullscreen ? styles.fullscreenInner : undefined}>
+          {!hideHeader && (
+            <div class={styles.sheetHeader}>
+              <div>
+                {eyebrow && <span class={styles.sheetEyebrow}>{eyebrow}</span>}
+                <h2 id={titleId}>{title}</h2>
+              </div>
+              <IconButton label={closeLabel} onClick={onClose} className={styles.roundButton}>
+                <Icon name="close" />
+              </IconButton>
             </div>
-            <IconButton label={closeLabel} onClick={onClose} className={styles.roundButton}>
-              <Icon name="close" />
-            </IconButton>
-          </div>
-        )}
-        {children}
+          )}
+          {children}
+        </div>
       </section>
     </div>
   );

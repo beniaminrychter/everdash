@@ -17,7 +17,7 @@ export type DashboardValidation =
 
 const rootKeys = ['schemaVersion', 'timeZone', 'sun', 'polling', 'theme', 'views'];
 const pollingKeys = ['controlsMs', 'observationsMs', 'metadataMs'];
-const themeKeys = ['compact', 'headerStyle'];
+const themeKeys = ['compact', 'hideViewSwitcher', 'headerStyle'];
 const headerStyles = new Set(['default', 'inline', 'tabs', 'status']);
 const viewKeys = ['id', 'title', 'badges', 'cards', 'sections'];
 const sectionKeys = ['id', 'title', 'cards'];
@@ -302,6 +302,12 @@ export function validateDashboard(input: unknown): DashboardValidation {
       addUnknownKeys(input.theme, themeKeys, 'theme', issues);
       if (input.theme.compact !== undefined && typeof input.theme.compact !== 'boolean') {
         issues.push({ path: 'theme.compact', message: 'Expected a boolean.' });
+      }
+      if (
+        input.theme.hideViewSwitcher !== undefined &&
+        typeof input.theme.hideViewSwitcher !== 'boolean'
+      ) {
+        issues.push({ path: 'theme.hideViewSwitcher', message: 'Expected a boolean.' });
       }
       if (
         input.theme.headerStyle !== undefined &&

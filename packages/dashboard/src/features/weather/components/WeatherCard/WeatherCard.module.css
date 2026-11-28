@@ -6,9 +6,40 @@
  * conditions and three entries, a full row the conditions, the details and five entries.
  */
 .card {
+  position: relative;
   display: flex;
   flex-direction: column;
   overflow: hidden;
+}
+.interactive {
+  cursor: pointer;
+  transition: transform 0.16s;
+}
+.interactive:active {
+  -webkit-transform: scale(0.99);
+  transform: scale(0.99);
+}
+.openTrigger {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+.openTrigger:focus-visible {
+  width: auto;
+  height: auto;
+  top: 6px;
+  right: 6px;
+  bottom: 6px;
+  left: 6px;
+  clip: auto;
+  border-radius: 20px;
 }
 .twoRows {
   height: 224px;
@@ -171,19 +202,28 @@
   max-height: 210px;
 }
 :global([data-compact]) .oneRow {
-  height: 76px;
-  min-height: 76px;
-  max-height: 76px;
+  height: 84px;
+  min-height: 84px;
+  max-height: 84px;
+  padding-top: 10px;
+  padding-bottom: 10px;
+  border-radius: 24px;
 }
 @media (max-width: 599px) {
   :global([data-compact]) .oneRow {
-    height: 72px;
-    min-height: 72px;
-    max-height: 72px;
+    height: 80px;
+    min-height: 80px;
+    max-height: 80px;
+    padding-top: 8px;
+    padding-bottom: 8px;
+    border-radius: 22px;
   }
 }
 :global([data-compact][data-bp-599]) .oneRow {
-  height: 72px;
-  min-height: 72px;
-  max-height: 72px;
+  height: 80px;
+  min-height: 80px;
+  max-height: 80px;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  border-radius: 22px;
 }

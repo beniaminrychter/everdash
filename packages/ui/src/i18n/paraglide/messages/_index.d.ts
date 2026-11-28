@@ -2410,7 +2410,7 @@ export const admin_signin_url_for: ((inputs: Admin_Signin_Url_ForInputs, options
 /**
 * | output |
 * | --- |
-* | "Use shorter card heights and tighter top and section spacing to fit more controls on screen." |
+* | "Use shorter cards and slightly smaller icon buttons while keeping normal spacing." |
 *
 */
 export const admin_theme_compact_hint: ((inputs?: Admin_Theme_Compact_HintInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Admin_Theme_Compact_HintInputs, { locale?: "en" | "pl" }, {}>;
@@ -2438,7 +2438,7 @@ export const admin_theme_header_default_label: ((inputs?: Admin_Theme_Header_Def
 /**
 * | output |
 * | --- |
-* | "Choose how the view switcher, sensor badges, and clock are arranged at the top of the dashboard." |
+* | "Control what appears at the top of the tablet dashboard." |
 *
 */
 export const admin_theme_header_description: ((inputs?: Admin_Theme_Header_DescriptionInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Admin_Theme_Header_DescriptionInputs, { locale?: "en" | "pl" }, {}>;
@@ -2487,10 +2487,24 @@ export const admin_theme_header_tabs_label: ((inputs?: Admin_Theme_Header_Tabs_L
 /**
 * | output |
 * | --- |
-* | "Header style" |
+* | "Header" |
 *
 */
 export const admin_theme_header_title: ((inputs?: Admin_Theme_Header_TitleInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Admin_Theme_Header_TitleInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Keep sensor badges inline with the Settings button and move view switching into Settings." |
+*
+*/
+export const admin_theme_hide_view_switcher_hint: ((inputs?: Admin_Theme_Hide_View_Switcher_HintInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Admin_Theme_Hide_View_Switcher_HintInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Hide view switcher from main screen" |
+*
+*/
+export const admin_theme_hide_view_switcher_label: ((inputs?: Admin_Theme_Hide_View_Switcher_LabelInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Admin_Theme_Hide_View_Switcher_LabelInputs, { locale?: "en" | "pl" }, {}>;
 /**
 * | output |
 * | --- |
@@ -3068,10 +3082,24 @@ export const tablet_close_settings: ((inputs?: Tablet_Close_SettingsInputs, opti
 /**
 * | output |
 * | --- |
+* | "Close weather forecast" |
+*
+*/
+export const tablet_close_weather_forecast: ((inputs?: Tablet_Close_Weather_ForecastInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_Close_Weather_ForecastInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
 * | "Closed" |
 *
 */
 export const tablet_closed: ((inputs?: Tablet_ClosedInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_ClosedInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Cloud coverage" |
+*
+*/
+export const tablet_cloud_coverage: ((inputs?: Tablet_Cloud_CoverageInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_Cloud_CoverageInputs, { locale?: "en" | "pl" }, {}>;
 /**
 * | output |
 * | --- |
@@ -3390,6 +3418,13 @@ export const tablet_devices: ((inputs?: Tablet_DevicesInputs, options?: { locale
 /**
 * | output |
 * | --- |
+* | "Dew point" |
+*
+*/
+export const tablet_dew_point: ((inputs?: Tablet_Dew_PointInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_Dew_PointInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
 * | "Disconnected" |
 *
 */
@@ -3576,6 +3611,13 @@ export const tablet_foggy: ((inputs?: Tablet_FoggyInputs, options?: { locale?: "
 *
 */
 export const tablet_forecast: ((inputs?: Tablet_ForecastInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_ForecastInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Forecast details" |
+*
+*/
+export const tablet_forecast_details: ((inputs?: Tablet_Forecast_DetailsInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_Forecast_DetailsInputs, { locale?: "en" | "pl" }, {}>;
 /**
 * | output |
 * | --- |
@@ -4006,6 +4048,13 @@ export const tablet_neutral_white: ((inputs?: Tablet_Neutral_WhiteInputs, option
 /**
 * | output |
 * | --- |
+* | "Next 24 hours" |
+*
+*/
+export const tablet_next_24_hours: ((inputs?: Tablet_Next_24_HoursInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_Next_24_HoursInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
 * | "Next hour" |
 *
 */
@@ -4115,6 +4164,13 @@ export const tablet_open_everdash_inside_home_assistant_while_signed_in_to_an_au
 *
 */
 export const tablet_open_everdash_through_a_trusted_https_address_then_approve_t: ((inputs?: Tablet_Open_Everdash_Through_A_Trusted_Https_Address_Then_Approve_TInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_Open_Everdash_Through_A_Trusted_Https_Address_Then_Approve_TInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Open {name} forecast" |
+*
+*/
+export const tablet_open_name_forecast: ((inputs: Tablet_Open_Name_ForecastInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_Open_Name_ForecastInputs, { locale?: "en" | "pl" }, {}>;
 /**
 * | output |
 * | --- |
@@ -4713,6 +4769,13 @@ export const tablet_updated_minutes_min_ago: ((inputs: Tablet_Updated_Minutes_Mi
 /**
 * | output |
 * | --- |
+* | "UV index" |
+*
+*/
+export const tablet_uv_index: ((inputs?: Tablet_Uv_IndexInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_Uv_IndexInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
 * | "Validate" |
 *
 */
@@ -4724,6 +4787,20 @@ export const tablet_validate: ((inputs?: Tablet_ValidateInputs, options?: { loca
 *
 */
 export const tablet_validation_issues: ((inputs?: Tablet_Validation_IssuesInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_Validation_IssuesInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "View" |
+*
+*/
+export const tablet_view: ((inputs?: Tablet_ViewInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_ViewInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Visibility" |
+*
+*/
+export const tablet_visibility: ((inputs?: Tablet_VisibilityInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_VisibilityInputs, { locale?: "en" | "pl" }, {}>;
 /**
 * | output |
 * | --- |
@@ -4759,6 +4836,13 @@ export const tablet_weather_unavailable: ((inputs?: Tablet_Weather_UnavailableIn
 *
 */
 export const tablet_wind: ((inputs?: Tablet_WindInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_WindInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Wind gusts" |
+*
+*/
+export const tablet_wind_gusts: ((inputs?: Tablet_Wind_GustsInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_Wind_GustsInputs, { locale?: "en" | "pl" }, {}>;
 /**
 * | output |
 * | --- |
@@ -5137,6 +5221,8 @@ export type Admin_Theme_Header_Status_LabelInputs = {};
 export type Admin_Theme_Header_Tabs_HintInputs = {};
 export type Admin_Theme_Header_Tabs_LabelInputs = {};
 export type Admin_Theme_Header_TitleInputs = {};
+export type Admin_Theme_Hide_View_Switcher_HintInputs = {};
+export type Admin_Theme_Hide_View_Switcher_LabelInputs = {};
 export type Admin_Theme_Layout_DescriptionInputs = {};
 export type Admin_Theme_Layout_TitleInputs = {};
 export type Admin_TitleInputs = {};
@@ -5219,7 +5305,9 @@ export type Tablet_ClearInputs = {};
 export type Tablet_Clear_NightInputs = {};
 export type Tablet_CloseInputs = {};
 export type Tablet_Close_SettingsInputs = {};
+export type Tablet_Close_Weather_ForecastInputs = {};
 export type Tablet_ClosedInputs = {};
+export type Tablet_Cloud_CoverageInputs = {};
 export type Tablet_CloudyInputs = {};
 export type Tablet_Code_Expires_In_Five_MinutesInputs = {};
 export type Tablet_ColorInputs = {};
@@ -5265,6 +5353,7 @@ export type Tablet_Device_LabelInputs = {};
 export type Tablet_Device_List_Could_Not_Be_LoadedInputs = {};
 export type Tablet_Device_Registered_But_This_Browser_Did_Not_Keep_The_Session_Inputs = {};
 export type Tablet_DevicesInputs = {};
+export type Tablet_Dew_PointInputs = {};
 export type Tablet_DisconnectedInputs = {};
 export type Tablet_DoneInputs = {};
 export type Tablet_Download_JsonInputs = {};
@@ -5292,6 +5381,7 @@ export type Tablet_Feels_Like_ValueInputs = { value: NonNullable<unknown> };
 export type Tablet_Finish_The_Setup_In_Administration_To_Choose_Who_Can_Open_ThInputs = {};
 export type Tablet_FoggyInputs = {};
 export type Tablet_ForecastInputs = {};
+export type Tablet_Forecast_DetailsInputs = {};
 export type Tablet_Forecast_Unavailable_OfflineInputs = {};
 export type Tablet_FoundInputs = {};
 export type Tablet_Give_This_Tablet_A_New_PurposeInputs = {};
@@ -5353,6 +5443,7 @@ export type Tablet_Name_Temperature_ValueInputs = { name: NonNullable<unknown>, 
 export type Tablet_Name_ValueInputs = { name: NonNullable<unknown>, value: NonNullable<unknown> };
 export type Tablet_Near_Todays_LowInputs = {};
 export type Tablet_Neutral_WhiteInputs = {};
+export type Tablet_Next_24_HoursInputs = {};
 export type Tablet_Next_HourInputs = {};
 export type Tablet_No_Cards_In_This_View_YetInputs = {};
 export type Tablet_No_Previous_Dashboard_Is_AvailableInputs = {};
@@ -5369,6 +5460,7 @@ export type Tablet_OpenInputs = {};
 export type Tablet_Open_AdministrationInputs = {};
 export type Tablet_Open_Everdash_Inside_Home_Assistant_While_Signed_In_To_An_AuInputs = {};
 export type Tablet_Open_Everdash_Through_A_Trusted_Https_Address_Then_Approve_TInputs = {};
+export type Tablet_Open_Name_ForecastInputs = { name: NonNullable<unknown> };
 export type Tablet_Open_SettingsInputs = {};
 export type Tablet_Open_This_Address_In_SafariInputs = {};
 export type Tablet_Pair_This_Device_Or_Open_Everdash_Through_Home_AssistantInputs = {};
@@ -5454,13 +5546,17 @@ export type Tablet_Unsaved_Dashboard_ChangesInputs = {};
 export type Tablet_Updated_Hours_H_AgoInputs = { hours: NonNullable<unknown> };
 export type Tablet_Updated_Less_Than_A_Minute_AgoInputs = {};
 export type Tablet_Updated_Minutes_Min_AgoInputs = { minutes: NonNullable<unknown> };
+export type Tablet_Uv_IndexInputs = {};
 export type Tablet_ValidateInputs = {};
 export type Tablet_Validation_IssuesInputs = {};
+export type Tablet_ViewInputs = {};
+export type Tablet_VisibilityInputs = {};
 export type Tablet_Waiting_For_ApprovalInputs = {};
 export type Tablet_Waiting_For_Approval_In_Home_AssistantInputs = {};
 export type Tablet_Warm_WhiteInputs = {};
 export type Tablet_Weather_UnavailableInputs = {};
 export type Tablet_WindInputs = {};
+export type Tablet_Wind_GustsInputs = {};
 export type Tablet_WindyInputs = {};
 export type Tablet_Windy_And_CloudyInputs = {};
 export type Tablet_Youre_Offline_Controls_Will_Reconnect_When_The_Network_ReturInputs = {};

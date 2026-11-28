@@ -1,7 +1,7 @@
 /**
 * | output |
 * | --- |
-* | "Use shorter card heights and tighter top and section spacing to fit more controls on screen." |
+* | "Use shorter cards and slightly smaller icon buttons while keeping normal spacing." |
 *
 */
 export const admin_theme_compact_hint: ((inputs?: Admin_Theme_Compact_HintInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & import("../runtime.js").MessageMetadata<Admin_Theme_Compact_HintInputs, { locale?: "en" | "pl" }, {}>;

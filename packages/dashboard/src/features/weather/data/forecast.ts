@@ -236,6 +236,20 @@ export function forecastDayLabel(
   });
 }
 
+/** Short calendar date for a daily forecast entry ("28 Nov"), in the app language. */
+export function forecastDateLabel(entry: Pick<ForecastEntry, 'day'>, locale: string): string {
+  const match = entry.day.match(dateKeyPattern);
+  if (!match) {
+    return '';
+  }
+
+  return new Date(Date.UTC(+match[1], +match[2] - 1, +match[3], 12)).toLocaleDateString(locale, {
+    day: 'numeric',
+    month: 'short',
+    timeZone: 'UTC',
+  });
+}
+
 export function parseForecastResponse(raw: unknown, entityId: string): readonly unknown[] {
   if (!isRecord(raw) || !isRecord(raw.service_response)) {
     throw new Error('Invalid weather forecast response.');
@@ -281,7 +295,9 @@ export function mapWeather(
   const outlook = today || forecast[0] || null;
   return {
     available,
+    cloudCoverage: number(attributes.cloud_coverage),
     condition,
+    dewPoint: number(attributes.dew_point),
     feelsLike: number(attributes.apparent_temperature),
     forecast,
     /** The requested forecast type is not offered by the entity, so the other one is shown. */
@@ -300,7 +316,11 @@ export function mapWeather(
     temperatureUnit: text(attributes.temperature_unit),
     todayHigh: today ? today.temperature : null,
     todayLow: today ? today.low : null,
+    uvIndex: number(attributes.uv_index),
+    visibility: number(attributes.visibility),
+    visibilityUnit: text(attributes.visibility_unit),
     windDirection: windDirection(attributes.wind_bearing),
+    windGustSpeed: number(attributes.wind_gust_speed),
     windSpeed: number(attributes.wind_speed),
     windUnit: text(attributes.wind_speed_unit),
   };

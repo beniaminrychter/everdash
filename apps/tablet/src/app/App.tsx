@@ -3,6 +3,7 @@ import { LanguageProvider, createTranslator, translateMessage } from '@everdash/
 import type { Language } from '@everdash/ui/i18n/index';
 import type { AppConfig } from '@everdash/contracts/config';
 import { viewCards } from '@everdash/contracts/config/sections';
+import { forecastKey } from '@everdash/contracts/config/weatherForecast';
 import type { DashboardDocument } from '@everdash/contracts/config/types';
 import type { RuntimeSnapshot } from '@everdash/dashboard/features/configuration/data/api';
 import { useClimate } from '@everdash/dashboard/features/climate/data/useClimate';
@@ -14,11 +15,11 @@ import {
   staleSince,
 } from '@everdash/dashboard/features/dashboard/data/staleness';
 import { useEnvironment } from './hooks/useEnvironment';
+import { useAutoScrollTop } from './hooks/useAutoScrollTop';
 import { usePreferences } from '@everdash/dashboard/features/settings/hooks/usePreferences';
 import { usePreventZoom } from './hooks/usePreventZoom';
 import { hardReload } from './hardReload';
 import { DashboardPicker } from '@everdash/dashboard/features/dashboard/components/DashboardPicker/DashboardPicker';
-import { HeaderClock } from '@everdash/dashboard/features/clock/components/HeaderClock/HeaderClock';
 import { SensorBadges } from '@everdash/dashboard/features/sensors/components/SensorBadges/SensorBadges';
 import { Settings } from '@everdash/dashboard/features/settings/components/Settings/Settings';
 import { Toast } from '@everdash/ui/ui/Toast/Toast';
@@ -27,15 +28,31 @@ import { Modal } from '@everdash/ui/ui/Modal/Modal';
 import { ConfirmDialog } from '@everdash/ui/ui/ConfirmDialog/ConfirmDialog';
 import { LightModal } from '@everdash/dashboard/features/accessories/components/LightModal/LightModal';
 import { hasLightControls } from '@everdash/dashboard/features/accessories/data/model';
+import { WeatherModal } from '@everdash/dashboard/features/weather/components/WeatherModal/WeatherModal';
+import {
+  DEFAULT_INACTIVITY_MS,
+  useInactivityTimeout,
+} from '@everdash/dashboard/shared/time/useInactivityTimeout';
 import { Icon } from '@everdash/ui/ui/Icon/Icon';
 import { IconButton } from '@everdash/ui/ui/IconButton/IconButton';
 import { ConnectedDataSources } from '@everdash/dashboard/features/settings/components/ConnectedDataSources/ConnectedDataSources';
 import styles from './App.module.css';
 
 type OpenModal =
-  | { kind: 'light'; deviceId: string }
+  | { kind: 'light'; deviceId: string; sectionId?: string | null }
+  | { kind: 'weather'; entityId: string; sectionId: string | null; index: number }
   | { kind: 'settings'; confirmingUnregister?: boolean }
   | null;
+
+function modalEyebrow(viewTitle: string, sectionTitle?: string): string {
+  const trimmed = sectionTitle?.trim();
+
+  if (trimmed) {
+    return `${viewTitle} - ${trimmed}`;
+  }
+
+  return viewTitle;
+}
 interface Props {
   config: AppConfig;
   mode?: 'direct' | 'management';
@@ -97,27 +114,128 @@ export function App({
     modal?.kind === 'light'
       ? home.devices.find((device) => device.id === modal.deviceId)
       : undefined;
-  const openDefinition = openState
-    ? viewCards(page).find(
-        (card) => card.type !== 'clock' && card.type !== 'spacer' && card.entity === openState.id,
-      )
-    : undefined;
+  const openLightLocation = (() => {
+    if (!openState || modal?.kind !== 'light') {
+      return undefined;
+    }
+
+    const matchesEntity = (card: (typeof page.cards)[number]) =>
+      card.type !== 'clock' && card.type !== 'spacer' && card.entity === openState.id;
+
+    if (typeof modal.sectionId === 'string') {
+      const section = page.sections.find((item) => item.id === modal.sectionId);
+      const match = section?.cards.find(matchesEntity);
+
+      if (match) {
+        return { card: match, sectionTitle: section?.title };
+      }
+    }
+
+    if (modal.sectionId === null) {
+      const match = page.cards.find(matchesEntity);
+
+      if (match) {
+        return { card: match, sectionTitle: undefined };
+      }
+    }
+
+    const unsectioned = page.cards.find(matchesEntity);
+
+    if (unsectioned) {
+      return { card: unsectioned, sectionTitle: undefined };
+    }
+
+    for (const section of page.sections) {
+      const match = section.cards.find(matchesEntity);
+
+      if (match) {
+        return { card: match, sectionTitle: section.title };
+      }
+    }
+
+    const fallback = viewCards(page).find(matchesEntity);
+
+    return fallback ? { card: fallback, sectionTitle: undefined } : undefined;
+  })();
+  const openDefinition = openLightLocation?.card;
   const openDevice =
     openState && openDefinition && hasLightControls(openState)
       ? {
           ...openState,
           icon: ('icon' in openDefinition ? openDefinition.icon : undefined) ?? openState.icon,
           name: openDefinition.name,
-          room: page.title,
+          room: modalEyebrow(page.title, openLightLocation.sectionTitle),
         }
       : undefined;
-  const showingModal = modal?.kind === 'settings' || Boolean(openDevice);
+  const openWeather = (() => {
+    if (modal?.kind !== 'weather') {
+      return undefined;
+    }
+
+    const findInSection = (
+      cards: readonly (typeof page.cards)[number][],
+      sectionTitle?: string,
+    ) => {
+      const indexed = cards[modal.index];
+
+      if (indexed && indexed.type === 'weather' && indexed.entity === modal.entityId) {
+        return { card: indexed, sectionTitle };
+      }
+
+      const found = cards.find(
+        (card): card is Extract<typeof card, { type: 'weather' }> =>
+          card.type === 'weather' && card.entity === modal.entityId,
+      );
+
+      return found ? { card: found, sectionTitle } : undefined;
+    };
+
+    if (modal.sectionId === null) {
+      const match = findInSection(page.cards);
+
+      if (match) {
+        return match;
+      }
+    } else {
+      const section = page.sections.find((item) => item.id === modal.sectionId);
+
+      if (section) {
+        const match = findInSection(section.cards, section.title);
+
+        if (match) {
+          return match;
+        }
+      }
+    }
+
+    const unsectioned = findInSection(page.cards);
+
+    if (unsectioned) {
+      return unsectioned;
+    }
+
+    for (const section of page.sections) {
+      const match = findInSection(section.cards, section.title);
+
+      if (match) {
+        return match;
+      }
+    }
+
+    return undefined;
+  })();
+  const showingModal = modal?.kind === 'settings' || Boolean(openDevice) || Boolean(openWeather);
   const hasOpenDevice = Boolean(openDevice);
+  const hasOpenWeather = Boolean(openWeather);
+  useAutoScrollTop(showingModal, DEFAULT_INACTIVITY_MS);
+  useInactivityTimeout(modal?.kind === 'settings', DEFAULT_INACTIVITY_MS, closeModal);
   useEffect(() => {
     if (modal?.kind === 'light' && !hasOpenDevice) {
       setModal(null);
+    } else if (modal?.kind === 'weather' && !hasOpenWeather) {
+      setModal(null);
     }
-  }, [modal, hasOpenDevice]);
+  }, [modal, hasOpenDevice, hasOpenWeather]);
   const toggle = (id: string) => {
     const device = home.devices.find((item) => item.id === id);
     if (device && online) {
@@ -143,40 +261,42 @@ export function App({
   const staleness = connectionProblem
     ? describeStaleness(staleSince([dashboard, home, climate]), now)
     : null;
-  const headerStyle = config.theme?.headerStyle ?? 'default';
-  const inlineHeader = headerStyle !== 'default';
+  const hideViewSwitcher = Boolean(config.theme?.hideViewSwitcher);
   return (
     <LanguageProvider language={preferences.language}>
       {toast.visible && <Toast message={translateMessage(toast.message, t)} visible />}
       <main
         class={styles.mainContent}
         data-compact={config.theme?.compact ? '' : undefined}
-        data-header-style={headerStyle}
+        data-hide-view-switcher={hideViewSwitcher ? '' : undefined}
         aria-hidden={showingModal || undefined}
       >
         <header
-          class={`${styles.dashboardHeader} ${inlineHeader ? styles.headerInline : ''}`}
+          class={`${styles.dashboardHeader} ${hideViewSwitcher ? styles.headerInline : ''}`}
           data-testid="dashboard-header"
         >
-          <DashboardPicker
-            pages={config.views}
-            selected={page.id}
-            variant={headerStyle === 'tabs' ? 'tabs' : 'dropdown'}
-            inline={inlineHeader}
-            onSelect={(id) => setPreferences((previous) => ({ ...previous, page: id }))}
-          />
-          {inlineHeader && page.badges.length > 0 && (
-            <div class={styles.headerBadges}>
-              <SensorBadges
-                badges={page.badges}
-                readings={dashboard.readings}
-                online={online}
-                inline
-              />
-            </div>
+          {hideViewSwitcher ? (
+            <>
+              <h1 class={styles.srOnly}>{page.title}</h1>
+              {page.badges.length > 0 && (
+                <div class={styles.headerBadges}>
+                  <SensorBadges
+                    badges={page.badges}
+                    readings={dashboard.readings}
+                    online={online}
+                    inline
+                  />
+                </div>
+              )}
+            </>
+          ) : (
+            <DashboardPicker
+              pages={config.views}
+              selected={page.id}
+              onSelect={(id) => setPreferences((previous) => ({ ...previous, page: id }))}
+            />
           )}
           <div class={styles.headerActions}>
-            {headerStyle === 'status' && <HeaderClock />}
             <IconButton
               label={t('Settings')}
               onClick={() => setModal({ kind: 'settings' })}
@@ -190,7 +310,7 @@ export function App({
             </IconButton>
           </div>
         </header>
-        {!inlineHeader && (
+        {!hideViewSwitcher && (
           <SensorBadges badges={page.badges} readings={dashboard.readings} online={online} />
         )}
         {connectionProblem && (
@@ -216,14 +336,17 @@ export function App({
           timeZone={config.timeZone}
           onToggle={toggle}
           onActivate={home.activate}
-          onDetails={(id) => {
+          onDetails={(id, sectionId) => {
             const device = home.devices.find((item) => item.id === id);
 
             if (device && hasLightControls(device)) {
-              setModal({ deviceId: id, kind: 'light' });
+              setModal({ deviceId: id, kind: 'light', sectionId });
             } else {
               toggle(id);
             }
+          }}
+          onWeatherDetails={({ entityId, index, sectionId }) => {
+            setModal({ entityId, index, kind: 'weather', sectionId });
           }}
         />
       </main>
@@ -239,6 +362,21 @@ export function App({
           onClose={closeModal}
         />
       )}
+      {openWeather && (
+        <WeatherModal
+          title={openWeather.card.defaultTitle ? t('Current weather') : openWeather.card.name}
+          eyebrow={modalEyebrow(page.title, openWeather.sectionTitle)}
+          entityId={openWeather.card.entity}
+          entity={reading(openWeather.card.entity)}
+          hourlyForecast={dashboard.forecasts[forecastKey(openWeather.card.entity, 'hourly')]}
+          dailyForecast={dashboard.forecasts[forecastKey(openWeather.card.entity, 'daily')]}
+          online={online}
+          now={now}
+          timeZone={config.timeZone}
+          onLoadForecast={dashboard.loadForecast}
+          onClose={closeModal}
+        />
+      )}
       {modal?.kind === 'settings' && (
         <Modal title={t('Settings')} closeLabel={t('Close settings')} onClose={closeModal}>
           <Settings
@@ -248,6 +386,12 @@ export function App({
             onAppearance={(appearance) =>
               setPreferences((previous) => ({ ...previous, appearance }))
             }
+            views={hideViewSwitcher ? config.views : undefined}
+            selectedView={page.id}
+            onSelectView={(id) => {
+              setPreferences((previous) => ({ ...previous, page: id }));
+              closeModal();
+            }}
             connection={translateMessage(connectionMessage, t)}
             online={online}
             onRefresh={refresh}

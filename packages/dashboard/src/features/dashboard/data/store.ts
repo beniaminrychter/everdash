@@ -333,6 +333,54 @@ export class ObservationStore {
       this.emit({ forecasts });
     }
   }
+  /**
+   * Loads an extra forecast type on demand (for example hourly entries when opening a full-screen
+   * weather modal from a daily-only card) without altering background polling.
+   */
+  async loadForecast(entityId: string, requested: ForecastType): Promise<void> {
+    if (this.stopped || !this.active || this.authFailed) {
+      return;
+    }
+
+    const entity = this.snapshot.readings[entityId];
+    if (!hasState(entity)) {
+      return;
+    }
+
+    const resolved = resolveForecastType(requested, entity.attributes.supported_features);
+    if (!resolved.type || resolved.fellBack) {
+      return;
+    }
+
+    const key = forecastKey(entityId, requested);
+    const expires = this.forecastExpires[key];
+    if (
+      this.snapshot.forecasts[key] !== undefined &&
+      expires !== undefined &&
+      Date.now() < expires
+    ) {
+      return;
+    }
+
+    const { revision } = this;
+    try {
+      const entries = parseForecastResponse(
+        await this.api.getWeatherForecast(entityId, resolved.type),
+        entityId,
+      );
+
+      if (this.stopped || revision !== this.revision) {
+        return;
+      }
+
+      this.forecastExpires[key] = Date.now() + forecastTtlMs[resolved.type];
+      this.emit({ forecasts: { ...this.snapshot.forecasts, [key]: entries } });
+    } catch {
+      if (!this.stopped && revision === this.revision) {
+        this.forecastExpires[key] = Date.now() + forecastTtlMs[resolved.type];
+      }
+    }
+  }
   stop() {
     this.stopped = true;
     this.revision++;

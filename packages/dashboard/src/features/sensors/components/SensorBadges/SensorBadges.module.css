@@ -67,28 +67,3 @@
   height: 16px;
   margin-right: 6px;
 }
-:global([data-compact]) .badges {
-  margin: 2px -4px 12px;
-}
-:global([data-compact]) .inline {
-  margin: -4px;
-}
-:global([data-compact]) .item {
-  margin: 4px;
-}
-:global([data-compact]) .badge {
-  min-height: 34px;
-  padding: 6px 12px;
-  font-size: 13px;
-}
-:global([data-compact]) .badge span {
-  margin-right: 8px;
-}
-:global([data-compact]) .badge strong {
-  font-size: 14px;
-}
-:global([data-compact]) .icon {
-  width: 16px;
-  height: 16px;
-  margin-right: 6px;
-}

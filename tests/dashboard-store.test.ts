@@ -533,3 +533,34 @@ test('forecasts kept through a catalog failure expire with the 15 minute cache w
   assert.equal(store.getSnapshot().readings['weather.home']?.state, 'sunny');
   store.stop();
 });
+
+test('loadForecast fetches and caches complementary forecast types on demand without altering polling', async (t) => {
+  let now = Date.parse('2026-10-16T12:30:00Z');
+  t.mock.method(Date, 'now', () => now);
+  const { requests, store } = weatherSetup(
+    [{ type: 'weather', entity: 'weather.home', forecast: 'daily' }],
+    3,
+  );
+
+  await store.refresh();
+  assert.deepEqual(requests, [['weather.home', 'daily']]);
+  assert.equal(store.getSnapshot().forecasts['weather.home#hourly'], undefined);
+
+  await store.loadForecast('weather.home', 'hourly');
+  assert.deepEqual(requests, [
+    ['weather.home', 'daily'],
+    ['weather.home', 'hourly'],
+  ]);
+  assert.deepEqual(store.getSnapshot().forecasts['weather.home#hourly'], [
+    { datetime: 'hourly', temperature: 1 },
+  ]);
+
+  // Cached inside the 15-minute hourly window.
+  await store.loadForecast('weather.home', 'hourly');
+  assert.equal(requests.length, 2);
+
+  now += 900_000;
+  await store.loadForecast('weather.home', 'hourly');
+  assert.equal(requests.length, 3);
+  store.stop();
+});

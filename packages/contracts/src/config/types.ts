@@ -128,6 +128,8 @@ export type HeaderStyle = 'default' | 'inline' | 'tabs' | 'status';
 
 export interface ThemeConfig {
   compact?: boolean;
+  hideViewSwitcher?: boolean;
+  /** @deprecated Kept for backwards-compatible validation of existing configs. */
   headerStyle?: HeaderStyle;
 }
 

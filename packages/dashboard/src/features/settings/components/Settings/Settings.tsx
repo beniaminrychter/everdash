@@ -15,6 +15,9 @@ interface Props {
   onAppearance: (mode: Appearance) => void;
   language: Language;
   onLanguage: (language: Language) => void;
+  views?: readonly { id: string; title: string }[];
+  selectedView?: string;
+  onSelectView?: (id: string) => void;
   connection: string;
   online: boolean;
   onRefresh: () => void;
@@ -34,6 +37,9 @@ export function Settings({
   onAppearance,
   language,
   onLanguage,
+  views,
+  selectedView,
+  onSelectView,
   connection,
   online,
   onRefresh,
@@ -71,6 +77,27 @@ export function Settings({
   ] as const;
   return (
     <div class={styles.settings}>
+      {views && views.length > 0 && onSelectView && (
+        <>
+          <h3>{t('View')}</h3>
+          <fieldset class={styles.views} aria-label={t('Dashboard selection')}>
+            {views.map((view) => (
+              <button
+                key={view.id}
+                type="button"
+                class={styles.viewOption}
+                aria-pressed={view.id === selectedView}
+                onClick={() => onSelectView(view.id)}
+              >
+                <span>{view.title}</span>
+                <span class={styles.viewCheck} aria-hidden="true">
+                  {view.id === selectedView ? '✓' : ''}
+                </span>
+              </button>
+            ))}
+          </fieldset>
+        </>
+      )}
       <h3>{t('Language')}</h3>
       <fieldset class={styles.modes} aria-label={t('Language')}>
         <div class={styles.modeOptions}>

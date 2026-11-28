@@ -10,7 +10,7 @@ import { getLocale, experimentalStaticLocale } from '../runtime.js';
 /**
 * | output |
 * | --- |
-* | "Header style" |
+* | "Header" |
 *
 * @param {Admin_Theme_Header_TitleInputs} inputs
 * @param {{ locale?: "en" | "pl" }} options
@@ -19,6 +19,6 @@ import { getLocale, experimentalStaticLocale } from '../runtime.js';
 export const admin_theme_header_title = /** @type {((inputs?: Admin_Theme_Header_TitleInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Admin_Theme_Header_TitleInputs, { locale?: "en" | "pl" }, {}>} */ ((inputs = {}, options = {}) => {
 	void inputs;
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "pl") return /** @type {LocalizedString} */ ("Styl nagłówka")
-	return /** @type {LocalizedString} */ ("Header style")
+	if (locale === "pl") return /** @type {LocalizedString} */ ("Nagłówek")
+	return /** @type {LocalizedString} */ ("Header")
 });

@@ -1258,9 +1258,11 @@ export function draftReducer(state: DraftState, action: DraftAction): DraftState
           delete merged.compact;
         }
 
-        if (!merged.headerStyle || merged.headerStyle === 'default') {
-          delete merged.headerStyle;
+        if (!merged.hideViewSwitcher) {
+          delete merged.hideViewSwitcher;
         }
+
+        delete merged.headerStyle;
 
         if (Object.keys(merged).length === 0) {
           delete document.theme;

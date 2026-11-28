@@ -1,0 +1,536 @@
+.body {
+  margin-top: 22px;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+.hero {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 26px;
+  padding: 24px 26px;
+  margin-bottom: 20px;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.heroMain {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.heroIcon {
+  width: 64px;
+  height: 64px;
+  color: #dfae42;
+  flex-shrink: 0;
+  margin-right: 18px;
+}
+
+.heroText {
+  flex: 1;
+  min-width: 0;
+}
+
+.heroTempRow {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+}
+
+.heroTemperature {
+  font-size: 54px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -2px;
+  font-variant-numeric: tabular-nums;
+  margin-right: 16px;
+}
+
+.heroCondition {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--muted);
+  line-height: 1.25;
+}
+
+.heroMeta {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.heroMeta span {
+  margin-right: 16px;
+  margin-top: 2px;
+}
+
+.metricsGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-gap: 12px;
+  list-style: none;
+  margin: 20px 0 0;
+  padding: 20px 0 0;
+  border-top: 1px solid var(--line);
+}
+
+.metricCard {
+  background: var(--surface-strong);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 12px 14px;
+  min-width: 0;
+}
+
+.metricLabel {
+  display: flex;
+  align-items: center;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+  margin-bottom: 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.metricIcon {
+  width: 15px;
+  height: 15px;
+  margin-right: 6px;
+  flex-shrink: 0;
+  color: var(--muted);
+}
+
+.metricValue {
+  display: block;
+  font-size: 18px;
+  font-weight: 650;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 26px;
+  padding: 20px 24px 22px;
+  margin-bottom: 20px;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.panel:last-child {
+  margin-bottom: 0;
+}
+
+.panelHeader {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.panelHeader h3 {
+  font-size: 16px;
+  font-weight: 650;
+  letter-spacing: -0.2px;
+}
+
+.panelMeta {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.curveWrap {
+  width: 100%;
+  max-width: 100%;
+  margin-bottom: 14px;
+  overflow: hidden;
+}
+
+.curve {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: 112px;
+}
+
+.curveTemp {
+  fill: var(--text);
+  font-size: 12px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.curveTime {
+  fill: var(--muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.stripBox {
+  position: relative;
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.hourlyStrip {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  width: 100%;
+  max-width: 100%;
+  list-style: none;
+  margin: 0;
+  padding: 4px 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x pan-y;
+  scrollbar-width: none;
+}
+
+.hourlyStrip::-webkit-scrollbar {
+  display: none;
+}
+
+.hourCell {
+  position: relative;
+  flex: 0 0 auto;
+  width: 72px;
+  margin-right: 8px;
+  padding: 10px 6px;
+  border-radius: 18px;
+  background: var(--surface-strong);
+  border: 1px solid var(--line);
+  text-align: center;
+}
+
+.hourCell time {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.hourIconWrap {
+  display: block;
+  margin: 8px 0;
+}
+
+.hourIcon {
+  display: block;
+  width: 24px;
+  height: 24px;
+  color: #dfae42;
+  margin: 0 auto;
+}
+
+.hourTemp {
+  display: block;
+  font-size: 15px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.hourPrecip {
+  display: block;
+  margin-top: 4px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #6ab5ff;
+  font-variant-numeric: tabular-nums;
+}
+
+:global(html[data-theme='light']) .hourPrecip {
+  color: #1769aa;
+}
+
+.hourWind {
+  display: block;
+  margin-top: 3px;
+  font-size: 11px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.dayDivider {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  margin: 0 10px 0 4px;
+  padding: 0 10px;
+  border-left: 1px solid var(--line);
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.fade {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 32px;
+  background: var(--surface);
+  opacity: 0;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(to right, #000, transparent);
+  mask-image: linear-gradient(to right, #000, transparent);
+}
+
+.fadeBefore {
+  left: 0;
+}
+
+.fadeAfter {
+  right: 0;
+  -webkit-mask-image: linear-gradient(to left, #000, transparent);
+  mask-image: linear-gradient(to left, #000, transparent);
+}
+
+.moreBefore .fadeBefore,
+.moreAfter .fadeAfter {
+  opacity: 1;
+}
+
+.dailyList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.dailyRow {
+  display: flex;
+  align-items: center;
+  padding: 13px 4px;
+  border-top: 1px solid var(--line);
+}
+
+.dailyRow:first-child {
+  border-top: 0;
+  padding-top: 2px;
+}
+
+.dailyRow:last-child {
+  padding-bottom: 2px;
+}
+
+.dailyDay {
+  flex: 0 0 120px;
+  min-width: 0;
+}
+
+.dailyWeekday {
+  display: block;
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.2;
+}
+
+.dailyDate {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.dailyCondition {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  margin-right: 12px;
+}
+
+.dailyIcon {
+  width: 24px;
+  height: 24px;
+  color: #dfae42;
+  flex-shrink: 0;
+  margin-right: 10px;
+}
+
+.dailyConditionText {
+  font-size: 14px;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dailyPrecip {
+  flex: 0 0 64px;
+  display: flex;
+  justify-content: flex-end;
+  margin-right: 16px;
+}
+
+.precipBadge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #6ab5ff;
+  font-variant-numeric: tabular-nums;
+}
+
+:global(html[data-theme='light']) .precipBadge {
+  color: #1769aa;
+}
+
+.precipIcon {
+  width: 13px;
+  height: 13px;
+  margin-right: 3px;
+}
+
+.dailyTemps {
+  flex: 0 0 210px;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.dailyLow {
+  flex: 0 0 50px;
+  text-align: right;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.rangeTrack {
+  position: relative;
+  flex: 1 1 auto;
+  height: 6px;
+  margin: 0 12px;
+  border-radius: 999px;
+  background: var(--surface-strong);
+  overflow: hidden;
+}
+
+.rangeFill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #5aa8f0, #dfae42);
+}
+
+.dailyHigh {
+  flex: 0 0 50px;
+  text-align: right;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.emptyNote {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+@media (max-width: 799px) {
+  .metricsGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .dailyConditionText {
+    display: none;
+  }
+  .dailyCondition {
+    flex: 0 0 36px;
+  }
+  .dailyTemps {
+    flex: 1 1 auto;
+  }
+}
+
+@media (max-width: 599px) {
+  .hero {
+    padding: 18px;
+    border-radius: 22px;
+  }
+  .heroIcon {
+    width: 48px;
+    height: 48px;
+    margin-right: 14px;
+  }
+  .heroTemperature {
+    font-size: 42px;
+  }
+  .heroCondition {
+    font-size: 17px;
+  }
+  .panel {
+    padding: 16px;
+    border-radius: 22px;
+  }
+  .dailyDay {
+    flex: 0 0 84px;
+  }
+  .dailyPrecip {
+    flex: 0 0 46px;
+    margin-right: 8px;
+  }
+  .dailyLow,
+  .dailyHigh {
+    flex: 0 0 40px;
+    font-size: 13px;
+  }
+  .rangeTrack {
+    margin: 0 8px;
+  }
+}
+
+@media (max-width: 439px) {
+  .dailyDay {
+    flex: 0 0 72px;
+  }
+  .dailyCondition {
+    flex: 0 0 28px;
+    margin-right: 6px;
+  }
+  .dailyPrecip {
+    flex: 0 0 42px;
+    margin-right: 6px;
+  }
+  .rangeTrack {
+    display: none;
+  }
+  .dailyTemps {
+    justify-content: flex-end;
+  }
+  .dailyHigh {
+    margin-left: 8px;
+  }
+}

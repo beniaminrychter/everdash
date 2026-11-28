@@ -1721,19 +1721,25 @@ try {
     homeAssistantOrigin: 'http://192.168.1.10:8123',
   };
 
-  // Theme page lets admins toggle Compact card density and pick a Header style.
+  // Theme page lets admins toggle Compact card density and Hide view switcher from main screen.
   const themePage = await openPage({ width: 1280, height: 800 });
   await themePage.getByRole('button', { name: 'Theme', exact: true }).click();
   await expect(themePage.getByRole('heading', { name: 'Theme', exact: true })).toBeVisible();
   const compactSwitch = themePage.getByRole('switch', { name: 'Compact', exact: true });
+  const hideSwitcherSwitch = themePage.getByRole('switch', {
+    name: 'Hide view switcher from main screen',
+    exact: true,
+  });
   await expect(compactSwitch).toHaveAttribute('aria-checked', 'false');
+  await expect(hideSwitcherSwitch).toHaveAttribute('aria-checked', 'false');
   await compactSwitch.click();
+  await hideSwitcherSwitch.click();
   await expect(compactSwitch).toHaveAttribute('aria-checked', 'true');
-  await themePage.getByRole('button', { name: /Status bar/ }).click();
+  await expect(hideSwitcherSwitch).toHaveAttribute('aria-checked', 'true');
   await themePage.getByRole('button', { name: 'Save', exact: true }).click();
-  await expect.poll(() => savedConfig.theme).toEqual({ compact: true, headerStyle: 'status' });
+  await expect.poll(() => savedConfig.theme).toEqual({ compact: true, hideViewSwitcher: true });
   await compactSwitch.click();
-  await themePage.getByRole('button', { name: /Standard/ }).click();
+  await hideSwitcherSwitch.click();
   await themePage.getByRole('button', { name: 'Save', exact: true }).click();
   await expect.poll(() => savedConfig.theme).toBeUndefined();
   await themePage.close();

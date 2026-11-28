@@ -10,7 +10,7 @@ import { getLocale, experimentalStaticLocale } from '../runtime.js';
 /**
 * | output |
 * | --- |
-* | "Choose how the view switcher, sensor badges, and clock are arranged at the top of the dashboard." |
+* | "Control what appears at the top of the tablet dashboard." |
 *
 * @param {Admin_Theme_Header_DescriptionInputs} inputs
 * @param {{ locale?: "en" | "pl" }} options
@@ -19,6 +19,6 @@ import { getLocale, experimentalStaticLocale } from '../runtime.js';
 export const admin_theme_header_description = /** @type {((inputs?: Admin_Theme_Header_DescriptionInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Admin_Theme_Header_DescriptionInputs, { locale?: "en" | "pl" }, {}>} */ ((inputs = {}, options = {}) => {
 	void inputs;
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "pl") return /** @type {LocalizedString} */ ("Wybierz układ przełącznika widoków, plakietek czujników i zegara u góry pulpitu.")
-	return /** @type {LocalizedString} */ ("Choose how the view switcher, sensor badges, and clock are arranged at the top of the dashboard.")
+	if (locale === "pl") return /** @type {LocalizedString} */ ("Wybierz, co ma być widoczne u góry pulpitu na tablecie.")
+	return /** @type {LocalizedString} */ ("Control what appears at the top of the tablet dashboard.")
 });

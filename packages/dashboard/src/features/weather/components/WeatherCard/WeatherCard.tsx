@@ -1,3 +1,4 @@
+import { useRef } from 'preact/hooks';
 import { useI18n } from '@everdash/ui/i18n/index';
 import type { CardRows } from '@everdash/contracts/config/cardRows';
 import { defaultCardRows } from '@everdash/contracts/config/cardRows';
@@ -34,6 +35,8 @@ interface Props {
   size?: CardSize;
   /** One row is as tall as an accessory tile, two rows as two tiles. */
   rows?: CardRows;
+  /** Opens the full-screen forecast view when the card is tapped. */
+  onOpen?: () => void;
 }
 
 /** How a layout shows the forecast: a short vertical list, a few entries across, or the full strip. */
@@ -61,8 +64,10 @@ export function WeatherCard({
   titleId = 'weather-title',
   size = 'full',
   rows = defaultCardRows,
+  onOpen,
 }: Props) {
   const { t, locale } = useI18n();
+  const dragOrigin = useRef<{ x: number; y: number; moved: boolean } | null>(null);
   const reading = mapWeather(entity, rawForecast, now, {
     dailyForecast,
     timeZone,
@@ -71,6 +76,58 @@ export function WeatherCard({
   const view = weatherView({ forecastType, locale, online, reading, t });
   // A one-row card shows only the entries that fit the width it was given.
   const [rowRef, rowWidth] = useElementWidth<HTMLDivElement>();
+  const accessibleTitle = title || t('Current weather');
+
+  const handleMouseDown = (event: MouseEvent) => {
+    if (!onOpen) {
+      return;
+    }
+
+    dragOrigin.current = { moved: false, x: event.clientX, y: event.clientY };
+  };
+
+  const handleTouchStart = (event: TouchEvent) => {
+    if (!onOpen || event.touches.length === 0) {
+      return;
+    }
+
+    const touch = event.touches[0];
+    dragOrigin.current = { moved: false, x: touch.clientX, y: touch.clientY };
+  };
+
+  const handleTouchMove = (event: TouchEvent) => {
+    if (!dragOrigin.current || event.touches.length === 0) {
+      return;
+    }
+
+    const touch = event.touches[0];
+    if (
+      Math.abs(touch.clientX - dragOrigin.current.x) > 10 ||
+      Math.abs(touch.clientY - dragOrigin.current.y) > 10
+    ) {
+      dragOrigin.current.moved = true;
+    }
+  };
+
+  const handleCardClick = (event: MouseEvent) => {
+    if (!onOpen) {
+      return;
+    }
+
+    const origin = dragOrigin.current;
+    dragOrigin.current = null;
+
+    if (
+      origin &&
+      (origin.moved ||
+        Math.abs(event.clientX - origin.x) > 10 ||
+        Math.abs(event.clientY - origin.y) > 10)
+    ) {
+      return;
+    }
+
+    onOpen();
+  };
 
   const forecast = (kind: ForecastKind, view: WeatherView, limit = shortForecast) => {
     // No room for even two entries: a one-row card shows the conditions alone.
@@ -111,11 +168,26 @@ export function WeatherCard({
 
   return (
     <Widget
-      title={title || t('Current weather')}
+      title={accessibleTitle}
       titleId={titleId}
-      className={`${styles.card} ${layoutClasses[size]} ${rowClasses[rows]}`}
+      className={`${styles.card} ${layoutClasses[size]} ${rowClasses[rows]} ${onOpen ? styles.interactive : ''}`}
       hideTitle={rows === 1 || !title}
+      onClick={onOpen ? handleCardClick : undefined}
+      onMouseDown={onOpen ? handleMouseDown : undefined}
+      onTouchStart={onOpen ? handleTouchStart : undefined}
+      onTouchMove={onOpen ? handleTouchMove : undefined}
     >
+      {onOpen && (
+        <button
+          type="button"
+          class={styles.openTrigger}
+          aria-label={t('Open {name} forecast', { name: accessibleTitle })}
+          onClick={(event) => {
+            event.stopPropagation();
+            onOpen();
+          }}
+        />
+      )}
       {rows === 1 && size === 'quarter' && (
         <WeatherCurrent view={view} variant="glance" size="quarter" />
       )}
