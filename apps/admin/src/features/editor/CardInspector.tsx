@@ -10,6 +10,8 @@ import type { ForecastType } from '@everdash/contracts/config/weatherForecast';
 import * as m from '@everdash/ui/i18n/paraglide/messages.js';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Switch } from '@/components/ui/switch';
 import {
   Select,
   SelectContent,
@@ -158,7 +160,7 @@ export function CardInspector({ selection, onRequestDelete }: CardInspectorProps
 
   return (
     <InspectorPanel
-      title={card.name || entity || info.label}
+      title={('name' in card ? card.name : undefined) || entity || info.label}
       footer={footer}
       preview
       done={!pending}
@@ -241,18 +243,31 @@ export function CardInspector({ selection, onRequestDelete }: CardInspectorProps
           />
         </InspectorField>
       )}
-      <InspectorField label={m.admin_inspector_display_name()} htmlFor="card-name">
-        <Input
-          id="card-name"
-          placeholder={
-            card.type === 'clock'
-              ? m.admin_inspector_placeholder_no_heading()
-              : m.admin_inspector_placeholder_ha_name()
-          }
-          value={card.name ?? ''}
-          onChange={(event) => change(patch(card, { name: event.target.value || undefined }))}
+      {card.type !== 'spacer' && (
+        <InspectorField label={m.admin_inspector_display_name()} htmlFor="card-name">
+          <Input
+            id="card-name"
+            placeholder={
+              card.type === 'clock'
+                ? m.admin_inspector_placeholder_no_heading()
+                : m.admin_inspector_placeholder_ha_name()
+            }
+            value={card.name ?? ''}
+            onChange={(event) => change(patch(card, { name: event.target.value || undefined }))}
+          />
+        </InspectorField>
+      )}
+      <div className="flex items-center justify-between gap-3 rounded-lg border px-3 py-2.5">
+        <div className="space-y-0.5">
+          <Label htmlFor="card-new-row">{m.admin_inspector_new_row_label()}</Label>
+          <p className="text-muted-foreground text-xs">{m.admin_inspector_new_row_hint()}</p>
+        </div>
+        <Switch
+          id="card-new-row"
+          checked={Boolean(card.newRow)}
+          onCheckedChange={(checked) => change(patch(card, { newRow: checked || undefined }))}
         />
-      </InspectorField>
+      </div>
       {(card.type === 'light' ||
         card.type === 'outlet' ||
         card.type === 'value' ||
@@ -319,7 +334,7 @@ export function CardInspector({ selection, onRequestDelete }: CardInspectorProps
           </fieldset>
         </InspectorField>
       )}
-      {(card.type === 'clock' || card.type === 'weather') && (
+      {(card.type === 'clock' || card.type === 'weather' || card.type === 'spacer') && (
         <CardSizeField value={card.size ?? defaultCardSize(card.type)} onChange={setSize} />
       )}
       {card.type === 'weather' && (

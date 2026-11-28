@@ -6,7 +6,11 @@ export interface CardLocation {
 
 /** What the editor canvas reports. `section` is a section id, or null for the unsectioned cards. */
 export type EditorEvent =
-  | { type: 'card.edit' | 'card.delete' | 'card.duplicate'; section: string | null; index: number }
+  | {
+      type: 'card.edit' | 'card.delete' | 'card.duplicate' | 'card.toggleNewRow';
+      section: string | null;
+      index: number;
+    }
   | {
       type: 'card.move';
       section: string | null;

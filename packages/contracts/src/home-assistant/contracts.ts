@@ -3,7 +3,12 @@ import type { ForecastType } from '../config/weatherForecast';
 export interface ServiceCommand {
   domain: 'light' | 'switch' | 'input_boolean' | 'scene' | 'script';
   service: 'turn_on' | 'turn_off';
-  data: { entity_id: string; brightness_pct?: number; rgb_color?: number[] };
+  data: {
+    entity_id: string;
+    brightness_pct?: number;
+    rgb_color?: number[];
+    color_temp_kelvin?: number;
+  };
 }
 
 export interface ClimateCommand {

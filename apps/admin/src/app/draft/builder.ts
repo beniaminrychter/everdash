@@ -56,6 +56,9 @@ function createCard(type: CardKind): CardConfig {
     case 'clock': {
       return { type };
     }
+    case 'spacer': {
+      return { type };
+    }
     case 'pstryk': {
       return { type, entity: 'sensor.select_entity' };
     }
@@ -95,15 +98,16 @@ export function convertCard(card: CardConfig, type: CardKind): CardConfig {
     return card;
   }
 
-  const name = card.name ? { name: card.name } : {};
+  const name = 'name' in card && card.name && type !== 'spacer' ? { name: card.name } : {};
+  const newRow = card.newRow ? { newRow: true } : {};
 
   if (cardEntityDomains(type).length === 0) {
-    return { ...createCard(type), ...name } as CardConfig;
+    return { ...createCard(type), ...name, ...newRow } as CardConfig;
   }
 
   const entity = hasCardEntity(card) && isCardEntity(type, card.entity) ? card.entity : '';
 
-  return { ...createCard(type), entity, ...name } as CardConfig;
+  return { ...createCard(type), entity, ...name, ...newRow } as CardConfig;
 }
 
 export function toDocument(value: DashboardDocument): DashboardDocument {

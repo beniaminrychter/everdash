@@ -3,7 +3,7 @@ import type { AppConfig, BadgeConfig, CardConfig, ConfiguredCard, HomeConfig } f
 import type { IconName } from '../iconNames';
 
 const icons: Record<
-  Exclude<CardConfig['type'], 'value' | 'toggle'> | BadgeConfig['type'],
+  Exclude<CardConfig['type'], 'value' | 'toggle' | 'spacer'> | BadgeConfig['type'],
   IconName
 > = {
   climate: 'thermometer',
@@ -35,8 +35,8 @@ function configureCard(card: CardConfig): ConfiguredCard {
       }
     }
   }
-  // Value and toggle cards keep an unset icon so the tablet can pick one from the device class.
-  if (card.type === 'value' || card.type === 'toggle') {
+  // Value, toggle, and spacer cards keep an unset icon.
+  if (card.type === 'value' || card.type === 'toggle' || card.type === 'spacer') {
     return { ...card };
   }
 

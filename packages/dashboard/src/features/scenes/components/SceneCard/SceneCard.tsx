@@ -81,7 +81,7 @@ export function SceneCard({
     : {
         done: t('Done'),
         failed: t('Failed'),
-        idle: t('Tap to run'),
+        idle: t('Scene'),
         running: t('Running…'),
       }[state];
 

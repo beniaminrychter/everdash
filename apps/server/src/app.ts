@@ -1,6 +1,7 @@
 import Fastify from 'fastify';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import type { ConfigRepository } from './config/repository';
+import type { LightSwatchesRepository } from './config/light-swatches';
 import type { HomeAssistantTransport } from './home-assistant/client';
 import type { AccessPolicy } from './http/access-policy';
 import { apiError, mapRouteError } from './http/errors';
@@ -17,6 +18,7 @@ export interface IngressAppOptions {
 
 export interface ServerDependencies {
   config: ConfigRepository;
+  lightSwatches?: LightSwatchesRepository;
   homeAssistant: HomeAssistantTransport;
   access: AccessPolicy;
   oauth?: OAuthCoordinator;

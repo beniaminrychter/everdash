@@ -33,6 +33,8 @@ export interface EditorCardProps {
   selected: boolean;
   /** A new card that still needs an entity; it is outlined as such and cannot be duplicated. */
   incomplete: boolean;
+  /** Whether this card forces a new grid row starting at column 1. */
+  newRow?: boolean;
   /** The sections of the view, for "Move to section". */
   sections: readonly SectionChoice[];
   class?: string;

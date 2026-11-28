@@ -1,0 +1,340 @@
+.picker {
+  display: block;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.title {
+  flex: 1;
+  text-align: center;
+  font-size: 19px;
+  font-weight: 650;
+  letter-spacing: -0.3px;
+  margin: 0 10px;
+}
+
+.cancelButton,
+.confirmButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  padding: 0;
+  border: 0;
+}
+
+.cancelButton {
+  background: var(--surface-strong);
+  color: var(--text);
+}
+
+.confirmButton {
+  background: #ff9500;
+  color: #ffffff;
+}
+
+.headerIcon {
+  width: 19px;
+  height: 19px;
+}
+
+.panel {
+  background: var(--surface);
+  border-radius: 20px;
+  padding: 14px;
+}
+
+.bottomPanel {
+  margin-top: 14px;
+  padding: 14px 16px;
+}
+
+.segmented {
+  display: flex;
+  align-items: center;
+  padding: 3px;
+  margin-bottom: 14px;
+  border-radius: 999px;
+  background: var(--surface-strong);
+}
+
+.segment {
+  flex: 1;
+  min-width: 0;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--muted);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.segmentActive {
+  background: var(--sheet);
+  color: var(--text);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+}
+
+.spectrumPad,
+.temperaturePad {
+  position: relative;
+  width: 100%;
+  height: 196px;
+  border-radius: 14px;
+  overflow: hidden;
+  cursor: pointer;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.spectrumPad[aria-disabled='true'],
+.temperaturePad[aria-disabled='true'],
+.brightnessTrack[aria-disabled='true'] {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.spectrumPad:focus-visible,
+.temperaturePad:focus-visible,
+.brightnessTrack:focus-visible {
+  box-shadow:
+    0 0 0 2px var(--surface),
+    0 0 0 4px var(--accent);
+}
+
+.spectrumCanvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.thumb {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  margin-left: -14px;
+  margin-top: -14px;
+  border-radius: 50%;
+  border: 3px solid #ffffff;
+  box-shadow:
+    0 1px 6px rgba(0, 0, 0, 0.45),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.14);
+  pointer-events: none;
+}
+
+.kelvinBadge {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: rgba(20, 26, 36, 0.55);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+  pointer-events: none;
+}
+
+.swatchGrid {
+  display: flex;
+  flex-wrap: wrap;
+  height: 196px;
+  margin: -4px;
+  align-content: stretch;
+}
+
+.swatchTile {
+  width: calc(16.6666% - 8px);
+  height: calc(33.3333% - 8px);
+  margin: 4px;
+  padding: 0;
+  border-radius: 11px;
+  border: 2px solid transparent;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.14);
+}
+
+.tempSwatchTile {
+  height: calc(50% - 8px);
+}
+
+.swatchTile:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.swatchTileActive {
+  border-color: #ffffff;
+  box-shadow:
+    0 0 0 2px var(--accent),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.25);
+}
+
+.sectionLabel {
+  display: block;
+  margin-bottom: 10px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.brightnessRow {
+  display: flex;
+  align-items: center;
+}
+
+.brightnessTrack {
+  position: relative;
+  flex: 1;
+  height: 36px;
+  border-radius: 18px;
+  background: var(--surface-strong);
+  overflow: hidden;
+  cursor: pointer;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.brightnessFill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  border-radius: 18px;
+}
+
+.brightnessBadge {
+  flex-shrink: 0;
+  min-width: 58px;
+  height: 36px;
+  line-height: 36px;
+  margin-left: 12px;
+  padding: 0 10px;
+  border-radius: 10px;
+  background: var(--surface-strong);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.divider {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 14px 0;
+}
+
+.savedRow {
+  display: flex;
+  align-items: center;
+}
+
+.previewBox {
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  margin-right: 14px;
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.16);
+}
+
+.savedList {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  margin: -5px;
+  padding: 5px;
+}
+
+.savedDot,
+.addSwatchButton {
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  margin: 5px;
+  border-radius: 50%;
+  padding: 0;
+  border: 0;
+}
+
+.savedDot {
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.18);
+}
+
+.savedDotActive {
+  box-shadow:
+    inset 0 0 0 2px var(--surface),
+    0 0 0 2px var(--text);
+}
+
+.savedDot:disabled,
+.addSwatchButton:disabled,
+.removeSwatchButton:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.addSwatchButton,
+.removeSwatchButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  margin: 5px;
+  border-radius: 50%;
+  padding: 0;
+  border: 0;
+  background: var(--surface-strong);
+  color: var(--text);
+}
+
+.addSwatchButton {
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.removeSwatchButton {
+  color: var(--muted);
+}
+
+.swatchActionIcon {
+  width: 16px;
+  height: 16px;
+}
+
+@media (max-width: 599px) {
+  .spectrumPad,
+  .temperaturePad,
+  .swatchGrid {
+    height: 176px;
+  }
+
+  .panel {
+    padding: 12px;
+  }
+
+  .bottomPanel {
+    padding: 12px 14px;
+  }
+}

@@ -180,6 +180,15 @@ let forecastStatus = 200;
 let forecastRequests = 0;
 const commands = [];
 const reads = [];
+let persistedSwatches = [
+  { color: '#ffb33f', kind: 'color' },
+  { color: '#f4e9cf', kind: 'color' },
+  { color: '#ff7c79', kind: 'color' },
+  { color: '#a17af5', kind: 'color' },
+  { color: '#5aaff5', kind: 'color' },
+  { color: '#62dcb1', kind: 'color' },
+];
+let swatchSaves = 0;
 let responseStatus = 200;
 let malformed = false;
 let appUnavailable = false;
@@ -291,7 +300,7 @@ const api = createServer(async (request, response) => {
         body += chunk;
       }
       const data = JSON.parse(body);
-      assert.ok([lightId, outletId, guestId, sceneId].includes(data.entity_id));
+      assert.ok([lightId, 'light.skrytka', outletId, guestId, sceneId].includes(data.entity_id));
       assert.equal(match[1], data.entity_id.split('.')[0]);
       commands.push({ data, domain: match[1], service: match[2] });
       const status = nextServiceStatus;
@@ -315,6 +324,11 @@ const api = createServer(async (request, response) => {
       }
       if (data.rgb_color) {
         entity.attributes.rgb_color = data.rgb_color;
+        entity.attributes.color_mode = 'rgb';
+      }
+      if (data.color_temp_kelvin !== undefined) {
+        entity.attributes.color_temp_kelvin = data.color_temp_kelvin;
+        entity.attributes.color_mode = 'color_temp';
       }
       response.end(JSON.stringify([entity]));
       return;
@@ -367,6 +381,17 @@ try {
     await browserContext.route('**/api/access', (route) =>
       route.fulfill({ json: { status: 'registered' } }),
     );
+    await browserContext.route('**/api/light-swatches', async (route) => {
+      if (route.request().method() === 'PUT') {
+        assert.equal(route.request().headers()['x-everdash-request'], '1');
+        const payload = route.request().postDataJSON();
+        persistedSwatches = payload.swatches;
+        swatchSaves++;
+        await route.fulfill({ json: { swatches: persistedSwatches } });
+        return;
+      }
+      await route.fulfill({ json: { swatches: persistedSwatches } });
+    });
     await browserContext.route('**/api/bootstrap', async (route) => {
       const source = route.request().headers().referer || route.request().url();
       const url = new URL(source);
@@ -503,6 +528,17 @@ try {
             { type: 'value', entity: 'sensor.fixture_living_temp', name: 'Tile two' },
             { type: 'value', entity: 'sensor.fixture_living_temp', name: 'Tile three' },
             { type: 'value', entity: 'sensor.fixture_living_temp', name: 'Tile four' },
+          ],
+        },
+        {
+          id: 'fixture-free-layout',
+          title: 'Free layout',
+          badges: [],
+          cards: [
+            { type: 'clock', name: 'Lead half', size: 'half' },
+            { type: 'clock', name: 'Row two first', newRow: true },
+            { type: 'spacer' },
+            { type: 'clock', name: 'Row two after spacer' },
           ],
         },
       ];
@@ -1094,13 +1130,79 @@ try {
   // A physical or other-client change appears on the next automatic polling cycle.
   states[outletId].state = 'off';
   await expect(outlet.getByTestId('device-status')).toHaveText('Off', { timeout: 8000 });
-  states[lightId].attributes.supported_color_modes = ['rgb'];
+
+  // A toggle-only light (no brightness or color support) toggles directly without opening a modal.
+  states['light.skrytka'].attributes = {
+    friendly_name: 'Skrytka',
+    supported_color_modes: ['onoff'],
+  };
+  states['light.skrytka'].state = 'off';
+  await refreshPage();
+  const simpleLight = page.locator('[data-device="light.skrytka"]');
+  await simpleLight.getByRole('button', { exact: true, name: 'Skrytka: Off' }).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(simpleLight.getByTestId('device-status')).toHaveText('On');
+  await expect
+    .poll(() => commands.at(-1))
+    .toEqual({
+      data: { entity_id: 'light.skrytka' },
+      domain: 'light',
+      service: 'turn_on',
+    });
+  await simpleLight.getByRole('button', { exact: true, name: 'Skrytka: On' }).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(simpleLight.getByTestId('device-status')).toHaveText('Off');
+
+  states[lightId].attributes.supported_color_modes = ['rgb', 'color_temp'];
   states[lightId].attributes.rgb_color = [255, 179, 63];
+  states[lightId].attributes.color_temp_kelvin = 3200;
+  states[lightId].attributes.min_color_temp_kelvin = 2000;
+  states[lightId].attributes.max_color_temp_kelvin = 6500;
   await refreshPage();
   await page.getByRole('button', { exact: true, name: 'Adjust Salon Dodatkowe' }).click();
   await expect(page.locator('#custom-color')).toBeVisible();
   await page.getByRole('button', { exact: true, name: 'Coral' }).click();
   await expect.poll(() => commands.at(-1)?.data.rgb_color).toEqual([255, 124, 121]);
+
+  // Open rebuilt color picker: spectrum, temperature, swatch grid, brightness, saved swatches.
+  await page.locator('#custom-color').click();
+  await expect(page.getByTestId('light-color-picker')).toBeVisible();
+  const spectrumBox = await page.getByTestId('color-spectrum-pad').boundingBox();
+  await page.mouse.click(
+    spectrumBox.x + spectrumBox.width * 0.5,
+    spectrumBox.y + spectrumBox.height * 0.08,
+  );
+  await expect.poll(() => commands.at(-1)?.data.rgb_color?.[2]).toBeGreaterThan(200);
+  await page.getByTestId('add-color-swatch').click();
+  await expect.poll(() => swatchSaves).toBe(1);
+  const savedHex = persistedSwatches[0].color;
+  await page.getByRole('tab', { exact: true, name: 'Temperature' }).click();
+  const tempBox = await page.getByTestId('color-temperature-pad').boundingBox();
+  await page.mouse.click(tempBox.x + tempBox.width * 0.25, tempBox.y + tempBox.height * 0.5);
+  await expect.poll(() => commands.at(-1)?.data.color_temp_kelvin).toBeGreaterThanOrEqual(2500);
+  await page.getByRole('tab', { exact: true, name: 'Swatch' }).click();
+  await expect(page.getByTestId('color-swatch-grid')).toBeVisible();
+  await page.getByTestId('color-swatch-grid').locator('button').first().click();
+  await expect.poll(() => commands.at(-1)?.data.rgb_color).toEqual([255, 179, 63]);
+  // Removing a default swatch removes it from the shared saved list.
+  await page.getByTestId('remove-color-swatch').click();
+  await expect.poll(() => swatchSaves).toBe(2);
+  await page.getByRole('button', { exact: true, name: 'Done' }).click();
+  await expect(page.getByTestId('light-color-picker')).toHaveCount(0);
+  await expect(page.locator('#brightness')).toBeVisible();
+  // Saved favorite color is displayed first, and the removed default swatch is gone.
+  await expect(page.getByTestId('light-swatches').locator('button').first()).toHaveAttribute(
+    'aria-label',
+    savedHex,
+  );
+  await expect(page.getByTestId('light-swatches').locator('button').first()).toHaveAttribute(
+    'data-saved-swatch',
+    'true',
+  );
+  await expect(
+    page.getByTestId('light-swatches').getByRole('button', { exact: true, name: 'Warm white' }),
+  ).toHaveCount(0);
+
   await expect(
     page.getByRole('dialog').getByText(/Sending.*Home Assistant|Connected to Home Assistant/),
   ).toHaveCount(0);
@@ -1377,6 +1479,29 @@ try {
       path: join(widthShots, `${label}.png`),
     });
   }
+  // Free layout: newRow breaks to column 1 below a half-width card, and a spacer leaves an empty slot.
+  await resize(widthPage, { height: 768, width: 1024 });
+  await widthPage.getByRole('button', { exact: true, name: 'Widths, choose dashboard' }).click();
+  await widthPage.getByRole('button', { exact: true, name: 'Free layout' }).click();
+  await expect(widthPage.getByRole('heading', { name: 'Row two after spacer' })).toBeVisible();
+  await expect.poll(async () => (await widgetBoxes()).length).toBe(3);
+  const [leadHalf, rowTwoFirst, rowTwoAfterSpacer] = await widgetBoxes();
+  assert.ok(rowTwoFirst.y > leadHalf.y, 'newRow places the card below the half-width card');
+  assert.ok(Math.abs(rowTwoFirst.x - leadHalf.x) <= 2, 'newRow starts in the first column');
+  assert.equal(rowTwoAfterSpacer.y, rowTwoFirst.y, 'card after spacer stays on the same row');
+  assert.ok(
+    rowTwoAfterSpacer.x - (rowTwoFirst.x + rowTwoFirst.w) > rowTwoFirst.w,
+    'spacer leaves an empty column slot between cards',
+  );
+  const spacerStyle = await widthPage.locator('[data-spacer-card="tablet"]').evaluate((element) => {
+    const computed = getComputedStyle(element);
+    return { visibility: computed.visibility, pointerEvents: computed.pointerEvents };
+  });
+  assert.deepEqual(
+    spacerStyle,
+    { visibility: 'hidden', pointerEvents: 'none' },
+    'spacer is invisible and non-interactive on the tablet',
+  );
   await widthContext.close();
 
   const registerContext = await browser.newContext();
@@ -1540,11 +1665,50 @@ try {
   await expect(livePage.getByRole('heading', { level: 1 })).toHaveText('First floor');
   liveDocument = structuredClone(dashboardDocument);
   liveDocument.views[0].title = 'Updated live';
+  liveDocument.theme = { compact: true, headerStyle: 'status' };
   liveRevision = 'live-v2';
   await livePage.bringToFront();
   await livePage.evaluate(() => window.dispatchEvent(new Event('online')));
   await expect.poll(() => liveBootstrapCalls).toBeGreaterThan(1);
   await expect(livePage.getByRole('heading', { level: 1 })).toHaveText('Updated live');
+  // Compact theme + status header shortens tile card heights and puts sensor badges + clock in the header.
+  await expect(livePage.getByTestId('dashboard-header').getByTestId('header-clock')).toBeVisible();
+  await expect(
+    livePage
+      .getByTestId('dashboard-header')
+      .locator('[data-sensor="sensor.czujnik_jadalnia_temperatura"]'),
+  ).toBeVisible();
+  await expect
+    .poll(async () =>
+      Math.round((await livePage.locator(`[data-device="${lightId}"]`).boundingBox()).height),
+    )
+    .toBe(76);
+  // Packed compact grid must keep grid-row-gap at 0 so cards do not explode vertically.
+  expect(
+    await livePage
+      .locator('[data-packed]')
+      .first()
+      .evaluate((grid) => getComputedStyle(grid).rowGap),
+  ).toBe('0px');
+
+  // Light modal loads shared favorites from the server first and closes after 30s of inactivity.
+  await livePage.getByRole('button', { exact: true, name: 'Adjust Salon Dodatkowe' }).click();
+  await expect(livePage.getByRole('dialog')).toBeVisible();
+  await expect(livePage.getByTestId('light-swatches').locator('button').first()).toHaveAttribute(
+    'data-saved-swatch',
+    'true',
+  );
+  await livePage.clock.runFor(20_000);
+  await expect(livePage.getByRole('dialog')).toBeVisible();
+  await livePage
+    .getByRole('dialog')
+    .getByRole('heading', { exact: true, name: 'Salon Dodatkowe' })
+    .click();
+  await livePage.clock.runFor(20_000);
+  await expect(livePage.getByRole('dialog')).toBeVisible();
+  await livePage.clock.runFor(11_000);
+  await expect(livePage.getByRole('dialog')).toHaveCount(0);
+
   await liveContext.close();
 
   const extrasContext = await browser.newContext();
@@ -1575,7 +1739,7 @@ try {
   await expect(door).toContainText('Open');
   await expect(door).toHaveAttribute('aria-readonly', 'true');
   const scene = extrasPage.locator('[data-scene-card]');
-  await expect(scene).toContainText('Tap to run');
+  await expect(scene).toContainText('Scene');
   await scene.click();
   await expect(scene).toContainText('Done');
   expect(commands.some((item) => item.domain === 'scene' && item.service === 'turn_on')).toBe(true);

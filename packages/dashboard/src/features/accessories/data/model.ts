@@ -2,6 +2,7 @@ import type { Device } from '@everdash/contracts/types/index';
 import type { ServiceCommand } from '@everdash/contracts/home-assistant/contracts';
 import type { IconName } from '@everdash/ui/ui/Icon/Icon';
 import { defaultAccent } from '../../../shared/color/tint';
+import { DEFAULT_MAX_KELVIN, DEFAULT_MIN_KELVIN, kelvinToHex } from './colorPicker';
 
 export type CardConfig = {
   name: string;
@@ -28,7 +29,10 @@ export interface DesiredState {
   on?: boolean;
   brightness?: number;
   color?: string;
+  colorTempKelvin?: number;
 }
+
+const RGB_COLOR_MODES = new Set(['hs', 'xy', 'rgb', 'rgbw', 'rgbww']);
 
 export function createDevice(card: CardConfig): LiveDevice {
   return {
@@ -36,6 +40,7 @@ export function createDevice(card: CardConfig): LiveDevice {
     brightness: 0,
     color: card.type === 'light' ? '#ffb33f' : defaultAccent,
     colorCapable: false,
+    colorTempCapable: false,
     dimmable: false,
     icon: card.icon,
     id: card.entityId,
@@ -53,8 +58,27 @@ export function deviceAccent(device: Pick<Device, 'color' | 'colorCapable'>): st
   return device.colorCapable ? device.color : defaultAccent;
 }
 
+/** Whether a light supports dimming, color, or color temperature and should open the detail modal. */
+export function hasLightControls(
+  device: Pick<Device, 'type' | 'dimmable' | 'colorCapable' | 'colorTempCapable'>,
+): boolean {
+  if (device.type !== 'light') {
+    return false;
+  }
+
+  return device.dimmable !== false || device.colorCapable || Boolean(device.colorTempCapable);
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function positiveFinite(value: unknown): number | undefined {
+  return typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : undefined;
+}
+
+function miredToKelvin(mireds: number | undefined): number | undefined {
+  return mireds ? Math.round(1_000_000 / mireds) : undefined;
 }
 
 export function mapState(previous: LiveDevice, value: unknown): LiveDevice {
@@ -73,6 +97,13 @@ export function mapState(previous: LiveDevice, value: unknown): LiveDevice {
   const legacyFeatures =
     typeof attributes.supported_features === 'number' ? attributes.supported_features : 0;
   const isLight = previous.type === 'light';
+  const colorCapable =
+    isLight &&
+    (modes.length
+      ? modes.some((mode) => RGB_COLOR_MODES.has(mode as string))
+      : Boolean(legacyFeatures & 16));
+  const colorTempCapable =
+    isLight && (modes.length ? modes.includes('color_temp') : Boolean(legacyFeatures & 2));
   const brightness =
     typeof attributes.brightness === 'number' && Number.isFinite(attributes.brightness)
       ? Math.max(0, Math.min(100, Math.round((attributes.brightness / 255) * 100)))
@@ -85,31 +116,67 @@ export function mapState(previous: LiveDevice, value: unknown): LiveDevice {
       (channel) =>
         typeof channel === 'number' && Number.isFinite(channel) && channel >= 0 && channel <= 255,
     );
+  const rawMinKelvin =
+    positiveFinite(attributes.min_color_temp_kelvin) ??
+    miredToKelvin(positiveFinite(attributes.max_mireds));
+  const rawMaxKelvin =
+    positiveFinite(attributes.max_color_temp_kelvin) ??
+    miredToKelvin(positiveFinite(attributes.min_mireds));
+  const minColorTempKelvin =
+    rawMinKelvin !== undefined
+      ? Math.round(rawMinKelvin)
+      : colorTempCapable
+        ? (previous.minColorTempKelvin ?? DEFAULT_MIN_KELVIN)
+        : previous.minColorTempKelvin;
+  const maxColorTempKelvin =
+    rawMaxKelvin !== undefined
+      ? Math.round(rawMaxKelvin)
+      : colorTempCapable
+        ? (previous.maxColorTempKelvin ?? DEFAULT_MAX_KELVIN)
+        : previous.maxColorTempKelvin;
+  const rawKelvin =
+    positiveFinite(attributes.color_temp_kelvin) ??
+    miredToKelvin(positiveFinite(attributes.color_temp));
+  const colorTempKelvin =
+    rawKelvin !== undefined ? Math.round(rawKelvin) : previous.colorTempKelvin;
+  const activeMode =
+    attributes.color_mode === 'color_temp'
+      ? 'color_temp'
+      : typeof attributes.color_mode === 'string' && RGB_COLOR_MODES.has(attributes.color_mode)
+        ? 'color'
+        : colorTempCapable && !colorCapable
+          ? 'color_temp'
+          : previous.colorMode;
+  const nextColor = validRgb
+    ? '#' +
+      rgb
+        .map((channel) =>
+          Math.round(channel as number)
+            .toString(16)
+            .padStart(2, '0'),
+        )
+        .join('')
+    : colorTempKelvin !== undefined && activeMode === 'color_temp'
+      ? kelvinToHex(colorTempKelvin)
+      : previous.color;
+
   return {
     ...previous,
     availability: value.state === 'on' || value.state === 'off' ? 'available' : 'unavailable',
     brightness: value.state === 'on' ? brightness : 0,
-    color: validRgb
-      ? '#' +
-        rgb
-          .map((channel) =>
-            Math.round(channel as number)
-              .toString(16)
-              .padStart(2, '0'),
-          )
-          .join('')
-      : previous.color,
-    colorCapable:
-      isLight &&
-      (modes.length
-        ? modes.some((mode) => ['hs', 'xy', 'rgb', 'rgbw', 'rgbww'].includes(mode as string))
-        : Boolean(legacyFeatures & 16)),
+    color: nextColor,
+    colorCapable,
+    colorMode: activeMode,
+    colorTempCapable,
+    colorTempKelvin,
     dimmable:
       isLight &&
       (modes.length
         ? modes.some((mode) => mode !== 'onoff' && mode !== 'unknown')
         : Boolean(legacyFeatures & 1)),
     lastBrightness: brightness > 0 ? brightness : previous.lastBrightness,
+    maxColorTempKelvin,
+    minColorTempKelvin,
     on: value.state === 'on',
     pending: false,
   };
@@ -128,7 +195,12 @@ function commandDomain(card: CardConfig): ServiceCommand['domain'] {
 }
 
 export function createCommand(card: CardConfig, desired: DesiredState): ServiceCommand {
-  if (card.type !== 'light' && (desired.brightness !== undefined || desired.color !== undefined)) {
+  if (
+    card.type !== 'light' &&
+    (desired.brightness !== undefined ||
+      desired.color !== undefined ||
+      desired.colorTempKelvin !== undefined)
+  ) {
     throw new Error('Only a light supports brightness and color.');
   }
   if (desired.brightness !== undefined && !Number.isFinite(desired.brightness)) {
@@ -137,6 +209,17 @@ export function createCommand(card: CardConfig, desired: DesiredState): ServiceC
   if (desired.color !== undefined && !/^#[0-9a-f]{6}$/i.test(desired.color)) {
     throw new Error('Invalid color.');
   }
+  if (
+    desired.colorTempKelvin !== undefined &&
+    (!Number.isFinite(desired.colorTempKelvin) ||
+      desired.colorTempKelvin < 1000 ||
+      desired.colorTempKelvin > 20000)
+  ) {
+    throw new Error('Invalid color temperature.');
+  }
+  if (desired.color !== undefined && desired.colorTempKelvin !== undefined) {
+    throw new Error('Cannot set both color and color temperature.');
+  }
   const off = desired.on === false || desired.brightness === 0;
   const data: ServiceCommand['data'] = { entity_id: card.entityId };
   if (!off && desired.brightness !== undefined) {
@@ -144,6 +227,9 @@ export function createCommand(card: CardConfig, desired: DesiredState): ServiceC
   }
   if (!off && desired.color) {
     data.rgb_color = [1, 3, 5].map((start) => parseInt(desired.color!.slice(start, start + 2), 16));
+  }
+  if (!off && desired.colorTempKelvin !== undefined) {
+    data.color_temp_kelvin = Math.round(desired.colorTempKelvin);
   }
   return {
     data,

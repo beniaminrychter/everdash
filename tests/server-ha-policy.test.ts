@@ -71,6 +71,19 @@ test('allows supported light, outlet and climate payloads for configured targets
   );
   assert.deepEqual(
     validateServiceCommand(
+      'light',
+      'turn_on',
+      {
+        entity_id: 'light.ceiling',
+        brightness_pct: 80,
+        color_temp_kelvin: 2700,
+      },
+      validConfig.config,
+    ),
+    { entity_id: 'light.ceiling', brightness_pct: 80, color_temp_kelvin: 2700 },
+  );
+  assert.deepEqual(
+    validateServiceCommand(
       'switch',
       'turn_off',
       { entity_id: 'switch.kettle' },
@@ -120,6 +133,14 @@ test('rejects unknown services, unconfigured targets, extra fields and invalid v
     ['switch', 'turn_on', { entity_id: 'switch.kettle', brightness_pct: 5 }],
     ['light', 'turn_on', { entity_id: 'light.ceiling', brightness_pct: 101 }],
     ['light', 'turn_off', { entity_id: 'light.ceiling', brightness_pct: 5 }],
+    ['light', 'turn_on', { entity_id: 'light.ceiling', color_temp_kelvin: 500 }],
+    ['light', 'turn_on', { entity_id: 'light.ceiling', color_temp_kelvin: 2700.5 }],
+    [
+      'light',
+      'turn_on',
+      { entity_id: 'light.ceiling', rgb_color: [255, 0, 0], color_temp_kelvin: 2700 },
+    ],
+    ['light', 'turn_off', { entity_id: 'light.ceiling', color_temp_kelvin: 2700 }],
     ['climate', 'set_temperature', { entity_id: 'climate.main', temperature: '20' }],
     ['weather', 'get_forecasts', { entity_id: 'weather.local', type: 'twice_daily' }],
     ['weather', 'get_forecasts', { entity_id: 'weather.local', type: 'weekly' }],

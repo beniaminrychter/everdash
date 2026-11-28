@@ -1,5 +1,10 @@
 import type { FastifyInstance, FastifyReply } from 'fastify';
 import { validateDashboard } from '@everdash/contracts/config/validate';
+import {
+  DEFAULT_LIGHT_SWATCHES,
+  normalizeSavedLightSwatches,
+} from '@everdash/contracts/types/lightSwatches';
+import type { SavedLightSwatch } from '@everdash/contracts/types/lightSwatches';
 import type { ServerDependencies } from '../app';
 import { readCookie, TABLET_COOKIE } from '../auth/admin-cookies';
 import { readHomeAssistantLanguage } from '../home-assistant/language';
@@ -39,6 +44,50 @@ export function registerApiRoutes(app: FastifyInstance, dependencies: ServerDepe
   registerManageRoutes(app, dependencies);
 
   // Tablet dashboard routes.
+  let memorySwatches: SavedLightSwatch[] = DEFAULT_LIGHT_SWATCHES.map((item) => ({ ...item }));
+
+  app.get('/api/light-swatches', async (request, reply) => {
+    if (!requireTabletAccess(request, reply, dependencies)) {
+      return;
+    }
+
+    const swatches = dependencies.lightSwatches
+      ? dependencies.lightSwatches.read()
+      : memorySwatches.map((item) => ({ ...item }));
+
+    return { swatches };
+  });
+
+  app.put('/api/light-swatches', async (request, reply) => {
+    if (!requireTabletAccess(request, reply, dependencies)) {
+      return;
+    }
+
+    if (!(await requireMutationOrigin(request, reply, expectedOrigin))) {
+      return;
+    }
+
+    const body = request.body;
+    const raw =
+      typeof body === 'object' && body !== null && 'swatches' in body
+        ? (body as { swatches: unknown }).swatches
+        : null;
+    const normalized = normalizeSavedLightSwatches(raw);
+
+    if (normalized === null) {
+      reply
+        .code(400)
+        .send(apiError('INVALID_LIGHT_SWATCHES', 'Light swatches payload is invalid.'));
+      return;
+    }
+
+    const saved = dependencies.lightSwatches
+      ? await dependencies.lightSwatches.save(normalized)
+      : (memorySwatches = normalized.map((item) => ({ ...item })));
+
+    return { swatches: saved };
+  });
+
   app.get('/api/bootstrap', async (request, reply) => {
     if (!requireTabletAccess(request, reply, dependencies)) {
       return;

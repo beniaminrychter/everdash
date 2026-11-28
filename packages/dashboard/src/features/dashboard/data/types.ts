@@ -12,9 +12,9 @@ export interface ResolvedSource {
   entityId: string;
 }
 type Resolved<Card> = Card & { name: string; defaultTitle?: boolean };
-/** Cards bound to an entity record how it resolved; a clock has no entity to resolve. */
+/** Cards bound to an entity record how it resolved; clock and spacer cards have none. */
 export type ResolvedCard = ConfiguredCard extends infer Card
-  ? Card extends { type: 'clock' }
+  ? Card extends { type: 'clock' | 'spacer' }
     ? Resolved<Card>
     : Resolved<Card> & { resolution: ResolvedSource }
   : never;
@@ -25,7 +25,7 @@ export type ResolvedAccessory = Extract<
 >;
 export type ResolvedWidget = Extract<
   ResolvedCard,
-  { type: 'pstryk' | 'weather' | 'clock' | 'climate' | 'value' }
+  { type: 'pstryk' | 'weather' | 'clock' | 'spacer' | 'climate' | 'value' }
 >;
 export interface ResolvedSection extends Omit<ConfiguredSection, 'cards'> {
   cards: readonly ResolvedCard[];

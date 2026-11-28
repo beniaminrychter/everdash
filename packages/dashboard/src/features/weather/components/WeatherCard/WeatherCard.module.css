@@ -170,3 +170,20 @@
   min-height: 210px;
   max-height: 210px;
 }
+:global([data-compact]) .oneRow {
+  height: 76px;
+  min-height: 76px;
+  max-height: 76px;
+}
+@media (max-width: 599px) {
+  :global([data-compact]) .oneRow {
+    height: 72px;
+    min-height: 72px;
+    max-height: 72px;
+  }
+}
+:global([data-compact][data-bp-599]) .oneRow {
+  height: 72px;
+  min-height: 72px;
+  max-height: 72px;
+}

@@ -701,7 +701,8 @@ function reduceCanvasMessage(state: DraftState, value: unknown): DraftState {
   if (
     message.type === 'everdash.editor.card.edit' ||
     message.type === 'everdash.editor.card.delete' ||
-    message.type === 'everdash.editor.card.duplicate'
+    message.type === 'everdash.editor.card.duplicate' ||
+    message.type === 'everdash.editor.card.toggleNewRow'
   ) {
     const cards = section === undefined ? [] : (listOf(view, section) ?? []);
 
@@ -713,6 +714,29 @@ function reduceCanvasMessage(state: DraftState, value: unknown): DraftState {
 
     if (message.type === 'everdash.editor.card.duplicate') {
       return keepingPending(state, (current) => duplicateCard(current, location));
+    }
+
+    if (message.type === 'everdash.editor.card.toggleNewRow') {
+      const card = cards[index]!;
+      const nextCard = { ...card } as CardConfig;
+
+      if (card.newRow) {
+        delete nextCard.newRow;
+      } else {
+        nextCard.newRow = true;
+      }
+
+      return keepingPending(state, (current) =>
+        changeCurrentView(current, (currentView) =>
+          withList(
+            currentView,
+            section,
+            (listOf(currentView, section) ?? []).map((item, position) =>
+              position === index ? nextCard : item,
+            ),
+          ),
+        ),
+      );
     }
 
     // A card that was only just added has nothing to lose, so deleting it needs no confirmation.
@@ -1225,6 +1249,24 @@ export function draftReducer(state: DraftState, action: DraftAction): DraftState
 
       if (action.home.polling) {
         document.polling = { ...state.document.polling, ...action.home.polling };
+      }
+
+      if (action.home.theme !== undefined) {
+        const merged = { ...state.document.theme, ...action.home.theme };
+
+        if (!merged.compact) {
+          delete merged.compact;
+        }
+
+        if (!merged.headerStyle || merged.headerStyle === 'default') {
+          delete merged.headerStyle;
+        }
+
+        if (Object.keys(merged).length === 0) {
+          delete document.theme;
+        } else {
+          document.theme = merged;
+        }
       }
 
       return changeDocument(state, document);

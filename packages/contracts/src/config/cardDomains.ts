@@ -12,6 +12,7 @@ const cardEntityDomainsByType: Readonly<Record<CardConfig['type'], readonly stri
   climate: ['climate'],
   weather: ['weather'],
   clock: [],
+  spacer: [],
   pstryk: ['sensor'],
   value: ['sensor', 'input_number'],
   toggle: ['input_boolean', 'switch', 'binary_sensor'],

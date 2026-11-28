@@ -3,6 +3,7 @@ import { EditorPage } from '@/features/editor/EditorPage';
 import { HomeAssistantPage } from '@/features/home-assistant/HomeAssistantPage';
 import { JsonPage } from '@/features/json/JsonPage';
 import { SettingsPage } from '@/features/settings/SettingsPage';
+import { ThemePage } from '@/features/theme/ThemePage';
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
 import { Toaster } from '@/components/ui/sonner';
 import { useAdminLocale } from '@/lib/i18n';
@@ -34,6 +35,10 @@ function RoutePage({
   tabletPort?: number;
 }) {
   switch (route) {
+    case 'theme': {
+      return <ThemePage />;
+    }
+
     case 'settings': {
       return <SettingsPage />;
     }

@@ -128,7 +128,13 @@ export function DashboardCanvas({
 
   return (
     <LanguageProvider language={language}>
-      <main ref={canvasRef} class={styles.mainContent} data-theme="light" {...breakpoints}>
+      <main
+        ref={canvasRef}
+        class={styles.mainContent}
+        data-theme="light"
+        data-compact={model.config.theme?.compact ? '' : undefined}
+        {...breakpoints}
+      >
         <SensorBadges
           badges={view.badges}
           readings={model.readings}

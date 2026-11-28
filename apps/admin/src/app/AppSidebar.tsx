@@ -6,6 +6,7 @@ import {
   HouseIcon,
   LayoutDashboardIcon,
   LogOutIcon,
+  PaletteIcon,
   SettingsIcon,
   TabletIcon,
   UserIcon,
@@ -54,6 +55,7 @@ const groups: {
     id: 'dashboard',
     items: [
       { route: 'editor', icon: LayoutDashboardIcon },
+      { route: 'theme', icon: PaletteIcon },
       { route: 'settings', icon: SettingsIcon },
       { route: 'json', icon: BracesIcon },
     ],

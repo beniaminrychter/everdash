@@ -135,3 +135,59 @@
 :global([data-bp-599]) .reading strong {
   font-size: 24px;
 }
+:global([data-compact]) .tile {
+  height: 76px;
+  min-height: 76px;
+  max-height: 76px;
+  border-radius: 22px;
+  padding: 10px 12px;
+}
+:global([data-compact]) .disc {
+  width: 42px;
+  height: 42px;
+  padding: 9px;
+}
+:global([data-compact]) .text {
+  padding-left: 10px;
+}
+:global([data-compact]) .name {
+  font-size: 13px;
+}
+:global([data-compact]) .reading strong {
+  font-size: 22px;
+}
+:global([data-compact]) .unit {
+  font-size: 13px;
+}
+@media (max-width: 599px) {
+  :global([data-compact]) .tile {
+    height: 72px;
+    min-height: 72px;
+    max-height: 72px;
+    border-radius: 20px;
+    padding: 8px 10px;
+  }
+  :global([data-compact]) .disc {
+    width: 38px;
+    height: 38px;
+    padding: 7px;
+  }
+  :global([data-compact]) .reading strong {
+    font-size: 20px;
+  }
+}
+:global([data-compact][data-bp-599]) .tile {
+  height: 72px;
+  min-height: 72px;
+  max-height: 72px;
+  border-radius: 20px;
+  padding: 8px 10px;
+}
+:global([data-compact][data-bp-599]) .disc {
+  width: 38px;
+  height: 38px;
+  padding: 7px;
+}
+:global([data-compact][data-bp-599]) .reading strong {
+  font-size: 20px;
+}

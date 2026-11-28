@@ -1,6 +1,7 @@
 .picker {
   position: relative;
   min-width: 0;
+  flex-shrink: 0;
 }
 .picker h1 {
   margin: 0;
@@ -15,9 +16,52 @@
   letter-spacing: -1px;
   min-height: 44px;
 }
+.inline .trigger {
+  font-size: 26px;
+  min-height: 38px;
+  padding: 4px 0;
+  letter-spacing: -0.7px;
+}
+:global([data-compact]) .trigger {
+  font-size: 26px;
+  min-height: 38px;
+  padding: 4px 0;
+  letter-spacing: -0.7px;
+}
+.tabs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: -3px;
+}
+.tab {
+  min-height: 36px;
+  margin: 3px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.tabActive {
+  background: var(--card-on);
+  color: var(--text);
+  border-color: var(--line);
+}
+.hasTabs .dropdownOnlyHeading {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
 .trigger svg {
   flex-shrink: 0;
-  margin-left: 12px;
+  margin-left: 10px;
   color: var(--muted);
 }
 .options {
@@ -53,6 +97,17 @@
 }
 @media (max-width: 599px) {
   .trigger {
-    font-size: 28px;
+    font-size: 26px;
+  }
+  .hasTabs .tabs {
+    display: none;
+  }
+  .hasTabs .dropdownOnlyHeading {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip: auto;
+    white-space: normal;
   }
 }

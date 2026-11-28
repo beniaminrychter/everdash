@@ -306,6 +306,18 @@ export const tabletMessages = {
   Unregister: m.tablet_unregister,
   Cancel: m.tablet_cancel,
   Close: m.tablet_close,
+  'Light color': m.tablet_light_color,
+  Temperature: m.tablet_temperature,
+  Swatch: m.tablet_swatch,
+  'Add swatch': m.tablet_add_swatch,
+  'Remove swatch': m.tablet_remove_swatch,
+  'Color spectrum': m.tablet_color_spectrum,
+  'Color temperature': m.tablet_color_temperature,
+  Candlelight: m.tablet_candlelight,
+  'Neutral white': m.tablet_neutral_white,
+  Daylight: m.tablet_daylight,
+  'Cool white': m.tablet_cool_white,
+  Scene: m.tablet_scene,
 } as const;
 
 export type TranslationKey = keyof typeof tabletMessages;

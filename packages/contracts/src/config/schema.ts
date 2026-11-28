@@ -11,6 +11,7 @@ const icon = {
 };
 const cardSize = { enum: ['quarter', 'half', 'full'] };
 const cardRows = { enum: [1, 2] };
+const newRow = { type: 'boolean' };
 const sensor = entity('sensor');
 const entityIn = (...domains: string[]) => entity(`(?:${domains.join('|')})`);
 
@@ -27,6 +28,7 @@ const cards = {
           entity: entity('light'),
           name: displayName,
           icon,
+          newRow,
         },
       },
       {
@@ -38,6 +40,7 @@ const cards = {
           entity: entity('switch'),
           name: displayName,
           icon,
+          newRow,
         },
       },
       {
@@ -52,6 +55,7 @@ const cards = {
           nextPrice: sensor,
           usage: sensor,
           schedule: sensor,
+          newRow,
         },
       },
       {
@@ -65,6 +69,7 @@ const cards = {
           size: cardSize,
           rows: cardRows,
           forecast: { enum: ['hourly', 'daily'] },
+          newRow,
         },
       },
       {
@@ -76,6 +81,17 @@ const cards = {
           name: displayName,
           display: { enum: ['time', 'date', 'datetime'] },
           size: cardSize,
+          newRow,
+        },
+      },
+      {
+        type: 'object',
+        additionalProperties: false,
+        required: ['type'],
+        properties: {
+          type: { const: 'spacer' },
+          size: cardSize,
+          newRow,
         },
       },
       {
@@ -87,6 +103,7 @@ const cards = {
           entity: entity('climate'),
           name: displayName,
           temperatureUnit: { enum: ['°C', '°F'] },
+          newRow,
         },
       },
       {
@@ -105,6 +122,7 @@ const cards = {
             pattern: '^$|^(?=.*\\S)[^\\x00-\\x1f\\x7f]*$',
           },
           precision: { type: 'integer', minimum: 0, maximum: 3 },
+          newRow,
         },
       },
       {
@@ -116,6 +134,7 @@ const cards = {
           entity: entityIn('input_boolean', 'switch', 'binary_sensor'),
           name: displayName,
           icon,
+          newRow,
         },
       },
       {
@@ -127,6 +146,7 @@ const cards = {
           entity: entityIn('scene', 'script'),
           name: displayName,
           icon,
+          newRow,
         },
       },
     ],
@@ -150,6 +170,14 @@ export const dashboardSchema = {
         controlsMs: { type: 'number', minimum: 1000, maximum: 2147483647 },
         observationsMs: { type: 'number', minimum: 1000, maximum: 2147483647 },
         metadataMs: { type: 'number', minimum: 1000, maximum: 2147483647 },
+      },
+    },
+    theme: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {
+        compact: { type: 'boolean' },
+        headerStyle: { enum: ['default', 'inline', 'tabs', 'status'] },
       },
     },
     views: {

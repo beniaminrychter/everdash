@@ -1,6 +1,7 @@
 import { HomeAssistantError } from '../../../shared/home-assistant/client';
 import type { HomeAssistantApi } from '@everdash/contracts/home-assistant/contracts';
 import type { ActionFailure } from '@everdash/contracts/types/actionFailure';
+import { kelvinToHex } from './colorPicker';
 import { createCommand, createDevice, mapState } from './model';
 import type { DesiredState, LiveDevice, PageConfig } from './model';
 
@@ -11,10 +12,29 @@ function applyDesired(current: LiveDevice, desired: DesiredState, pending: boole
       ? current.lastBrightness
       : Math.max(1, Math.min(100, Math.round(desired.brightness)))
     : 0;
+  const nextKelvin =
+    on && desired.colorTempKelvin !== undefined
+      ? Math.round(desired.colorTempKelvin)
+      : current.colorTempKelvin;
+  const nextColor =
+    on && desired.color
+      ? desired.color
+      : on && desired.colorTempKelvin !== undefined
+        ? kelvinToHex(desired.colorTempKelvin)
+        : current.color;
+  const nextMode =
+    on && desired.color
+      ? 'color'
+      : on && desired.colorTempKelvin !== undefined
+        ? 'color_temp'
+        : current.colorMode;
+
   return {
     ...current,
     brightness,
-    color: on && desired.color ? desired.color : current.color,
+    color: nextColor,
+    colorMode: nextMode,
+    colorTempKelvin: nextKelvin,
     lastBrightness: brightness > 0 ? brightness : current.lastBrightness,
     on,
     pending,
@@ -249,9 +269,12 @@ export class HomeAssistantStore {
     if (desired.color !== undefined && !current.colorCapable) {
       return;
     }
+    if (desired.colorTempKelvin !== undefined && !current.colorTempCapable) {
+      return;
+    }
     createCommand(card, desired); // Validate before changing any visible state.
     this.versions.set(id, (this.versions.get(id) || 0) + 1);
-    const queued =
+    const queued: DesiredState =
       desired.on === undefined
         ? {
             ...this.inFlight.get(id),
@@ -260,8 +283,14 @@ export class HomeAssistantStore {
             on: desired.brightness !== 0,
           }
         : { ...desired };
-    // Choosing a color after dimming to zero means turn on with the remembered brightness.
-    if (desired.color && queued.brightness === 0) {
+    if (desired.color !== undefined) {
+      delete queued.colorTempKelvin;
+    }
+    if (desired.colorTempKelvin !== undefined) {
+      delete queued.color;
+    }
+    // Choosing a color or color temperature after dimming to zero means turn on with the remembered brightness.
+    if ((desired.color || desired.colorTempKelvin !== undefined) && queued.brightness === 0) {
       queued.brightness = current.lastBrightness;
     }
     this.queued.set(id, queued);

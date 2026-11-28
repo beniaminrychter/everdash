@@ -24,6 +24,7 @@ import { AccessoryCard } from '../../../accessories/components/AccessoryCard/Acc
 import { EnergyCard } from '../../../energy/components/EnergyCard/EnergyCard';
 import { WeatherCard } from '../../../weather/components/WeatherCard/WeatherCard';
 import { ClockCard } from '../../../clock/components/ClockCard/ClockCard';
+import { SpacerCard } from '../SpacerCard/SpacerCard';
 import { ValueTile } from '../../../values/components/ValueTile/ValueTile';
 import { ValueCompact } from '../../../values/components/ValueCompact/ValueCompact';
 import { ValueHero } from '../../../values/components/ValueHero/ValueHero';
@@ -268,6 +269,10 @@ export function DashboardCards({
         );
       }
 
+      case 'spacer': {
+        return <SpacerCard editorMode={editorMode} />;
+      }
+
       case 'value': {
         const entity = reading(card.entity);
 
@@ -303,13 +308,20 @@ export function DashboardCards({
       const widget = isWidget(card);
       const content = widget ? renderWidget(card, titleId) : renderAccessory(card);
       const compact = card.type === 'value' && card.template === 'compact';
+      const spacer = card.type === 'spacer';
       const key = keys?.[index] ?? `${prefix}-${index}`;
-      const style = { gridColumn: `span ${cardSpan(card, width)}` };
-      const classes = compact ? styles.compactItem : undefined;
+      const span = cardSpan(card, width);
+      const style = { gridColumn: card.newRow ? `1 / span ${span}` : `span ${span}` };
+      const classes = compact
+        ? styles.compactItem
+        : spacer && !editorMode
+          ? styles.spacerItem
+          : undefined;
       const dataset = widget
         ? {
             'data-card': card.type,
-            'data-card-entity': card.type === 'clock' ? undefined : card.entity,
+            'data-card-entity':
+              card.type === 'clock' || card.type === 'spacer' ? undefined : card.entity,
           }
         : undefined;
 
@@ -332,6 +344,7 @@ export function DashboardCards({
             incomplete={(incompleteCards ?? []).some(
               (item) => item.section === section && item.index === index,
             )}
+            newRow={Boolean(card.newRow)}
             sections={sections}
             class={classes}
             style={style}

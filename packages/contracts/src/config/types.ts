@@ -8,12 +8,14 @@ type EntityId<Domain extends string> = `${Domain}.${string}`;
 interface DisplayOptions {
   name?: string;
   icon?: IconName;
+  /** Forces the card to start on a new grid row (column 1). */
+  newRow?: boolean;
 }
 
 export type AccessoryConfig = DisplayOptions &
   ({ type: 'light'; entity: EntityId<'light'> } | { type: 'outlet'; entity: EntityId<'switch'> });
 
-export interface PstrykConfig extends Pick<DisplayOptions, 'name'> {
+export interface PstrykConfig extends Pick<DisplayOptions, 'name' | 'newRow'> {
   type: 'pstryk';
   entity: EntityId<'sensor'>;
   sellPrice?: EntityId<'sensor'>;
@@ -22,7 +24,7 @@ export interface PstrykConfig extends Pick<DisplayOptions, 'name'> {
   schedule?: EntityId<'sensor'>;
 }
 
-export interface WeatherConfig extends Pick<DisplayOptions, 'name'> {
+export interface WeatherConfig extends Pick<DisplayOptions, 'name' | 'newRow'> {
   type: 'weather';
   entity: EntityId<'weather'>;
   /** Defaults to 'full'. */
@@ -36,7 +38,7 @@ export interface WeatherConfig extends Pick<DisplayOptions, 'name'> {
 export type ClockDisplay = 'time' | 'date' | 'datetime';
 
 /** Shows the device's own time and date, so it has no Home Assistant entity. */
-export interface ClockConfig extends Pick<DisplayOptions, 'name'> {
+export interface ClockConfig extends Pick<DisplayOptions, 'name' | 'newRow'> {
   type: 'clock';
   /** Defaults to 'datetime'. */
   display?: ClockDisplay;
@@ -44,7 +46,14 @@ export interface ClockConfig extends Pick<DisplayOptions, 'name'> {
   size?: CardSize;
 }
 
-export interface ClimateConfig extends Pick<DisplayOptions, 'name'> {
+/** Empty grid slot used to position neighboring cards freely. */
+export interface SpacerConfig extends Pick<DisplayOptions, 'newRow'> {
+  type: 'spacer';
+  /** Defaults to 'quarter'. */
+  size?: CardSize;
+}
+
+export interface ClimateConfig extends Pick<DisplayOptions, 'name' | 'newRow'> {
   type: 'climate';
   entity: EntityId<'climate'>;
   temperatureUnit?: '°C' | '°F';
@@ -78,13 +87,14 @@ export type CardConfig =
   | PstrykConfig
   | WeatherConfig
   | ClockConfig
+  | SpacerConfig
   | ClimateConfig
   | ValueConfig
   | ToggleConfig
   | SceneConfig;
 
-/** Cards bound to a Home Assistant entity; the clock is the only card without one. */
-export type EntityCardConfig = Exclude<CardConfig, ClockConfig>;
+/** Cards bound to a Home Assistant entity; clock and spacer cards have none. */
+export type EntityCardConfig = Exclude<CardConfig, ClockConfig | SpacerConfig>;
 
 export interface BadgeConfig extends DisplayOptions {
   type: 'temperature';
@@ -114,10 +124,18 @@ export interface PollingConfig {
   metadataMs: number;
 }
 
+export type HeaderStyle = 'default' | 'inline' | 'tabs' | 'status';
+
+export interface ThemeConfig {
+  compact?: boolean;
+  headerStyle?: HeaderStyle;
+}
+
 export interface HomeConfig {
   timeZone?: string;
   sun?: EntityId<'sun'>;
   polling?: Partial<PollingConfig>;
+  theme?: ThemeConfig;
   views: readonly ViewConfig[];
 }
 
@@ -125,8 +143,10 @@ export interface DashboardDocument extends HomeConfig {
   schemaVersion: 1;
 }
 
-/** Value and toggle cards may leave the icon unset, meaning it is chosen from the entity's device class. */
-type WithIcon<Card> = Card extends { type: 'value' | 'toggle' } ? Card : Card & { icon: IconName };
+/** Value, toggle, and spacer cards may leave the icon unset. */
+type WithIcon<Card> = Card extends { type: 'value' | 'toggle' | 'spacer' }
+  ? Card
+  : Card & { icon: IconName };
 export type ConfiguredCard = WithIcon<CardConfig>;
 export type ConfiguredBadge = BadgeConfig & { icon: IconName };
 

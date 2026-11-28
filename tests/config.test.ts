@@ -393,8 +393,23 @@ test('clock cards validate without an entity and reject bad display, size and en
   assert.deepEqual(issuePaths({ type: 'clock', icon: 'sun' }), ['views[0].cards[0].icon']);
 });
 
-test('only weather and clock cards accept a size', () => {
+test('spacer cards validate without an entity and any card accepts boolean newRow', () => {
+  assert.equal(withCard({ type: 'spacer' }).ok, true);
+  assert.equal(withCard({ type: 'spacer', size: 'half', newRow: true }).ok, true);
+  assert.equal(withCard({ type: 'light', entity: 'light.kitchen', newRow: true }).ok, true);
+  assert.deepEqual(issuePaths({ type: 'spacer', size: 'wide' }), ['views[0].cards[0].size']);
+  assert.deepEqual(issuePaths({ type: 'spacer', entity: 'sensor.x' }), [
+    'views[0].cards[0].entity',
+  ]);
+  assert.deepEqual(issuePaths({ type: 'spacer', name: 'Gap' }), ['views[0].cards[0].name']);
+  assert.deepEqual(issuePaths({ type: 'light', entity: 'light.kitchen', newRow: 'yes' }), [
+    'views[0].cards[0].newRow',
+  ]);
+});
+
+test('only weather, clock and spacer cards accept a size', () => {
   assert.equal(withCard({ type: 'weather', entity: 'weather.home', size: 'quarter' }).ok, true);
+  assert.equal(withCard({ type: 'spacer', size: 'full' }).ok, true);
   assert.deepEqual(issuePaths({ type: 'weather', entity: 'weather.home', size: 'huge' }), [
     'views[0].cards[0].size',
   ]);
@@ -635,4 +650,43 @@ test('discovery resolves section cards, observes and commands their entities', (
     ['light.kitchen', 'Current weather', 'Time and date'],
   );
   assert.deepEqual(view.sections[0].cards.map(isWidget), [false, true, true]);
+});
+
+test('dashboard theme config accepts compact boolean and headerStyle and rejects invalid values', () => {
+  const valid = validateDashboard({
+    schemaVersion: 1,
+    theme: { compact: true, headerStyle: 'status' },
+    views: [{ id: 'home', title: 'Home', cards: [] }],
+  });
+  assert.equal(valid.ok, true);
+  if (valid.ok) {
+    assert.equal(valid.config.theme?.compact, true);
+    assert.equal(valid.config.theme?.headerStyle, 'status');
+  }
+
+  const invalidType = validateDashboard({
+    schemaVersion: 1,
+    theme: { compact: 'yes', headerStyle: 'floating' },
+    views: [{ id: 'home', title: 'Home', cards: [] }],
+  });
+  assert.equal(invalidType.ok, false);
+  if (!invalidType.ok) {
+    assert.deepEqual(
+      invalidType.issues.map((issue) => issue.path),
+      ['theme.compact', 'theme.headerStyle'],
+    );
+  }
+
+  const unknownField = validateDashboard({
+    schemaVersion: 1,
+    theme: { dense: true },
+    views: [{ id: 'home', title: 'Home', cards: [] }],
+  });
+  assert.equal(unknownField.ok, false);
+  if (!unknownField.ok) {
+    assert.deepEqual(
+      unknownField.issues.map((issue) => issue.path),
+      ['theme.dense'],
+    );
+  }
 });

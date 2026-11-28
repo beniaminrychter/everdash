@@ -135,6 +135,20 @@ export const admin_card_kind_scene_label: ((inputs?: Admin_Card_Kind_Scene_Label
 /**
 * | output |
 * | --- |
+* | "Empty space to position cards freely" |
+*
+*/
+export const admin_card_kind_spacer_desc: ((inputs?: Admin_Card_Kind_Spacer_DescInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Admin_Card_Kind_Spacer_DescInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Spacer" |
+*
+*/
+export const admin_card_kind_spacer_label: ((inputs?: Admin_Card_Kind_Spacer_LabelInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Admin_Card_Kind_Spacer_LabelInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
 * | "Toggle or show on/off" |
 *
 */
@@ -1500,6 +1514,20 @@ export const admin_inspector_move_section_up: ((inputs?: Admin_Inspector_Move_Se
 /**
 * | output |
 * | --- |
+* | "Place this card at the start of the next row instead of beside the previous card." |
+*
+*/
+export const admin_inspector_new_row_hint: ((inputs?: Admin_Inspector_New_Row_HintInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Admin_Inspector_New_Row_HintInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Start on new row" |
+*
+*/
+export const admin_inspector_new_row_label: ((inputs?: Admin_Inspector_New_Row_LabelInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Admin_Inspector_New_Row_LabelInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
 * | "No section (top of the view)" |
 *
 */
@@ -2088,6 +2116,13 @@ export const admin_route_settings: ((inputs?: Admin_Route_SettingsInputs, option
 /**
 * | output |
 * | --- |
+* | "Theme" |
+*
+*/
+export const admin_route_theme: ((inputs?: Admin_Route_ThemeInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Admin_Route_ThemeInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
 * | "Save" |
 *
 */
@@ -2375,6 +2410,104 @@ export const admin_signin_url_for: ((inputs: Admin_Signin_Url_ForInputs, options
 /**
 * | output |
 * | --- |
+* | "Use shorter card heights and tighter top and section spacing to fit more controls on screen." |
+*
+*/
+export const admin_theme_compact_hint: ((inputs?: Admin_Theme_Compact_HintInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Admin_Theme_Compact_HintInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Compact" |
+*
+*/
+export const admin_theme_compact_label: ((inputs?: Admin_Theme_Compact_LabelInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Admin_Theme_Compact_LabelInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "View dropdown on top with sensor badges on a second row." |
+*
+*/
+export const admin_theme_header_default_hint: ((inputs?: Admin_Theme_Header_Default_HintInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Admin_Theme_Header_Default_HintInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Standard" |
+*
+*/
+export const admin_theme_header_default_label: ((inputs?: Admin_Theme_Header_Default_LabelInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Admin_Theme_Header_Default_LabelInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Choose how the view switcher, sensor badges, and clock are arranged at the top of the dashboard." |
+*
+*/
+export const admin_theme_header_description: ((inputs?: Admin_Theme_Header_DescriptionInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Admin_Theme_Header_DescriptionInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Single top bar with the view dropdown and sensor badges side by side." |
+*
+*/
+export const admin_theme_header_inline_hint: ((inputs?: Admin_Theme_Header_Inline_HintInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Admin_Theme_Header_Inline_HintInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Inline badges" |
+*
+*/
+export const admin_theme_header_inline_label: ((inputs?: Admin_Theme_Header_Inline_LabelInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Admin_Theme_Header_Inline_LabelInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Single top bar with inline sensor badges and a live clock." |
+*
+*/
+export const admin_theme_header_status_hint: ((inputs?: Admin_Theme_Header_Status_HintInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Admin_Theme_Header_Status_HintInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Status bar" |
+*
+*/
+export const admin_theme_header_status_label: ((inputs?: Admin_Theme_Header_Status_LabelInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Admin_Theme_Header_Status_LabelInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "One-tap view tabs on the left with inline sensor badges." |
+*
+*/
+export const admin_theme_header_tabs_hint: ((inputs?: Admin_Theme_Header_Tabs_HintInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Admin_Theme_Header_Tabs_HintInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "View tabs" |
+*
+*/
+export const admin_theme_header_tabs_label: ((inputs?: Admin_Theme_Header_Tabs_LabelInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Admin_Theme_Header_Tabs_LabelInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Header style" |
+*
+*/
+export const admin_theme_header_title: ((inputs?: Admin_Theme_Header_TitleInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Admin_Theme_Header_TitleInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Adjust how dashboard cards look across your devices." |
+*
+*/
+export const admin_theme_layout_description: ((inputs?: Admin_Theme_Layout_DescriptionInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Admin_Theme_Layout_DescriptionInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Card layout" |
+*
+*/
+export const admin_theme_layout_title: ((inputs?: Admin_Theme_Layout_TitleInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Admin_Theme_Layout_TitleInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
 * | "EverDash Admin" |
 *
 */
@@ -2592,6 +2725,13 @@ export const editor_hint_press_add_card: ((inputs?: Editor_Hint_Press_Add_CardIn
 /**
 * | output |
 * | --- |
+* | "Keep on same row" |
+*
+*/
+export const editor_keep_on_same_row: ((inputs?: Editor_Keep_On_Same_RowInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Editor_Keep_On_Same_RowInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
 * | "More actions for {name}" |
 *
 */
@@ -2690,6 +2830,20 @@ export const editor_select_section: ((inputs: Editor_Select_SectionInputs, optio
 /**
 * | output |
 * | --- |
+* | "Empty space" |
+*
+*/
+export const editor_spacer_label: ((inputs?: Editor_Spacer_LabelInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Editor_Spacer_LabelInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Start on new row" |
+*
+*/
+export const editor_start_on_new_row: ((inputs?: Editor_Start_On_New_RowInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Editor_Start_On_New_RowInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
 * | "Untitled section" |
 *
 */
@@ -2722,6 +2876,13 @@ export const tablet_accessories: ((inputs?: Tablet_AccessoriesInputs, options?: 
 *
 */
 export const tablet_active: ((inputs?: Tablet_ActiveInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_ActiveInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Add swatch" |
+*
+*/
+export const tablet_add_swatch: ((inputs?: Tablet_Add_SwatchInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_Add_SwatchInputs, { locale?: "en" | "pl" }, {}>;
 /**
 * | output |
 * | --- |
@@ -2844,6 +3005,13 @@ export const tablet_cancel_pairing: ((inputs?: Tablet_Cancel_PairingInputs, opti
 /**
 * | output |
 * | --- |
+* | "Candlelight" |
+*
+*/
+export const tablet_candlelight: ((inputs?: Tablet_CandlelightInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_CandlelightInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
 * | "Cannot download the latest app. Check the app server and your connection, then retry." |
 *
 */
@@ -2928,6 +3096,20 @@ export const tablet_color: ((inputs?: Tablet_ColorInputs, options?: { locale?: "
 /**
 * | output |
 * | --- |
+* | "Color spectrum" |
+*
+*/
+export const tablet_color_spectrum: ((inputs?: Tablet_Color_SpectrumInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_Color_SpectrumInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Color temperature" |
+*
+*/
+export const tablet_color_temperature: ((inputs?: Tablet_Color_TemperatureInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_Color_TemperatureInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
 * | "Configuration could not be loaded." |
 *
 */
@@ -2974,6 +3156,13 @@ export const tablet_connection_needs_attention: ((inputs?: Tablet_Connection_Nee
 *
 */
 export const tablet_cool: ((inputs?: Tablet_CoolInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_CoolInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Cool white" |
+*
+*/
+export const tablet_cool_white: ((inputs?: Tablet_Cool_WhiteInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_Cool_WhiteInputs, { locale?: "en" | "pl" }, {}>;
 /**
 * | output |
 * | --- |
@@ -3128,6 +3317,13 @@ export const tablet_dashboard_selection: ((inputs?: Tablet_Dashboard_SelectionIn
 *
 */
 export const tablet_dashboards: ((inputs?: Tablet_DashboardsInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_DashboardsInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Daylight" |
+*
+*/
+export const tablet_daylight: ((inputs?: Tablet_DaylightInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_DaylightInputs, { locale?: "en" | "pl" }, {}>;
 /**
 * | output |
 * | --- |
@@ -3677,6 +3873,13 @@ export const tablet_light_at_sunrise_dark_at_sunset_uses_your_home_assistant_sun
 /**
 * | output |
 * | --- |
+* | "Light color" |
+*
+*/
+export const tablet_light_color: ((inputs?: Tablet_Light_ColorInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_Light_ColorInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
 * | "Loading…" |
 *
 */
@@ -3793,6 +3996,13 @@ export const tablet_name_value: ((inputs: Tablet_Name_ValueInputs, options?: { l
 *
 */
 export const tablet_near_todays_low: ((inputs?: Tablet_Near_Todays_LowInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_Near_Todays_LowInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Neutral white" |
+*
+*/
+export const tablet_neutral_white: ((inputs?: Tablet_Neutral_WhiteInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_Neutral_WhiteInputs, { locale?: "en" | "pl" }, {}>;
 /**
 * | output |
 * | --- |
@@ -4097,6 +4307,13 @@ export const tablet_reloading: ((inputs?: Tablet_ReloadingInputs, options?: { lo
 /**
 * | output |
 * | --- |
+* | "Remove swatch" |
+*
+*/
+export const tablet_remove_swatch: ((inputs?: Tablet_Remove_SwatchInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_Remove_SwatchInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
 * | "Restore previous" |
 *
 */
@@ -4143,6 +4360,13 @@ export const tablet_running: ((inputs?: Tablet_RunningInputs, options?: { locale
 *
 */
 export const tablet_save_and_apply: ((inputs?: Tablet_Save_And_ApplyInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_Save_And_ApplyInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Scene" |
+*
+*/
+export const tablet_scene: ((inputs?: Tablet_SceneInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_SceneInputs, { locale?: "en" | "pl" }, {}>;
 /**
 * | output |
 * | --- |
@@ -4258,6 +4482,13 @@ export const tablet_sunny: ((inputs?: Tablet_SunnyInputs, options?: { locale?: "
 /**
 * | output |
 * | --- |
+* | "Swatch" |
+*
+*/
+export const tablet_swatch: ((inputs?: Tablet_SwatchInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_SwatchInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
 * | "Tablet access" |
 *
 */
@@ -4283,6 +4514,13 @@ export const tablet_tap_share_then_add_to_home_screen: ((inputs?: Tablet_Tap_Sha
 *
 */
 export const tablet_tap_to_run: ((inputs?: Tablet_Tap_To_RunInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_Tap_To_RunInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Temperature" |
+*
+*/
+export const tablet_temperature: ((inputs?: Tablet_TemperatureInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_TemperatureInputs, { locale?: "en" | "pl" }, {}>;
 /**
 * | output |
 * | --- |
@@ -4562,6 +4800,8 @@ export type Admin_Card_Kind_Pstryk_DescInputs = {};
 export type Admin_Card_Kind_Pstryk_LabelInputs = {};
 export type Admin_Card_Kind_Scene_DescInputs = {};
 export type Admin_Card_Kind_Scene_LabelInputs = {};
+export type Admin_Card_Kind_Spacer_DescInputs = {};
+export type Admin_Card_Kind_Spacer_LabelInputs = {};
 export type Admin_Card_Kind_Toggle_DescInputs = {};
 export type Admin_Card_Kind_Toggle_LabelInputs = {};
 export type Admin_Card_Kind_Value_DescInputs = {};
@@ -4757,6 +4997,8 @@ export type Admin_Inspector_Move_Card_DownInputs = {};
 export type Admin_Inspector_Move_Card_UpInputs = {};
 export type Admin_Inspector_Move_Section_DownInputs = {};
 export type Admin_Inspector_Move_Section_UpInputs = {};
+export type Admin_Inspector_New_Row_HintInputs = {};
+export type Admin_Inspector_New_Row_LabelInputs = {};
 export type Admin_Inspector_No_Section_TopInputs = {};
 export type Admin_Inspector_OrInputs = {};
 export type Admin_Inspector_Placeholder_Ha_NameInputs = {};
@@ -4841,6 +5083,7 @@ export type Admin_Route_EditorInputs = {};
 export type Admin_Route_Home_AssistantInputs = {};
 export type Admin_Route_JsonInputs = {};
 export type Admin_Route_SettingsInputs = {};
+export type Admin_Route_ThemeInputs = {};
 export type Admin_SaveInputs = {};
 export type Admin_Save_ConflictInputs = {};
 export type Admin_SavingInputs = {};
@@ -4882,6 +5125,20 @@ export type Admin_Signin_Switch_Hint_MiddleInputs = {};
 export type Admin_Signin_Switch_Hint_PrefixInputs = {};
 export type Admin_Signin_Switch_Hint_SuffixInputs = {};
 export type Admin_Signin_Url_ForInputs = { name: NonNullable<unknown> };
+export type Admin_Theme_Compact_HintInputs = {};
+export type Admin_Theme_Compact_LabelInputs = {};
+export type Admin_Theme_Header_Default_HintInputs = {};
+export type Admin_Theme_Header_Default_LabelInputs = {};
+export type Admin_Theme_Header_DescriptionInputs = {};
+export type Admin_Theme_Header_Inline_HintInputs = {};
+export type Admin_Theme_Header_Inline_LabelInputs = {};
+export type Admin_Theme_Header_Status_HintInputs = {};
+export type Admin_Theme_Header_Status_LabelInputs = {};
+export type Admin_Theme_Header_Tabs_HintInputs = {};
+export type Admin_Theme_Header_Tabs_LabelInputs = {};
+export type Admin_Theme_Header_TitleInputs = {};
+export type Admin_Theme_Layout_DescriptionInputs = {};
+export type Admin_Theme_Layout_TitleInputs = {};
 export type Admin_TitleInputs = {};
 export type Admin_Unable_To_ConnectInputs = {};
 export type Admin_Unfinished_CardInputs = {};
@@ -4913,6 +5170,7 @@ export type Editor_Edit_SectionInputs = {};
 export type Editor_Edit_Section_NameInputs = { name: NonNullable<unknown> };
 export type Editor_Hint_Choose_EntityInputs = {};
 export type Editor_Hint_Press_Add_CardInputs = {};
+export type Editor_Keep_On_Same_RowInputs = {};
 export type Editor_More_Actions_ForInputs = { name: NonNullable<unknown> };
 export type Editor_More_Actions_For_SectionInputs = { name: NonNullable<unknown> };
 export type Editor_Move_DownInputs = {};
@@ -4927,11 +5185,14 @@ export type Editor_RenameInputs = {};
 export type Editor_Section_FallbackInputs = {};
 export type Editor_Select_ItemInputs = { name: NonNullable<unknown> };
 export type Editor_Select_SectionInputs = { name: NonNullable<unknown> };
+export type Editor_Spacer_LabelInputs = {};
+export type Editor_Start_On_New_RowInputs = {};
 export type Editor_Untitled_SectionInputs = {};
 export type Tablet_A_Price_Chart_Appears_When_Your_Sensor_Publishes_A_TimestampInputs = {};
 export type Tablet_A_Simple_Home_Dashboard_Made_For_Your_Ipad_Accessory_States_Inputs = {};
 export type Tablet_AccessoriesInputs = {};
 export type Tablet_ActiveInputs = {};
+export type Tablet_Add_SwatchInputs = {};
 export type Tablet_Add_To_Your_Home_ScreenInputs = {};
 export type Tablet_Adding_To_Your_Home_Screen_And_Offline_Launch_Need_A_Secure_Inputs = {};
 export type Tablet_Adjust_NameInputs = { name: NonNullable<unknown> };
@@ -4949,6 +5210,7 @@ export type Tablet_AutoInputs = {};
 export type Tablet_BrightnessInputs = {};
 export type Tablet_CancelInputs = {};
 export type Tablet_Cancel_PairingInputs = {};
+export type Tablet_CandlelightInputs = {};
 export type Tablet_Cannot_Download_The_Latest_App_Check_The_App_Server_And_YourInputs = {};
 export type Tablet_Cannot_Reach_Everdash_Check_The_Connection_And_RetryInputs = {};
 export type Tablet_Cannot_Reach_Home_Assistant_Through_EverdashInputs = {};
@@ -4961,6 +5223,8 @@ export type Tablet_ClosedInputs = {};
 export type Tablet_CloudyInputs = {};
 export type Tablet_Code_Expires_In_Five_MinutesInputs = {};
 export type Tablet_ColorInputs = {};
+export type Tablet_Color_SpectrumInputs = {};
+export type Tablet_Color_TemperatureInputs = {};
 export type Tablet_Configuration_Could_Not_Be_LoadedInputs = {};
 export type Tablet_Connected_Data_SourcesInputs = {};
 export type Tablet_Connected_Through_EverdashInputs = {};
@@ -4968,6 +5232,7 @@ export type Tablet_Connected_To_Home_AssistantInputs = {};
 export type Tablet_Connecting_To_Home_AssistantInputs = {};
 export type Tablet_Connection_Needs_AttentionInputs = {};
 export type Tablet_CoolInputs = {};
+export type Tablet_Cool_WhiteInputs = {};
 export type Tablet_CoralInputs = {};
 export type Tablet_Could_Not_Log_Out_This_TabletInputs = {};
 export type Tablet_Couldnt_Update_NameInputs = { name: NonNullable<unknown> };
@@ -4990,6 +5255,7 @@ export type Tablet_Dashboard_Json_Is_ValidInputs = {};
 export type Tablet_Dashboard_Saved_And_AppliedInputs = {};
 export type Tablet_Dashboard_SelectionInputs = {};
 export type Tablet_DashboardsInputs = {};
+export type Tablet_DaylightInputs = {};
 export type Tablet_Decrease_Name_TemperatureInputs = { name: NonNullable<unknown> };
 export type Tablet_DeleteInputs = {};
 export type Tablet_DetectedInputs = {};
@@ -5068,6 +5334,7 @@ export type Tablet_LanguageInputs = {};
 export type Tablet_LavenderInputs = {};
 export type Tablet_LightInputs = {};
 export type Tablet_Light_At_Sunrise_Dark_At_Sunset_Uses_Your_Home_Assistant_SunInputs = {};
+export type Tablet_Light_ColorInputs = {};
 export type Tablet_LoadingInputs = {};
 export type Tablet_Loading_PricesInputs = {};
 export type Tablet_LowInputs = {};
@@ -5085,6 +5352,7 @@ export type Tablet_Name_Set_TemperatureInputs = { name: NonNullable<unknown> };
 export type Tablet_Name_Temperature_ValueInputs = { name: NonNullable<unknown>, value: NonNullable<unknown> };
 export type Tablet_Name_ValueInputs = { name: NonNullable<unknown>, value: NonNullable<unknown> };
 export type Tablet_Near_Todays_LowInputs = {};
+export type Tablet_Neutral_WhiteInputs = {};
 export type Tablet_Next_HourInputs = {};
 export type Tablet_No_Cards_In_This_View_YetInputs = {};
 export type Tablet_No_Previous_Dashboard_Is_AvailableInputs = {};
@@ -5128,6 +5396,7 @@ export type Tablet_RegisterInputs = {};
 export type Tablet_Register_DeviceInputs = {};
 export type Tablet_RegisteringInputs = {};
 export type Tablet_ReloadingInputs = {};
+export type Tablet_Remove_SwatchInputs = {};
 export type Tablet_Restore_PreviousInputs = {};
 export type Tablet_RetryInputs = {};
 export type Tablet_Revoke_AccessInputs = {};
@@ -5135,6 +5404,7 @@ export type Tablet_RevokedInputs = {};
 export type Tablet_Room_TemperaturesInputs = {};
 export type Tablet_RunningInputs = {};
 export type Tablet_Save_And_ApplyInputs = {};
+export type Tablet_SceneInputs = {};
 export type Tablet_Select_A_Bar_To_See_Its_PriceInputs = {};
 export type Tablet_SellingInputs = {};
 export type Tablet_SensorsInputs = {};
@@ -5151,10 +5421,12 @@ export type Tablet_StartingInputs = {};
 export type Tablet_Starting_A_Secure_Pairing_RequestInputs = {};
 export type Tablet_Sun_State_Unavailable_Auto_Follows_This_Devices_Appearance_UInputs = {};
 export type Tablet_SunnyInputs = {};
+export type Tablet_SwatchInputs = {};
 export type Tablet_Tablet_AccessInputs = {};
 export type Tablet_Tap_Add_Your_Home_Is_One_Tap_AwayInputs = {};
 export type Tablet_Tap_Share_Then_Add_To_Home_ScreenInputs = {};
 export type Tablet_Tap_To_RunInputs = {};
+export type Tablet_TemperatureInputs = {};
 export type Tablet_The_Request_Failed_Try_AgainInputs = {};
 export type Tablet_The_Selected_File_Could_Not_Be_ReadInputs = {};
 export type Tablet_The_Server_Returned_An_Invalid_ResponseInputs = {};

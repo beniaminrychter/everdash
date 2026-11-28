@@ -695,6 +695,7 @@ try {
   await preview.getByRole('button', { name: 'More actions for Living Room Climate' }).click();
   await expect(preview.getByRole('menuitem')).toHaveText([
     'Edit',
+    'Start on new row',
     'Move earlier',
     'Move later',
     'Duplicate',
@@ -1263,6 +1264,7 @@ try {
   await expect(sectionPage.getByRole('menuitem')).toHaveText([
     'Edit',
     'Move to section',
+    'Start on new row',
     'Move earlier',
     'Move later',
     'Duplicate',
@@ -1278,6 +1280,7 @@ try {
     'No section',
     'Kitchen',
     'Garden',
+    'Start on new row',
     'Move earlier',
     'Move later',
     'Duplicate',
@@ -1717,6 +1720,68 @@ try {
     connection: 'connected',
     homeAssistantOrigin: 'http://192.168.1.10:8123',
   };
+
+  // Theme page lets admins toggle Compact card density and pick a Header style.
+  const themePage = await openPage({ width: 1280, height: 800 });
+  await themePage.getByRole('button', { name: 'Theme', exact: true }).click();
+  await expect(themePage.getByRole('heading', { name: 'Theme', exact: true })).toBeVisible();
+  const compactSwitch = themePage.getByRole('switch', { name: 'Compact', exact: true });
+  await expect(compactSwitch).toHaveAttribute('aria-checked', 'false');
+  await compactSwitch.click();
+  await expect(compactSwitch).toHaveAttribute('aria-checked', 'true');
+  await themePage.getByRole('button', { name: /Status bar/ }).click();
+  await themePage.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect.poll(() => savedConfig.theme).toEqual({ compact: true, headerStyle: 'status' });
+  await compactSwitch.click();
+  await themePage.getByRole('button', { name: /Standard/ }).click();
+  await themePage.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect.poll(() => savedConfig.theme).toBeUndefined();
+  await themePage.close();
+
+  // Free layout in Admin editor: toggle Start on new row from the card menu and add a Spacer card.
+  savedConfig = {
+    schemaVersion: 1,
+    views: [
+      {
+        id: 'home',
+        title: 'Home',
+        badges: [],
+        cards: [
+          { type: 'clock', name: 'Half clock', size: 'half' },
+          { type: 'clock', name: 'Side clock' },
+        ],
+      },
+    ],
+  };
+  const layoutPage = await openPage({ width: 1440, height: 1000 });
+  await expect(layoutPage.getByRole('button', { name: 'Select Side clock' })).toBeVisible();
+  const cardTops = () =>
+    layoutPage
+      .locator('[data-editor-area=""] [data-editor-card]')
+      .evaluateAll((cells) => cells.map((cell) => Math.round(cell.getBoundingClientRect().y)));
+  const [halfBefore, sideBefore] = await cardTops();
+  assert.equal(sideBefore, halfBefore, 'Side clock starts next to Half clock');
+  await openCardMenu(layoutPage, 'Side clock');
+  await layoutPage.getByRole('menuitem', { name: 'Start on new row' }).click();
+  await expect
+    .poll(async () => {
+      const [halfAfter, sideAfter] = await cardTops();
+      return sideAfter > halfAfter;
+    })
+    .toBe(true);
+  await addCard(layoutPage, 'Spacer');
+  await layoutPage.getByRole('button', { name: 'Add card', exact: true }).click();
+  await expect(layoutPage.getByText('Empty space', { exact: true })).toBeVisible();
+  await layoutPage.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect
+    .poll(() => savedConfig.views[0].cards)
+    .toEqual([
+      { type: 'clock', name: 'Half clock', size: 'half' },
+      { type: 'clock', name: 'Side clock', newRow: true },
+      { type: 'spacer' },
+    ]);
+  await layoutPage.close();
+  savedConfig = structuredClone(config);
 
   assert.deepEqual(pageErrors, []);
   // The browser logs the deliberate 409 as a failed resource load.

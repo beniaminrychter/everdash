@@ -5,6 +5,7 @@ import {
   GaugeIcon,
   LightbulbIcon,
   PlugIcon,
+  SpaceIcon,
   SparklesIcon,
   ThermometerIcon,
   ToggleRightIcon,
@@ -93,6 +94,13 @@ const cardKindDefs: readonly {
     description: () => m.admin_card_kind_scene_desc(),
     domains: cardEntityDomains('scene'),
     icon: SparklesIcon,
+  },
+  {
+    kind: 'spacer',
+    label: () => m.admin_card_kind_spacer_label(),
+    description: () => m.admin_card_kind_spacer_desc(),
+    domains: cardEntityDomains('spacer'),
+    icon: SpaceIcon,
   },
 ];
 

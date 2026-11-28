@@ -53,6 +53,16 @@
   align-self: start;
 }
 
+@media (max-width: 599px) {
+  .spacerItem {
+    display: none;
+  }
+}
+
+:global([data-bp-599]) .spacerItem {
+  display: none;
+}
+
 /* Sections are titled blocks that follow the view's own cards; each lays its cards out as a view does. */
 .content {
   display: grid;
@@ -90,4 +100,22 @@
   margin-left: 14px;
   background: var(--muted);
   opacity: 0.25;
+}
+:global([data-compact]) .cards {
+  grid-gap: 12px;
+}
+:global([data-compact]) .cards[data-packed] {
+  grid-column-gap: 12px;
+  grid-row-gap: 0;
+  margin-bottom: -12px;
+}
+:global([data-compact]) .content,
+:global([data-compact]) .sections {
+  grid-gap: 20px;
+}
+:global([data-compact]) .section {
+  grid-gap: 10px;
+}
+:global([data-compact]) .sectionTitle {
+  font-size: 17px;
 }

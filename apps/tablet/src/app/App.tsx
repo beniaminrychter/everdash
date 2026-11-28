@@ -18,13 +18,15 @@ import { usePreferences } from '@everdash/dashboard/features/settings/hooks/useP
 import { usePreventZoom } from './hooks/usePreventZoom';
 import { hardReload } from './hardReload';
 import { DashboardPicker } from '@everdash/dashboard/features/dashboard/components/DashboardPicker/DashboardPicker';
+import { HeaderClock } from '@everdash/dashboard/features/clock/components/HeaderClock/HeaderClock';
 import { SensorBadges } from '@everdash/dashboard/features/sensors/components/SensorBadges/SensorBadges';
 import { Settings } from '@everdash/dashboard/features/settings/components/Settings/Settings';
 import { Toast } from '@everdash/ui/ui/Toast/Toast';
 import { DashboardCards } from '@everdash/dashboard/features/dashboard/components/DashboardCards/DashboardCards';
 import { Modal } from '@everdash/ui/ui/Modal/Modal';
 import { ConfirmDialog } from '@everdash/ui/ui/ConfirmDialog/ConfirmDialog';
-import { LightControls } from '@everdash/dashboard/features/accessories/components/LightControls/LightControls';
+import { LightModal } from '@everdash/dashboard/features/accessories/components/LightModal/LightModal';
+import { hasLightControls } from '@everdash/dashboard/features/accessories/data/model';
 import { Icon } from '@everdash/ui/ui/Icon/Icon';
 import { IconButton } from '@everdash/ui/ui/IconButton/IconButton';
 import { ConnectedDataSources } from '@everdash/dashboard/features/settings/components/ConnectedDataSources/ConnectedDataSources';
@@ -96,13 +98,15 @@ export function App({
       ? home.devices.find((device) => device.id === modal.deviceId)
       : undefined;
   const openDefinition = openState
-    ? viewCards(page).find((card) => card.type !== 'clock' && card.entity === openState.id)
+    ? viewCards(page).find(
+        (card) => card.type !== 'clock' && card.type !== 'spacer' && card.entity === openState.id,
+      )
     : undefined;
   const openDevice =
-    openState && openDefinition
+    openState && openDefinition && hasLightControls(openState)
       ? {
           ...openState,
-          icon: openDefinition.icon ?? openState.icon,
+          icon: ('icon' in openDefinition ? openDefinition.icon : undefined) ?? openState.icon,
           name: openDefinition.name,
           room: page.title,
         }
@@ -139,29 +143,56 @@ export function App({
   const staleness = connectionProblem
     ? describeStaleness(staleSince([dashboard, home, climate]), now)
     : null;
+  const headerStyle = config.theme?.headerStyle ?? 'default';
+  const inlineHeader = headerStyle !== 'default';
   return (
     <LanguageProvider language={preferences.language}>
       {toast.visible && <Toast message={translateMessage(toast.message, t)} visible />}
-      <main class={styles.mainContent} aria-hidden={showingModal || undefined}>
-        <header class={styles.dashboardHeader}>
+      <main
+        class={styles.mainContent}
+        data-compact={config.theme?.compact ? '' : undefined}
+        data-header-style={headerStyle}
+        aria-hidden={showingModal || undefined}
+      >
+        <header
+          class={`${styles.dashboardHeader} ${inlineHeader ? styles.headerInline : ''}`}
+          data-testid="dashboard-header"
+        >
           <DashboardPicker
             pages={config.views}
             selected={page.id}
+            variant={headerStyle === 'tabs' ? 'tabs' : 'dropdown'}
+            inline={inlineHeader}
             onSelect={(id) => setPreferences((previous) => ({ ...previous, page: id }))}
           />
-          <IconButton
-            label={t('Settings')}
-            onClick={() => setModal({ kind: 'settings' })}
-            className={styles.settingsButton}
-          >
-            <span
-              class={`${styles.connectionDot} ${connectionProblem ? styles.connectionProblem : connectionReady ? styles.connectionReady : ''}`}
-              aria-hidden="true"
-            />
-            <Icon name="more" />
-          </IconButton>
+          {inlineHeader && page.badges.length > 0 && (
+            <div class={styles.headerBadges}>
+              <SensorBadges
+                badges={page.badges}
+                readings={dashboard.readings}
+                online={online}
+                inline
+              />
+            </div>
+          )}
+          <div class={styles.headerActions}>
+            {headerStyle === 'status' && <HeaderClock />}
+            <IconButton
+              label={t('Settings')}
+              onClick={() => setModal({ kind: 'settings' })}
+              className={styles.settingsButton}
+            >
+              <span
+                class={`${styles.connectionDot} ${connectionProblem ? styles.connectionProblem : connectionReady ? styles.connectionReady : ''}`}
+                aria-hidden="true"
+              />
+              <Icon name="more" />
+            </IconButton>
+          </div>
         </header>
-        <SensorBadges badges={page.badges} readings={dashboard.readings} online={online} />
+        {!inlineHeader && (
+          <SensorBadges badges={page.badges} readings={dashboard.readings} online={online} />
+        )}
         {connectionProblem && (
           <button
             type="button"
@@ -185,24 +216,28 @@ export function App({
           timeZone={config.timeZone}
           onToggle={toggle}
           onActivate={home.activate}
-          onDetails={(id) => setModal({ deviceId: id, kind: 'light' })}
+          onDetails={(id) => {
+            const device = home.devices.find((item) => item.id === id);
+
+            if (device && hasLightControls(device)) {
+              setModal({ deviceId: id, kind: 'light' });
+            } else {
+              toggle(id);
+            }
+          }}
         />
       </main>
       {openDevice && (
-        <Modal
-          title={openDevice.name}
-          eyebrow={openDevice.room}
-          closeLabel={t('Close settings')}
+        <LightModal
+          device={openDevice}
+          disabled={!online}
+          onToggle={() => toggle(openDevice.id)}
+          onBrightness={(value) => home.update(openDevice.id, { brightness: value }, 250)}
+          onColor={(value) => home.update(openDevice.id, { color: value }, 250)}
+          onColorTemp={(kelvin) => home.update(openDevice.id, { colorTempKelvin: kelvin }, 250)}
+          onRestore={(desired) => home.update(openDevice.id, desired)}
           onClose={closeModal}
-        >
-          <LightControls
-            device={openDevice}
-            disabled={!online}
-            onToggle={() => toggle(openDevice.id)}
-            onBrightness={(value) => home.update(openDevice.id, { brightness: value }, 250)}
-            onColor={(value) => home.update(openDevice.id, { color: value }, 250)}
-          />
-        </Modal>
+        />
       )}
       {modal?.kind === 'settings' && (
         <Modal title={t('Settings')} closeLabel={t('Close settings')} onClose={closeModal}>

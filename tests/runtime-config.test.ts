@@ -95,7 +95,18 @@ test('the published JSON schema rejects unknown fields and advertises every supp
   const cardSchemas = viewSchema.properties.cards.items.oneOf;
   assert.deepEqual(
     cardSchemas.map((schema) => schema.properties.type.const),
-    ['light', 'outlet', 'pstryk', 'weather', 'clock', 'climate', 'value', 'toggle', 'scene'],
+    [
+      'light',
+      'outlet',
+      'pstryk',
+      'weather',
+      'clock',
+      'spacer',
+      'climate',
+      'value',
+      'toggle',
+      'scene',
+    ],
   );
   assert.ok(cardSchemas.every((schema) => schema.additionalProperties === false));
   // Sections share the view's card schema and reject unknown fields too.

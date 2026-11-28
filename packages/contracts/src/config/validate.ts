@@ -15,20 +15,23 @@ export type DashboardValidation =
   | { ok: true; document: DashboardDocument; config: AppConfig }
   | { ok: false; issues: ConfigIssue[] };
 
-const rootKeys = ['schemaVersion', 'timeZone', 'sun', 'polling', 'views'];
+const rootKeys = ['schemaVersion', 'timeZone', 'sun', 'polling', 'theme', 'views'];
 const pollingKeys = ['controlsMs', 'observationsMs', 'metadataMs'];
+const themeKeys = ['compact', 'headerStyle'];
+const headerStyles = new Set(['default', 'inline', 'tabs', 'status']);
 const viewKeys = ['id', 'title', 'badges', 'cards', 'sections'];
 const sectionKeys = ['id', 'title', 'cards'];
 const cardKeys: Record<string, string[]> = {
-  clock: ['type', 'name', 'display', 'size'],
-  climate: ['type', 'entity', 'name', 'temperatureUnit'],
-  light: ['type', 'entity', 'name', 'icon'],
-  outlet: ['type', 'entity', 'name', 'icon'],
-  pstryk: ['type', 'entity', 'name', 'sellPrice', 'nextPrice', 'usage', 'schedule'],
-  scene: ['type', 'entity', 'name', 'icon'],
-  toggle: ['type', 'entity', 'name', 'icon'],
-  value: ['type', 'entity', 'name', 'icon', 'template', 'unit', 'precision'],
-  weather: ['type', 'entity', 'name', 'size', 'rows', 'forecast'],
+  clock: ['type', 'name', 'display', 'size', 'newRow'],
+  climate: ['type', 'entity', 'name', 'temperatureUnit', 'newRow'],
+  light: ['type', 'entity', 'name', 'icon', 'newRow'],
+  outlet: ['type', 'entity', 'name', 'icon', 'newRow'],
+  pstryk: ['type', 'entity', 'name', 'sellPrice', 'nextPrice', 'usage', 'schedule', 'newRow'],
+  scene: ['type', 'entity', 'name', 'icon', 'newRow'],
+  spacer: ['type', 'size', 'newRow'],
+  toggle: ['type', 'entity', 'name', 'icon', 'newRow'],
+  value: ['type', 'entity', 'name', 'icon', 'template', 'unit', 'precision', 'newRow'],
+  weather: ['type', 'entity', 'name', 'size', 'rows', 'forecast', 'newRow'],
 };
 const iconCardTypes = new Set(['light', 'outlet', 'value', 'toggle', 'scene']);
 const valueTemplates = new Set(['tile', 'hero', 'compact']);
@@ -127,6 +130,9 @@ function validateCards(cards: unknown, path: string, issues: ConfigIssue[]) {
       });
     }
     validateOptionalText(card.name, `${cardPath}.name`, issues);
+    if (card.newRow !== undefined && typeof card.newRow !== 'boolean') {
+      issues.push({ path: `${cardPath}.newRow`, message: 'Expected a boolean.' });
+    }
     if (cardKeys[card.type].includes('size') && card.size !== undefined && !isCardSize(card.size)) {
       issues.push({
         path: `${cardPath}.size`,
@@ -285,6 +291,26 @@ export function validateDashboard(input: unknown): DashboardValidation {
             message: 'Expected milliseconds between 1000 and 2147483647.',
           });
         }
+      }
+    }
+  }
+
+  if (input.theme !== undefined) {
+    if (!isRecord(input.theme)) {
+      issues.push({ path: 'theme', message: 'Expected an object.' });
+    } else {
+      addUnknownKeys(input.theme, themeKeys, 'theme', issues);
+      if (input.theme.compact !== undefined && typeof input.theme.compact !== 'boolean') {
+        issues.push({ path: 'theme.compact', message: 'Expected a boolean.' });
+      }
+      if (
+        input.theme.headerStyle !== undefined &&
+        !headerStyles.has(String(input.theme.headerStyle))
+      ) {
+        issues.push({
+          path: 'theme.headerStyle',
+          message: 'Expected default, inline, tabs or status.',
+        });
       }
     }
   }

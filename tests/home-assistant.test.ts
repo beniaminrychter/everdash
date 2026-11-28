@@ -3,6 +3,7 @@ import test from 'node:test';
 import {
   createCommand,
   createDevice,
+  hasLightControls,
   mapState,
 } from '@everdash/dashboard/features/accessories/data/model';
 import { homePage } from './fixtures/home';
@@ -68,7 +69,48 @@ test('on/off-only lights and switches never gain unsupported controls', () => {
     });
     assert.equal(device.dimmable, false);
     assert.equal(device.colorCapable, false);
+    assert.equal(device.colorTempCapable, false);
+    assert.equal(hasLightControls(device), false);
   }
+});
+
+test('color temperature lights expose kelvin bounds and open light controls', () => {
+  const device = mapState(createDevice(light), {
+    attributes: {
+      brightness: 255,
+      color_mode: 'color_temp',
+      color_temp_kelvin: 2700,
+      max_color_temp_kelvin: 6500,
+      min_color_temp_kelvin: 2200,
+      supported_color_modes: ['color_temp'],
+    },
+    entity_id: light.entityId,
+    state: 'on',
+  });
+  assert.equal(device.dimmable, true);
+  assert.equal(device.colorCapable, false);
+  assert.equal(device.colorTempCapable, true);
+  assert.equal(device.colorMode, 'color_temp');
+  assert.equal(device.colorTempKelvin, 2700);
+  assert.equal(device.minColorTempKelvin, 2200);
+  assert.equal(device.maxColorTempKelvin, 6500);
+  assert.equal(hasLightControls(device), true);
+
+  const legacy = mapState(createDevice(light), {
+    attributes: {
+      color_temp: 370,
+      max_mireds: 500,
+      min_mireds: 153,
+      supported_features: 2,
+    },
+    entity_id: light.entityId,
+    state: 'on',
+  });
+  assert.equal(legacy.colorTempCapable, true);
+  assert.equal(legacy.colorTempKelvin, 2703);
+  assert.equal(legacy.minColorTempKelvin, 2000);
+  assert.equal(legacy.maxColorTempKelvin, 6536);
+  assert.equal(hasLightControls(legacy), true);
 });
 
 test('invalid entity responses are rejected rather than controlling a different entity', () => {
@@ -96,7 +138,14 @@ test('commands call real domain services with only the configured entity', () =>
     domain: 'light',
     service: 'turn_on',
   });
+  assert.deepEqual(createCommand(light, { brightness: 60, colorTempKelvin: 3200.4 }), {
+    data: { brightness_pct: 60, color_temp_kelvin: 3200, entity_id: light.entityId },
+    domain: 'light',
+    service: 'turn_on',
+  });
   assert.throws(() => createCommand(outlet, { brightness: 50 }), /light/);
   assert.throws(() => createCommand(light, { brightness: Number.NaN }), /brightness/);
   assert.throws(() => createCommand(light, { color: 'red' }), /color/);
+  assert.throws(() => createCommand(light, { colorTempKelvin: 500 }), /temperature/);
+  assert.throws(() => createCommand(light, { color: '#ff7c79', colorTempKelvin: 3200 }), /both/);
 });

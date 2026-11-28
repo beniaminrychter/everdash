@@ -24,7 +24,7 @@ export function ConnectedDataSources({ view, sunEntityId, devices, climates, rea
         ? [card.entity, card.sellPrice, card.nextPrice, card.usage, card.schedule].filter(
             (id): id is `sensor.${string}` => Boolean(id),
           )
-        : card.type === 'clock'
+        : card.type === 'clock' || card.type === 'spacer'
           ? []
           : [card.entity],
     ),

@@ -28,7 +28,8 @@ function snapCardHeight(height: number, gap: number, grid: HTMLElement): number 
   const narrow =
     Boolean(grid.closest('[data-bp-599]')) ||
     (typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 599px)').matches);
-  const oneRow = narrow ? 100 : 104;
+  const compact = Boolean(grid.closest('[data-compact]'));
+  const oneRow = compact ? (narrow ? 72 : 76) : narrow ? 100 : 104;
   const twoRows = oneRow * 2 + gap;
 
   if (Math.abs(height - oneRow) <= 2) {

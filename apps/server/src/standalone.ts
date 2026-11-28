@@ -3,6 +3,7 @@ import { isIP } from 'node:net';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { buildApp, isAllowedIngressProxy } from './app';
 import { ConfigRepository } from './config/repository';
+import { LightSwatchesRepository } from './config/light-swatches';
 import { ConnectorRepository } from './auth/connector-repository';
 import { HouseholdCredentialProvider } from './auth/credential-provider';
 import { OAuthCoordinator } from './auth/oauth-coordinator';
@@ -54,6 +55,7 @@ export async function createStandaloneApp(options: StandaloneOptions = {}) {
   }
   const directory = options.dataDirectory ?? process.env.EVERDASH_DATA_DIR ?? '/data';
   const config = new ConfigRepository({ directory });
+  const lightSwatches = new LightSwatchesRepository({ directory });
   const connector = new ConnectorRepository({ directory });
   const provider = new HouseholdCredentialProvider({ repository: connector });
   const oauth = new OAuthCoordinator({ repository: connector, provider });
@@ -89,6 +91,7 @@ export async function createStandaloneApp(options: StandaloneOptions = {}) {
 
   const app = await buildApp({
     config,
+    lightSwatches,
     oauth,
     tabletAccess,
     access: {
@@ -135,5 +138,5 @@ export async function createStandaloneApp(options: StandaloneOptions = {}) {
     });
   }
 
-  return { app, ingressApp, config, connector, provider, oauth, tabletAccess };
+  return { app, ingressApp, config, lightSwatches, connector, provider, oauth, tabletAccess };
 }

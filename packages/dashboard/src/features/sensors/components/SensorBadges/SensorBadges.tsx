@@ -12,6 +12,7 @@ export function SensorBadges({
   badges,
   readings,
   online,
+  inline = false,
   editor,
   selectedIndex,
   onEditorEvent = ignoreEditorEvent,
@@ -19,6 +20,7 @@ export function SensorBadges({
   badges: ResolvedView['badges'];
   readings: EntityReadings;
   online: boolean;
+  inline?: boolean;
   /** The editor's chrome; only the editor passes it, so the tablet bundles none of it. */
   editor?: EditorKit;
   /** Editor only: index of the badge to outline as selected. */
@@ -77,7 +79,7 @@ export function SensorBadges({
   }
 
   return (
-    <div class={styles.badges} aria-label={t('Sensors')}>
+    <div class={`${styles.badges} ${inline ? styles.inline : ''}`} aria-label={t('Sensors')}>
       {items}
     </div>
   );

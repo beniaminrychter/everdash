@@ -1,0 +1,27 @@
+.clock {
+  display: flex;
+  align-items: baseline;
+  flex-shrink: 0;
+  white-space: nowrap;
+  color: var(--text);
+}
+
+.time {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.date {
+  margin-left: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+@media (max-width: 599px) {
+  .date {
+    display: none;
+  }
+}

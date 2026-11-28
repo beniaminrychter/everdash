@@ -22,6 +22,7 @@ export function EditorCard({
   type,
   selected,
   incomplete,
+  newRow = false,
   sections,
   class: className,
   style,
@@ -68,6 +69,11 @@ export function EditorCard({
 
   items.push(
     {
+      label: newRow ? m.editor_keep_on_same_row({}, locale) : m.editor_start_on_new_row({}, locale),
+      disabled: index === 0 && !newRow,
+      onSelect: () => onEvent({ type: 'card.toggleNewRow', section, index }),
+    },
+    {
       label: m.editor_move_earlier({}, locale),
       disabled: index === 0,
       onSelect: () => onEvent({ type: 'card.move', section, index, offset: -1 }),
@@ -107,9 +113,18 @@ export function EditorCard({
             }
           }}
         />
+        {newRow && (
+          <span
+            class={styles.newRowBadge}
+            title={m.editor_start_on_new_row({}, locale)}
+            aria-hidden="true"
+          >
+            ↵
+          </span>
+        )}
         {incomplete && (
           <span class={styles.hint}>
-            {type === 'clock'
+            {type === 'clock' || type === 'spacer'
               ? m.editor_hint_press_add_card({}, locale)
               : m.editor_hint_choose_entity({}, locale)}
           </span>

@@ -1,0 +1,74 @@
+.spacer {
+  min-width: 0;
+  height: 104px;
+  min-height: 104px;
+  max-height: 104px;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.editorSpacer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px dashed rgba(100, 116, 139, 0.35);
+  border-radius: 26px;
+  background: rgba(148, 163, 184, 0.08);
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+@media (max-width: 599px) {
+  .spacer {
+    height: 100px;
+    min-height: 100px;
+    max-height: 100px;
+  }
+  .editorSpacer {
+    border-radius: 24px;
+  }
+}
+
+:global([data-bp-599]) .spacer {
+  height: 100px;
+  min-height: 100px;
+  max-height: 100px;
+}
+
+:global([data-bp-599]) .editorSpacer {
+  border-radius: 24px;
+}
+
+:global([data-compact]) .spacer {
+  height: 76px;
+  min-height: 76px;
+  max-height: 76px;
+}
+
+:global([data-compact]) .editorSpacer {
+  border-radius: 22px;
+}
+
+@media (max-width: 599px) {
+  :global([data-compact]) .spacer {
+    height: 72px;
+    min-height: 72px;
+    max-height: 72px;
+  }
+  :global([data-compact]) .editorSpacer {
+    border-radius: 20px;
+  }
+}
+
+:global([data-compact][data-bp-599]) .spacer {
+  height: 72px;
+  min-height: 72px;
+  max-height: 72px;
+}
+
+:global([data-compact][data-bp-599]) .editorSpacer {
+  border-radius: 20px;
+}

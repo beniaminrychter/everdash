@@ -7,6 +7,7 @@ export type CardSize = (typeof cardSizes)[number];
 
 const defaultSizeByType: Readonly<Partial<Record<CardConfig['type'], CardSize>>> = {
   clock: 'quarter',
+  spacer: 'quarter',
   pstryk: 'half',
   climate: 'half',
 };

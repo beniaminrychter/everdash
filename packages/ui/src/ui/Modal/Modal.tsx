@@ -9,10 +9,20 @@ interface ModalProps {
   eyebrow?: string;
   closeLabel: string;
   onClose: () => void;
+  hideHeader?: boolean;
+  className?: string;
   children: ComponentChildren;
 }
 
-export function Modal({ title, eyebrow, closeLabel, onClose, children }: ModalProps) {
+export function Modal({
+  title,
+  eyebrow,
+  closeLabel,
+  onClose,
+  hideHeader = false,
+  className = '',
+  children,
+}: ModalProps) {
   const titleId = useId();
   const sheet = useRef<HTMLElement>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
@@ -90,22 +100,25 @@ export function Modal({ title, eyebrow, closeLabel, onClose, children }: ModalPr
       }}
     >
       <section
-        class={styles.sheet}
+        class={`${styles.sheet} ${className}`}
         ref={sheet}
         role="dialog"
         aria-modal="true"
-        aria-labelledby={titleId}
+        aria-labelledby={hideHeader ? undefined : titleId}
+        aria-label={hideHeader ? title : undefined}
         tabIndex={-1}
       >
-        <div class={styles.sheetHeader}>
-          <div>
-            {eyebrow && <span class={styles.sheetEyebrow}>{eyebrow}</span>}
-            <h2 id={titleId}>{title}</h2>
+        {!hideHeader && (
+          <div class={styles.sheetHeader}>
+            <div>
+              {eyebrow && <span class={styles.sheetEyebrow}>{eyebrow}</span>}
+              <h2 id={titleId}>{title}</h2>
+            </div>
+            <IconButton label={closeLabel} onClick={onClose} className={styles.roundButton}>
+              <Icon name="close" />
+            </IconButton>
           </div>
-          <IconButton label={closeLabel} onClick={onClose} className={styles.roundButton}>
-            <Icon name="close" />
-          </IconButton>
-        </div>
+        )}
         {children}
       </section>
     </div>

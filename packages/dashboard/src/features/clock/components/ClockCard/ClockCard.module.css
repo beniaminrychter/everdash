@@ -173,3 +173,38 @@
 :global([data-bp-599]) .dateOnly.full .primary {
   font-size: 24px;
 }
+:global([data-compact]) .clock {
+  height: 76px;
+  min-height: 76px;
+  max-height: 76px;
+  padding: 10px 14px;
+  border-radius: 22px;
+}
+:global([data-compact]) .quarter .primary {
+  font-size: 28px;
+}
+:global([data-compact]) .quarter.timeOnly .primary {
+  font-size: 32px;
+}
+:global([data-compact]) .half .primary {
+  font-size: 34px;
+}
+:global([data-compact]) .full .primary {
+  font-size: 36px;
+}
+@media (max-width: 599px) {
+  :global([data-compact]) .clock {
+    height: 72px;
+    min-height: 72px;
+    max-height: 72px;
+    padding: 8px 12px;
+    border-radius: 20px;
+  }
+}
+:global([data-compact][data-bp-599]) .clock {
+  height: 72px;
+  min-height: 72px;
+  max-height: 72px;
+  padding: 8px 12px;
+  border-radius: 20px;
+}

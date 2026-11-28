@@ -75,6 +75,24 @@
   pointer-events: none;
 }
 
+.newRowBadge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(37, 99, 235, 0.14);
+  color: #1d4ed8;
+  font-size: 12px;
+  font-weight: 700;
+  pointer-events: none;
+}
+
 /* Hover overlay, top right: appears on hover, on focus and while the card is selected. */
 .actions {
   position: absolute;

@@ -464,3 +464,29 @@ test('poll responses and authentication errors from before a pause are ignored',
     store.stop();
   }
 });
+
+test('color temperature updates send color_temp_kelvin and stay mutually exclusive with rgb_color', async () => {
+  const { store, calls } = setup({
+    getState: async (id) => ({
+      ...state(id),
+      attributes: {
+        brightness: 204,
+        color_temp_kelvin: 3200,
+        max_color_temp_kelvin: 6500,
+        min_color_temp_kelvin: 2000,
+        supported_color_modes: ['rgb', 'color_temp'],
+      },
+    }),
+  });
+  await store.refresh();
+  store.update(lightId, { brightness: 0 }, 15);
+  store.update(lightId, { color: '#ff0000' }, 15);
+  store.update(lightId, { colorTempKelvin: 2700 }, 15);
+  await waitFor(() => calls.length === 1 && !store.getSnapshot().devices[0].pending);
+  assert.equal(calls[0].service, 'turn_on');
+  assert.equal(calls[0].data.color_temp_kelvin, 2700);
+  assert.equal(calls[0].data.rgb_color, undefined);
+  assert.equal(store.getSnapshot().devices[0].colorMode, 'color_temp');
+  assert.equal(store.getSnapshot().devices[0].colorTempKelvin, 2700);
+  store.stop();
+});

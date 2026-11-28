@@ -1,14 +1,25 @@
 import { useEffect, useRef, useState } from 'react';
 import * as m from '@everdash/ui/i18n/paraglide/messages.js';
 
-export type Route = 'editor' | 'settings' | 'json' | 'devices' | 'home-assistant';
+export type Route = 'editor' | 'theme' | 'settings' | 'json' | 'devices' | 'home-assistant';
 
-const validRoutes = new Set<Route>(['editor', 'settings', 'json', 'devices', 'home-assistant']);
+const validRoutes = new Set<Route>([
+  'editor',
+  'theme',
+  'settings',
+  'json',
+  'devices',
+  'home-assistant',
+]);
 
 export function routeTitle(route: Route): string {
   switch (route) {
     case 'editor': {
       return m.admin_route_editor();
+    }
+
+    case 'theme': {
+      return m.admin_route_theme();
     }
 
     case 'settings': {

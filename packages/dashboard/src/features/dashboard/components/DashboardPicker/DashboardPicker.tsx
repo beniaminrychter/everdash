@@ -6,8 +6,16 @@ interface Props {
   pages: readonly { id: string; title: string }[];
   selected: string;
   onSelect: (id: string) => void;
+  variant?: 'dropdown' | 'tabs';
+  inline?: boolean;
 }
-export function DashboardPicker({ pages, selected, onSelect }: Props) {
+export function DashboardPicker({
+  pages,
+  selected,
+  onSelect,
+  variant = 'dropdown',
+  inline = false,
+}: Props) {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLElement>(null);
@@ -59,15 +67,36 @@ export function DashboardPicker({ pages, selected, onSelect }: Props) {
       setOpen(false);
     }
   };
+  const activeTitle = pages.find((page) => page.id === selected)?.title || '';
+
   return (
-    <nav aria-label={t('Dashboard selection')} class={styles.picker} ref={root}>
-      <h1>
+    <nav
+      aria-label={t('Dashboard selection')}
+      class={`${styles.picker} ${inline ? styles.inline : ''} ${variant === 'tabs' ? styles.hasTabs : ''}`}
+      ref={root}
+    >
+      {variant === 'tabs' && (
+        <div class={styles.tabs} data-testid="dashboard-tabs">
+          {pages.map((page) => (
+            <button
+              key={page.id}
+              type="button"
+              class={`${styles.tab} ${page.id === selected ? styles.tabActive : ''}`}
+              aria-pressed={page.id === selected}
+              onClick={() => onSelect(page.id)}
+            >
+              {page.title}
+            </button>
+          ))}
+        </div>
+      )}
+      <h1 class={variant === 'tabs' ? styles.dropdownOnlyHeading : undefined}>
         <button
           ref={trigger}
           type="button"
           class={styles.trigger}
           aria-label={t('{name}, choose dashboard', {
-            name: pages.find((page) => page.id === selected)?.title || '',
+            name: activeTitle,
           })}
           aria-expanded={open}
           aria-controls={open ? 'dashboard-options' : undefined}
@@ -75,7 +104,7 @@ export function DashboardPicker({ pages, selected, onSelect }: Props) {
           onKeyDown={keyboard}
           onBlur={blur}
         >
-          {pages.find((page) => page.id === selected)?.title}
+          {activeTitle}
           <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
             <path
               d="m5 8 5 5 5-5"

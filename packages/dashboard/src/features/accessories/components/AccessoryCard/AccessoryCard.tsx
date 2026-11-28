@@ -3,7 +3,7 @@ import type { Device } from '@everdash/contracts/types/index';
 import { Icon } from '@everdash/ui/ui/Icon/Icon';
 import type { IconName } from '@everdash/ui/ui/Icon/Icon';
 import { deviceTint } from '../../../../shared/color/tint';
-import { deviceAccent } from '../../data/model';
+import { deviceAccent, hasLightControls } from '../../data/model';
 import styles from './AccessoryCard.module.css';
 
 interface AccessoryCardProps {
@@ -20,6 +20,7 @@ export function AccessoryCard({
 }: AccessoryCardProps) {
   const { t } = useI18n();
   const isLight = device.type === 'light';
+  const canAdjust = hasLightControls(device);
   const unavailable = Boolean(device.availability && device.availability !== 'available');
   const status = unavailable
     ? {
@@ -61,11 +62,11 @@ export function AccessoryCard({
         type="button"
         class={styles.accessoryLabel}
         aria-label={
-          isLight
+          canAdjust
             ? t('Adjust {name}', { name: device.name })
             : `${device.name}: ${translateText(status, t)}`
         }
-        onClick={() => (isLight ? onDetails(device.id) : onToggle(device.id))}
+        onClick={() => (canAdjust ? onDetails(device.id) : onToggle(device.id))}
         disabled={disabled || unavailable}
       >
         <span class={styles.deviceName}>{device.name}</span>

@@ -151,6 +151,45 @@ test('a clock card can be added without choosing an entity', () => {
   assert.deepEqual(draftIssues(finished), []);
 });
 
+test('a spacer card can be added without choosing an entity and cards can toggle newRow from canvas', () => {
+  const initial = start();
+  const length = initial.document.views[0]!.cards!.length;
+  const started = draftReducer(initial, { type: 'start-card', kind: 'spacer' });
+
+  assert.deepEqual(started.document.views[0]!.cards![length], { type: 'spacer', incomplete: true });
+
+  const finished = draftReducer(started, { type: 'finish-card', index: length });
+
+  assert.deepEqual(finished.document.views[0]!.cards![length], { type: 'spacer' });
+  assert.deepEqual(draftIssues(finished), []);
+
+  const onNewRow = draftReducer(finished, {
+    type: 'canvas-message',
+    message: {
+      type: 'everdash.editor.card.toggleNewRow',
+      generation: finished.generation,
+      viewId: 'home',
+      section: null,
+      index: 1,
+    },
+  });
+
+  assert.equal(onNewRow.document.views[0]!.cards![1]!.newRow, true);
+
+  const sameRow = draftReducer(onNewRow, {
+    type: 'canvas-message',
+    message: {
+      type: 'everdash.editor.card.toggleNewRow',
+      generation: onNewRow.generation,
+      viewId: 'home',
+      section: null,
+      index: 1,
+    },
+  });
+
+  assert.equal(sameRow.document.views[0]!.cards![1]!.newRow, undefined);
+});
+
 test('finish-card without an entity is a no-op', () => {
   const started = draftReducer(start(), { type: 'start-card', kind: 'light' });
   const { index } = started.selection as { index: number };

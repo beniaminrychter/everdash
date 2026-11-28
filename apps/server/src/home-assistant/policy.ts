@@ -17,7 +17,7 @@ export function configuredEntityIds(config: AppConfig): Set<string> {
       entityIds.add(badge.entity);
     }
     for (const card of viewCards(view)) {
-      if (card.type === 'clock') {
+      if (card.type === 'clock' || card.type === 'spacer') {
         continue;
       }
 
@@ -52,7 +52,11 @@ function isConfiguredCard(
 ): boolean {
   return config.views.some((view) =>
     viewCards(view).some(
-      (card) => card.type !== 'clock' && card.entity === entityId && types.includes(card.type),
+      (card) =>
+        card.type !== 'clock' &&
+        card.type !== 'spacer' &&
+        card.entity === entityId &&
+        types.includes(card.type),
     ),
   );
 }
@@ -93,7 +97,9 @@ export function validateServiceCommand(
   if (domain === 'light' && (service === 'turn_on' || service === 'turn_off')) {
     assertKeys(
       input,
-      service === 'turn_on' ? ['entity_id', 'brightness_pct', 'rgb_color'] : ['entity_id'],
+      service === 'turn_on'
+        ? ['entity_id', 'brightness_pct', 'rgb_color', 'color_temp_kelvin']
+        : ['entity_id'],
     );
     assertEntity(input, 'light', config, ['light']);
     if (
@@ -120,6 +126,19 @@ export function validateServiceCommand(
         ))
     ) {
       throw new PolicyError('rgb_color must contain three integer channels from 0 to 255.');
+    }
+    if (
+      input.color_temp_kelvin !== undefined &&
+      (service !== 'turn_on' ||
+        typeof input.color_temp_kelvin !== 'number' ||
+        !Number.isInteger(input.color_temp_kelvin) ||
+        input.color_temp_kelvin < 1000 ||
+        input.color_temp_kelvin > 20000)
+    ) {
+      throw new PolicyError('color_temp_kelvin must be an integer between 1000 and 20000.');
+    }
+    if (input.rgb_color !== undefined && input.color_temp_kelvin !== undefined) {
+      throw new PolicyError('rgb_color and color_temp_kelvin cannot be combined.');
     }
     return { ...input };
   }

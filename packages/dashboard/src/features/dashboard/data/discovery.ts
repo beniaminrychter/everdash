@@ -29,6 +29,7 @@ export function isWidget(card: ResolvedCard): card is ResolvedWidget {
     card.type === 'pstryk' ||
     card.type === 'weather' ||
     card.type === 'clock' ||
+    card.type === 'spacer' ||
     card.type === 'climate' ||
     (card.type === 'value' && card.template === 'hero')
   );
@@ -53,6 +54,10 @@ export function resolveDashboard(
   const resolveCard = (card: ConfiguredCard, room: string) => {
     if (card.type === 'clock') {
       return { ...card, defaultTitle: !card.name, name: card.name || 'Time and date' };
+    }
+
+    if (card.type === 'spacer') {
+      return { ...card, defaultTitle: true, name: 'Spacer' };
     }
 
     const name =
