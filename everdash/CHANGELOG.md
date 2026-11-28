@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.0
+
+- Rebuild the light color picker with spectrum Color, Kelvin Temperature, and Swatch tabs, plus server-persisted favorite swatches shared across devices.
+- Auto-close the light modal after 30 seconds of inactivity, and toggle on/off-only lights directly without opening a modal.
+- Replace the Scene card prompt with a subtle Scene/Scena label.
+- Add the Admin **Theme** page with a **Compact** card density option and four header styles (Standard, Inline badges, View tabs, and Status bar with live clock).
+- Add **Start on new row** and draggable **Spacer** cards for free horizontal and row layout control in the dashboard editor.
+
 ## 0.3.0
 
 - Use the admin in English or Polish, with an automatic language option.
