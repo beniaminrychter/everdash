@@ -1968,13 +1968,15 @@ try {
     .locator('[data-device="light.tv"]')
     .getByRole('button', { name: /^Adjust / })
     .click();
+  await expect(changingPage.getByRole('dialog')).toBeVisible();
   const removedTv = states['light.tv'];
   delete states['light.tv'];
-  await changingPage.clock.fastForward(300_001);
+  await changingPage.clock.fastForward(10_000);
   await expect(
     changingPage.getByRole('dialog').getByRole('button', { name: / power$/ }),
   ).toBeDisabled();
-  await changingPage.keyboard.press('Escape');
+  await changingPage.clock.fastForward(300_001);
+  await expect(changingPage.getByRole('dialog')).toHaveCount(0);
   await expect(
     changingPage.locator('[data-device="light.tv"]').getByTestId('device-status'),
   ).toHaveText('Entity not found');
