@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.0
+
+- Add the **Napper** baby sleep card with live sleep/wake status, sleep schedule countdowns, a daily log modal with time-wheel editing, and automatic Home Assistant entity setup.
+- Redesign the **Pstryk** energy card with a mini bar horizon chart across all card sizes, a detailed hourly price chart modal, and `ha_Pstryk` automatic entity discovery in the editor.
+- Remove focus outlines and focus rings across the tablet UI, dashboard widgets, and editor canvas preview.
+
 ## 0.5.0
 
 - Make weather cards clickable to open a full-screen weather forecast view with current conditions, detailed metrics, a 24-hour temperature curve, scrollable hourly strip, and multi-day forecast with temperature range bars.
