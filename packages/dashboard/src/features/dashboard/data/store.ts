@@ -1,7 +1,9 @@
-import type { CatalogApi } from '@everdash/contracts/home-assistant/contracts';
+import type { CatalogApi, NapperCommand } from '@everdash/contracts/home-assistant/contracts';
 import { HomeAssistantError } from '../../../shared/home-assistant/client';
 import { hasState } from '../../../shared/dashboard/readings';
 import { parseForecastResponse } from '../../weather/data/forecast';
+import { parseNapperLogs } from '../../napper/data/logs';
+import type { NapperLogEntry } from '../../napper/data/logs';
 import { isEntity, parseEntities, resolveDashboard } from './discovery';
 import type { AppConfig } from '@everdash/contracts/config';
 import {
@@ -49,6 +51,7 @@ export class ObservationStore {
   /** When each forecast stops being fresh, by forecast key; failed reads are remembered too. */
   private forecastExpires: Record<string, number> = {};
   private timer?: ReturnType<typeof setTimeout>;
+  private followUpTimer?: ReturnType<typeof setTimeout>;
   constructor(
     private readonly config: AppConfig,
     private readonly api: CatalogApi,
@@ -381,10 +384,48 @@ export class ObservationStore {
       }
     }
   }
+  async runNapperCommands(commands: readonly NapperCommand[]): Promise<void> {
+    if (this.stopped || !this.active || this.authFailed || !this.api.callNapper) {
+      throw new Error('Home Assistant is unavailable.');
+    }
+
+    for (const command of commands) {
+      if (this.stopped) {
+        return;
+      }
+
+      await this.api.callNapper(command);
+    }
+
+    if (this.stopped) {
+      return;
+    }
+
+    void this.refresh(false, true);
+    clearTimeout(this.followUpTimer);
+    this.followUpTimer = setTimeout(() => {
+      if (!this.stopped && this.active && !this.authFailed) {
+        void this.refresh(false, false);
+      }
+    }, 2000);
+  }
+  runNapperAction(command: NapperCommand): Promise<void> {
+    return this.runNapperCommands([command]);
+  }
+  async getNapperLogs(timeZone?: string): Promise<NapperLogEntry[]> {
+    if (this.stopped || !this.active || this.authFailed || !this.api.getNapperLogs) {
+      throw new Error('Home Assistant is unavailable.');
+    }
+
+    const raw = await this.api.getNapperLogs();
+
+    return parseNapperLogs(raw, timeZone ?? this.config.timeZone);
+  }
   stop() {
     this.stopped = true;
     this.revision++;
     clearTimeout(this.timer);
+    clearTimeout(this.followUpTimer);
     this.api.abort();
     this.listeners.clear();
   }

@@ -25,7 +25,7 @@ export type ResolvedAccessory = Extract<
 >;
 export type ResolvedWidget = Extract<
   ResolvedCard,
-  { type: 'pstryk' | 'weather' | 'clock' | 'spacer' | 'climate' | 'value' }
+  { type: 'pstryk' | 'weather' | 'clock' | 'spacer' | 'climate' | 'value' | 'napper' }
 >;
 export interface ResolvedSection extends Omit<ConfiguredSection, 'cards'> {
   cards: readonly ResolvedCard[];

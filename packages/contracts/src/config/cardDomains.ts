@@ -17,6 +17,7 @@ const cardEntityDomainsByType: Readonly<Record<CardConfig['type'], readonly stri
   value: ['sensor', 'input_number'],
   toggle: ['input_boolean', 'switch', 'binary_sensor'],
   scene: ['scene', 'script'],
+  napper: ['binary_sensor'],
 };
 
 export function cardEntityDomains(type: CardConfig['type']): readonly string[] {

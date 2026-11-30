@@ -25,6 +25,21 @@ const cardKeys: Record<string, string[]> = {
   clock: ['type', 'name', 'display', 'size', 'newRow'],
   climate: ['type', 'entity', 'name', 'temperatureUnit', 'newRow'],
   light: ['type', 'entity', 'name', 'icon', 'newRow'],
+  napper: [
+    'type',
+    'entity',
+    'name',
+    'currentNap',
+    'nextNap',
+    'nextBedtime',
+    'lastBedtime',
+    'lastWakeUp',
+    'expectedDuration',
+    'expectedEndTime',
+    'size',
+    'rows',
+    'newRow',
+  ],
   outlet: ['type', 'entity', 'name', 'icon', 'newRow'],
   pstryk: ['type', 'entity', 'name', 'sellPrice', 'nextPrice', 'usage', 'schedule', 'newRow'],
   scene: ['type', 'entity', 'name', 'icon', 'newRow'],
@@ -133,7 +148,18 @@ function validateCards(cards: unknown, path: string, issues: ConfigIssue[]) {
     if (card.newRow !== undefined && typeof card.newRow !== 'boolean') {
       issues.push({ path: `${cardPath}.newRow`, message: 'Expected a boolean.' });
     }
-    if (cardKeys[card.type].includes('size') && card.size !== undefined && !isCardSize(card.size)) {
+    if (card.type === 'napper') {
+      if (card.size !== undefined && card.size !== 'half' && card.size !== 'full') {
+        issues.push({
+          path: `${cardPath}.size`,
+          message: 'Expected half or full.',
+        });
+      }
+    } else if (
+      cardKeys[card.type].includes('size') &&
+      card.size !== undefined &&
+      !isCardSize(card.size)
+    ) {
       issues.push({
         path: `${cardPath}.size`,
         message: 'Expected quarter, half or full.',
@@ -207,6 +233,21 @@ function validateCards(cards: unknown, path: string, issues: ConfigIssue[]) {
     }
     if (card.type === 'pstryk') {
       for (const field of ['sellPrice', 'nextPrice', 'usage', 'schedule']) {
+        if (card[field] !== undefined) {
+          validateEntity(card[field], 'sensor', `${cardPath}.${field}`, issues);
+        }
+      }
+    }
+    if (card.type === 'napper') {
+      for (const field of [
+        'currentNap',
+        'nextNap',
+        'nextBedtime',
+        'lastBedtime',
+        'lastWakeUp',
+        'expectedDuration',
+        'expectedEndTime',
+      ]) {
         if (card[field] !== undefined) {
           validateEntity(card[field], 'sensor', `${cardPath}.${field}`, issues);
         }

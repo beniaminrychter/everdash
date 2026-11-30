@@ -9,6 +9,7 @@ const icons: Record<
   climate: 'thermometer',
   clock: 'sunrise',
   light: 'bulb',
+  napper: 'baby',
   outlet: 'outlet',
   pstryk: 'plug',
   scene: 'sparkle',
@@ -30,6 +31,22 @@ function configureCard(card: CardConfig): ConfiguredCard {
 
   if (card.type === 'pstryk') {
     for (const entity of [card.sellPrice, card.nextPrice, card.usage, card.schedule]) {
+      if (entity !== undefined) {
+        validateEntity(entity, 'sensor');
+      }
+    }
+  }
+
+  if (card.type === 'napper') {
+    for (const entity of [
+      card.currentNap,
+      card.nextNap,
+      card.nextBedtime,
+      card.lastBedtime,
+      card.lastWakeUp,
+      card.expectedDuration,
+      card.expectedEndTime,
+    ]) {
       if (entity !== undefined) {
         validateEntity(entity, 'sensor');
       }

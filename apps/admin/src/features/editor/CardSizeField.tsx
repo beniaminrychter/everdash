@@ -9,16 +9,20 @@ const sizeLabels: Record<CardSize, string> = { quarter: '1/4', half: '1/2', full
 interface CardSizeFieldProps {
   /** The size in effect, including the default of a card whose configuration leaves it unset. */
   value: CardSize;
+  /** Supported sizes for this card; defaults to all three sizes. */
+  sizes?: readonly CardSize[];
   onChange: (size: CardSize) => void;
 }
 
 /** How much of the row a widget card takes, for any widget card that supports a size. */
-export function CardSizeField({ value, onChange }: CardSizeFieldProps) {
+export function CardSizeField({ value, sizes = cardSizes, onChange }: CardSizeFieldProps) {
   return (
     <InspectorField label={m.admin_inspector_size()} hint={m.admin_inspector_size_hint()}>
-      <fieldset className="grid grid-cols-3 gap-1.5">
+      <fieldset
+        className={sizes.length === 2 ? 'grid grid-cols-2 gap-1.5' : 'grid grid-cols-3 gap-1.5'}
+      >
         <legend className="sr-only">{m.admin_inspector_size()}</legend>
-        {cardSizes.map((size) => {
+        {sizes.map((size) => {
           const selected = value === size;
 
           return (

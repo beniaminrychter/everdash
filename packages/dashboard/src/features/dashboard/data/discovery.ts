@@ -31,6 +31,7 @@ export function isWidget(card: ResolvedCard): card is ResolvedWidget {
     card.type === 'clock' ||
     card.type === 'spacer' ||
     card.type === 'climate' ||
+    card.type === 'napper' ||
     (card.type === 'value' && card.template === 'hero')
   );
 }
@@ -99,6 +100,21 @@ export function resolveDashboard(
       observations.add(card.entity);
       if (card.type === 'pstryk') {
         for (const id of [card.sellPrice, card.nextPrice, card.usage, card.schedule]) {
+          if (id) {
+            observations.add(id);
+          }
+        }
+      }
+      if (card.type === 'napper') {
+        for (const id of [
+          card.currentNap,
+          card.nextNap,
+          card.nextBedtime,
+          card.lastBedtime,
+          card.lastWakeUp,
+          card.expectedDuration,
+          card.expectedEndTime,
+        ]) {
           if (id) {
             observations.add(id);
           }

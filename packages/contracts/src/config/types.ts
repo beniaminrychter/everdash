@@ -82,6 +82,32 @@ export interface SceneConfig extends DisplayOptions {
   entity: EntityId<'scene'> | EntityId<'script'>;
 }
 
+export type NapperSize = 'half' | 'full';
+
+export interface NapperConfig extends Pick<DisplayOptions, 'name' | 'newRow'> {
+  type: 'napper';
+  /** Binary sensor showing whether the baby is sleeping (`binary_sensor.<baby>_sleeping`). */
+  entity: EntityId<'binary_sensor'>;
+  /** Active nap start timestamp (`sensor.<baby>_current_nap`). */
+  currentNap?: EntityId<'sensor'>;
+  /** Next scheduled nap timestamp (`sensor.<baby>_next_nap`). */
+  nextNap?: EntityId<'sensor'>;
+  /** Next scheduled bedtime timestamp (`sensor.<baby>_next_bedtime`). */
+  nextBedtime?: EntityId<'sensor'>;
+  /** Last bedtime timestamp (`sensor.<baby>_last_bedtime`). */
+  lastBedtime?: EntityId<'sensor'>;
+  /** Last wake-up timestamp (`sensor.<baby>_last_wake_up`). */
+  lastWakeUp?: EntityId<'sensor'>;
+  /** Expected nap duration in minutes (`sensor.<baby>_nap_expected_duration`). */
+  expectedDuration?: EntityId<'sensor'>;
+  /** Expected nap end timestamp (`sensor.<baby>_nap_expected_end_time`). */
+  expectedEndTime?: EntityId<'sensor'>;
+  /** Defaults to 'half'. */
+  size?: NapperSize;
+  /** Defaults to 2. */
+  rows?: CardRows;
+}
+
 export type CardConfig =
   | AccessoryConfig
   | PstrykConfig
@@ -91,7 +117,8 @@ export type CardConfig =
   | ClimateConfig
   | ValueConfig
   | ToggleConfig
-  | SceneConfig;
+  | SceneConfig
+  | NapperConfig;
 
 /** Cards bound to a Home Assistant entity; clock and spacer cards have none. */
 export type EntityCardConfig = Exclude<CardConfig, ClockConfig | SpacerConfig>;

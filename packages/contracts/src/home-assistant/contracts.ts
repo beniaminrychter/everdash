@@ -22,6 +22,30 @@ export interface ClimateCommand {
   service: 'set_temperature' | 'set_hvac_mode' | 'set_fan_mode';
 }
 
+export type NapperCommand =
+  | {
+      domain: 'napper';
+      service: 'log_sleep_start' | 'log_bedtime' | 'log_wake_up';
+      data: {
+        timestamp?: string;
+      };
+    }
+  | {
+      domain: 'napper';
+      service: 'log_sleep_end';
+      data: {
+        log_id?: string;
+        timestamp?: string;
+      };
+    }
+  | {
+      domain: 'napper';
+      service: 'delete_log';
+      data: {
+        log_id: string;
+      };
+    };
+
 export interface HomeAssistantApi {
   getState: (entityId: string) => Promise<unknown>;
   callService: (command: ServiceCommand) => Promise<void>;
@@ -32,7 +56,14 @@ export interface ClimateApi extends Omit<HomeAssistantApi, 'callService'> {
   callService: (command: ClimateCommand) => Promise<void>;
 }
 
+export interface NapperApi {
+  callNapper: (command: NapperCommand) => Promise<void>;
+  getNapperLogs: () => Promise<unknown>;
+}
+
 export interface CatalogApi extends HomeAssistantApi {
   getStates: () => Promise<unknown>;
   getWeatherForecast: (entityId: string, type: ForecastType) => Promise<unknown>;
+  callNapper?: (command: NapperCommand) => Promise<void>;
+  getNapperLogs?: () => Promise<unknown>;
 }

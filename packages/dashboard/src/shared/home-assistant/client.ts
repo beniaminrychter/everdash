@@ -2,6 +2,8 @@ import type {
   CatalogApi,
   ClimateApi,
   ClimateCommand,
+  NapperApi,
+  NapperCommand,
   ServiceCommand,
 } from '@everdash/contracts/home-assistant/contracts';
 
@@ -9,6 +11,8 @@ export type {
   CatalogApi,
   ClimateApi,
   HomeAssistantApi,
+  NapperApi,
+  NapperCommand,
   ServiceCommand,
 } from '@everdash/contracts/home-assistant/contracts';
 
@@ -22,7 +26,7 @@ export class HomeAssistantError extends Error {
   }
 }
 
-export type HomeAssistantClient = CatalogApi & ClimateApi;
+export type HomeAssistantClient = CatalogApi & ClimateApi & NapperApi;
 export type HomeAssistantClientFactory = (baseUrl?: string) => HomeAssistantClient;
 
 export function createClient(baseUrl = ''): HomeAssistantClient {
@@ -104,6 +108,14 @@ export function createClient(baseUrl = ''): HomeAssistantClient {
       requests.forEach((xhr) => xhr.abort());
       requests.clear();
     },
+    callNapper: async (command: NapperCommand) => {
+      await request(
+        'POST',
+        `api/ha/services/${encodeURIComponent(command.domain)}/${encodeURIComponent(command.service)}`,
+        command.data,
+      );
+    },
+    getNapperLogs: () => request('POST', 'api/ha/services/napper/get_logs', {}),
     callService: async (command: ServiceCommand | ClimateCommand) => {
       await request(
         'POST',

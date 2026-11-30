@@ -237,3 +237,94 @@ test('entities on section cards are exposed and may be commanded like any other 
     validateServiceCommand('light', 'turn_on', { entity_id: 'light.other' }, sectioned.config),
   );
 });
+
+test('exposes configured napper entities and allows only supported napper sleep services', () => {
+  // Without a napper card configured, napper services are rejected.
+  assert.throws(() => validateServiceCommand('napper', 'log_sleep_start', {}, validConfig.config));
+
+  const withNapper = validateDashboard({
+    schemaVersion: 1,
+    views: [
+      {
+        id: 'nursery',
+        title: 'Nursery',
+        cards: [
+          {
+            type: 'napper',
+            name: 'Mia',
+            entity: 'binary_sensor.mia_sleeping',
+            currentNap: 'sensor.mia_current_nap',
+            nextNap: 'sensor.mia_next_nap',
+          },
+        ],
+      },
+    ],
+  });
+  assert.equal(withNapper.ok, true);
+  if (!withNapper.ok) {
+    return;
+  }
+
+  const states = [
+    { entity_id: 'binary_sensor.mia_sleeping', state: 'off' },
+    { entity_id: 'sensor.mia_current_nap', state: 'unknown' },
+    { entity_id: 'sensor.mia_next_nap', state: '2026-11-29T14:30:00Z' },
+    { entity_id: 'sensor.unconfigured', state: '1' },
+  ];
+  assert.deepEqual(filterConfiguredStates(states, withNapper.config), states.slice(0, 3));
+
+  assert.deepEqual(validateServiceCommand('napper', 'log_sleep_start', {}, withNapper.config), {});
+  assert.deepEqual(
+    validateServiceCommand(
+      'napper',
+      'log_sleep_start',
+      { timestamp: '2026-11-29T13:50:00.000+01:00' },
+      withNapper.config,
+    ),
+    { timestamp: '2026-11-29T13:50:00.000+01:00' },
+  );
+  assert.deepEqual(validateServiceCommand('napper', 'log_bedtime', {}, withNapper.config), {});
+  assert.deepEqual(validateServiceCommand('napper', 'log_wake_up', {}, withNapper.config), {});
+  assert.deepEqual(
+    validateServiceCommand(
+      'napper',
+      'log_sleep_end',
+      { log_id: 'current', timestamp: '2026-11-29T15:00:00Z' },
+      withNapper.config,
+    ),
+    { log_id: 'current', timestamp: '2026-11-29T15:00:00Z' },
+  );
+  assert.deepEqual(validateServiceCommand('napper', 'log_sleep_end', {}, withNapper.config), {});
+  assert.deepEqual(validateServiceCommand('napper', 'get_logs', {}, withNapper.config), {});
+  assert.deepEqual(
+    validateServiceCommand('napper', 'get_logs', { category: 'NAP' }, withNapper.config),
+    { category: 'NAP' },
+  );
+  assert.deepEqual(
+    validateServiceCommand('napper', 'delete_log', { log_id: 'log-123' }, withNapper.config),
+    { log_id: 'log-123' },
+  );
+
+  assert.throws(() => validateServiceCommand('napper', 'log_feeding', {}, withNapper.config));
+  assert.throws(() => validateServiceCommand('napper', 'delete_log', {}, withNapper.config));
+  assert.throws(() =>
+    validateServiceCommand('napper', 'delete_log', { log_id: '   ' }, withNapper.config),
+  );
+  assert.throws(() =>
+    validateServiceCommand('napper', 'get_logs', { category: 'FEEDING' }, withNapper.config),
+  );
+  assert.throws(() =>
+    validateServiceCommand(
+      'napper',
+      'log_sleep_start',
+      { timestamp: 'yesterday' },
+      withNapper.config,
+    ),
+  );
+  assert.throws(() =>
+    validateServiceCommand('napper', 'log_sleep_start', { extra: true }, withNapper.config),
+  );
+  assert.throws(() =>
+    validateServiceCommand('napper', 'log_sleep_end', { log_id: '' }, withNapper.config),
+  );
+});

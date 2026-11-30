@@ -106,6 +106,7 @@ test('the published JSON schema rejects unknown fields and advertises every supp
       'value',
       'toggle',
       'scene',
+      'napper',
     ],
   );
   assert.ok(cardSchemas.every((schema) => schema.additionalProperties === false));

@@ -71,6 +71,9 @@ function createCard(type: CardKind): CardConfig {
     case 'scene': {
       return { type, entity: 'scene.select_entity' };
     }
+    case 'napper': {
+      return { type, entity: 'binary_sensor.select_entity' };
+    }
     default: {
       throw new Error(`Unsupported card type: ${String(type)}`);
     }

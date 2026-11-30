@@ -28,6 +28,7 @@ import type { DeleteTarget } from './DeleteItemDialog';
 import { CardRowsField } from './CardRowsField';
 import { CardSizeField } from './CardSizeField';
 import { EntityCombobox } from './EntityCombobox';
+import { NapperEntityFields } from './NapperEntityFields';
 import { IconGrid } from './IconGrid';
 import { InspectorField, InspectorPanel } from './InspectorPanel';
 
@@ -223,7 +224,9 @@ export function CardInspector({ selection, onRequestDelete }: CardInspectorProps
           </Select>
         </InspectorField>
       )}
-      {entity !== undefined && (
+      {card.type === 'napper' ? (
+        <NapperEntityFields card={card} entityInvalid={entityInvalid} onChange={change} />
+      ) : entity !== undefined ? (
         <InspectorField
           label={m.admin_inspector_ha_entity()}
           htmlFor="card-entity"
@@ -242,7 +245,7 @@ export function CardInspector({ selection, onRequestDelete }: CardInspectorProps
             onChange={(next) => change(patch(card, { entity: next }))}
           />
         </InspectorField>
-      )}
+      ) : null}
       {card.type !== 'spacer' && (
         <InspectorField label={m.admin_inspector_display_name()} htmlFor="card-name">
           <Input
@@ -250,7 +253,9 @@ export function CardInspector({ selection, onRequestDelete }: CardInspectorProps
             placeholder={
               card.type === 'clock'
                 ? m.admin_inspector_placeholder_no_heading()
-                : m.admin_inspector_placeholder_ha_name()
+                : card.type === 'napper'
+                  ? m.admin_inspector_placeholder_baby_name()
+                  : m.admin_inspector_placeholder_ha_name()
             }
             value={card.name ?? ''}
             onChange={(event) => change(patch(card, { name: event.target.value || undefined }))}
@@ -334,10 +339,17 @@ export function CardInspector({ selection, onRequestDelete }: CardInspectorProps
           </fieldset>
         </InspectorField>
       )}
-      {(card.type === 'clock' || card.type === 'weather' || card.type === 'spacer') && (
-        <CardSizeField value={card.size ?? defaultCardSize(card.type)} onChange={setSize} />
+      {(card.type === 'clock' ||
+        card.type === 'weather' ||
+        card.type === 'spacer' ||
+        card.type === 'napper') && (
+        <CardSizeField
+          value={card.size ?? defaultCardSize(card.type)}
+          sizes={card.type === 'napper' ? ['half', 'full'] : undefined}
+          onChange={setSize}
+        />
       )}
-      {card.type === 'weather' && (
+      {(card.type === 'weather' || card.type === 'napper') && (
         <CardRowsField value={card.rows ?? defaultCardRows} onChange={setRows} />
       )}
       {card.type === 'value' && (

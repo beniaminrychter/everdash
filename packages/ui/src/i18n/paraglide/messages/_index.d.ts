@@ -93,6 +93,20 @@ export const admin_card_kind_light_label: ((inputs?: Admin_Card_Kind_Light_Label
 /**
 * | output |
 * | --- |
+* | "Baby sleep and nap tracker" |
+*
+*/
+export const admin_card_kind_napper_desc: ((inputs?: Admin_Card_Kind_Napper_DescInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Admin_Card_Kind_Napper_DescInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Napper" |
+*
+*/
+export const admin_card_kind_napper_label: ((inputs?: Admin_Card_Kind_Napper_LabelInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Admin_Card_Kind_Napper_LabelInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
 * | "Switch a smart plug" |
 *
 */
@@ -1514,6 +1528,146 @@ export const admin_inspector_move_section_up: ((inputs?: Admin_Inspector_Move_Se
 /**
 * | output |
 * | --- |
+* | "Auto-linked {count} of 8 Napper sleep entities." |
+*
+*/
+export const admin_inspector_napper_auto_linked: ((inputs: Admin_Inspector_Napper_Auto_LinkedInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Admin_Inspector_Napper_Auto_LinkedInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Baby (Napper)" |
+*
+*/
+export const admin_inspector_napper_baby: ((inputs?: Admin_Inspector_Napper_BabyInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Admin_Inspector_Napper_BabyInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Choose a baby" |
+*
+*/
+export const admin_inspector_napper_choose_baby: ((inputs?: Admin_Inspector_Napper_Choose_BabyInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Admin_Inspector_Napper_Choose_BabyInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Current nap sensor" |
+*
+*/
+export const admin_inspector_napper_current_nap: ((inputs?: Admin_Inspector_Napper_Current_NapInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Admin_Inspector_Napper_Current_NapInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Custom" |
+*
+*/
+export const admin_inspector_napper_custom_badge: ((inputs?: Admin_Inspector_Napper_Custom_BadgeInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Admin_Inspector_Napper_Custom_BadgeInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Custom entity overrides are active." |
+*
+*/
+export const admin_inspector_napper_custom_overrides_hint: ((inputs?: Admin_Inspector_Napper_Custom_Overrides_HintInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Admin_Inspector_Napper_Custom_Overrides_HintInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Custom entities" |
+*
+*/
+export const admin_inspector_napper_custom_selection: ((inputs?: Admin_Inspector_Napper_Custom_SelectionInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Admin_Inspector_Napper_Custom_SelectionInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Detecting Napper babies…" |
+*
+*/
+export const admin_inspector_napper_detecting: ((inputs?: Admin_Inspector_Napper_DetectingInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Admin_Inspector_Napper_DetectingInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Expected nap duration sensor" |
+*
+*/
+export const admin_inspector_napper_expected_duration: ((inputs?: Admin_Inspector_Napper_Expected_DurationInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Admin_Inspector_Napper_Expected_DurationInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Expected nap end sensor" |
+*
+*/
+export const admin_inspector_napper_expected_end_time: ((inputs?: Admin_Inspector_Napper_Expected_End_TimeInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Admin_Inspector_Napper_Expected_End_TimeInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Last bedtime sensor" |
+*
+*/
+export const admin_inspector_napper_last_bedtime: ((inputs?: Admin_Inspector_Napper_Last_BedtimeInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Admin_Inspector_Napper_Last_BedtimeInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Last wake-up sensor" |
+*
+*/
+export const admin_inspector_napper_last_wake_up: ((inputs?: Admin_Inspector_Napper_Last_Wake_UpInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Admin_Inspector_Napper_Last_Wake_UpInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "No babies detected — select manually below" |
+*
+*/
+export const admin_inspector_napper_manual_only: ((inputs?: Admin_Inspector_Napper_Manual_OnlyInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Admin_Inspector_Napper_Manual_OnlyInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "{count} of 8 entities found" |
+*
+*/
+export const admin_inspector_napper_matched_count: ((inputs: Admin_Inspector_Napper_Matched_CountInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Admin_Inspector_Napper_Matched_CountInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Next bedtime sensor" |
+*
+*/
+export const admin_inspector_napper_next_bedtime: ((inputs?: Admin_Inspector_Napper_Next_BedtimeInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Admin_Inspector_Napper_Next_BedtimeInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Next nap sensor" |
+*
+*/
+export const admin_inspector_napper_next_nap: ((inputs?: Admin_Inspector_Napper_Next_NapInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Admin_Inspector_Napper_Next_NapInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "No Napper baby sensors were detected automatically. Select entities manually below." |
+*
+*/
+export const admin_inspector_napper_no_babies: ((inputs?: Admin_Inspector_Napper_No_BabiesInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Admin_Inspector_Napper_No_BabiesInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Entity overrides" |
+*
+*/
+export const admin_inspector_napper_overrides: ((inputs?: Admin_Inspector_Napper_OverridesInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Admin_Inspector_Napper_OverridesInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Restore auto-detected entities" |
+*
+*/
+export const admin_inspector_napper_reset_detected: ((inputs?: Admin_Inspector_Napper_Reset_DetectedInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Admin_Inspector_Napper_Reset_DetectedInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Sleeping binary sensor" |
+*
+*/
+export const admin_inspector_napper_sleeping_sensor: ((inputs?: Admin_Inspector_Napper_Sleeping_SensorInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Admin_Inspector_Napper_Sleeping_SensorInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
 * | "Place this card at the start of the next row instead of beside the previous card." |
 *
 */
@@ -1539,6 +1693,13 @@ export const admin_inspector_no_section_top: ((inputs?: Admin_Inspector_No_Secti
 *
 */
 export const admin_inspector_or: ((inputs?: Admin_Inspector_OrInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Admin_Inspector_OrInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Baby’s name (e.g. Mia)" |
+*
+*/
+export const admin_inspector_placeholder_baby_name: ((inputs?: Admin_Inspector_Placeholder_Baby_NameInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Admin_Inspector_Placeholder_Baby_NameInputs, { locale?: "en" | "pl" }, {}>;
 /**
 * | output |
 * | --- |
@@ -4034,6 +4195,377 @@ export const tablet_name_value: ((inputs: Tablet_Name_ValueInputs, options?: { l
 /**
 * | output |
 * | --- |
+* | "Napper" |
+*
+*/
+export const tablet_napper: ((inputs?: Tablet_NapperInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_NapperInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Awake" |
+*
+*/
+export const tablet_napper_awake: ((inputs?: Tablet_Napper_AwakeInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_Napper_AwakeInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Bedtime {countdown}" |
+*
+*/
+export const tablet_napper_bedtime_countdown: ((inputs: Tablet_Napper_Bedtime_CountdownInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_Napper_Bedtime_CountdownInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Bedtime {time}" |
+*
+*/
+export const tablet_napper_bedtime_time: ((inputs: Tablet_Napper_Bedtime_TimeInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_Napper_Bedtime_TimeInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Delete active nap" |
+*
+*/
+export const tablet_napper_delete_active_nap: ((inputs?: Tablet_Napper_Delete_Active_NapInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_Napper_Delete_Active_NapInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Delete bedtime entry" |
+*
+*/
+export const tablet_napper_delete_bedtime_entry: ((inputs?: Tablet_Napper_Delete_Bedtime_EntryInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_Napper_Delete_Bedtime_EntryInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Delete entry" |
+*
+*/
+export const tablet_napper_delete_entry: ((inputs?: Tablet_Napper_Delete_EntryInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_Napper_Delete_EntryInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Delete this entry?" |
+*
+*/
+export const tablet_napper_delete_entry_confirm: ((inputs?: Tablet_Napper_Delete_Entry_ConfirmInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_Napper_Delete_Entry_ConfirmInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Deleting…" |
+*
+*/
+export const tablet_napper_deleting: ((inputs?: Tablet_Napper_DeletingInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_Napper_DeletingInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Due now" |
+*
+*/
+export const tablet_napper_due_now: ((inputs?: Tablet_Napper_Due_NowInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_Napper_Due_NowInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "{duration} overdue" |
+*
+*/
+export const tablet_napper_duration_overdue: ((inputs: Tablet_Napper_Duration_OverdueInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_Napper_Duration_OverdueInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Edit entry" |
+*
+*/
+export const tablet_napper_edit_entry: ((inputs?: Tablet_Napper_Edit_EntryInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_Napper_Edit_EntryInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Edit start ({time})" |
+*
+*/
+export const tablet_napper_edit_start_clock: ((inputs: Tablet_Napper_Edit_Start_ClockInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_Napper_Edit_Start_ClockInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "End" |
+*
+*/
+export const tablet_napper_end: ((inputs?: Tablet_Napper_EndInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_Napper_EndInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "End nap" |
+*
+*/
+export const tablet_napper_end_nap: ((inputs?: Tablet_Napper_End_NapInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_Napper_End_NapInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "End time" |
+*
+*/
+export const tablet_napper_end_time: ((inputs?: Tablet_Napper_End_TimeInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_Napper_End_TimeInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Ends ~{time}" |
+*
+*/
+export const tablet_napper_ends_time: ((inputs: Tablet_Napper_Ends_TimeInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_Napper_Ends_TimeInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Could not load today's entries." |
+*
+*/
+export const tablet_napper_entries_load_error: ((inputs?: Tablet_Napper_Entries_Load_ErrorInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_Napper_Entries_Load_ErrorInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Expected end" |
+*
+*/
+export const tablet_napper_expected_end: ((inputs?: Tablet_Napper_Expected_EndInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_Napper_Expected_EndInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Expected length" |
+*
+*/
+export const tablet_napper_expected_length: ((inputs?: Tablet_Napper_Expected_LengthInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_Napper_Expected_LengthInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Hour" |
+*
+*/
+export const tablet_napper_hour: ((inputs?: Tablet_Napper_HourInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_Napper_HourInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "in {duration}" |
+*
+*/
+export const tablet_napper_in_duration: ((inputs: Tablet_Napper_In_DurationInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_Napper_In_DurationInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Last wake up" |
+*
+*/
+export const tablet_napper_last_wake_up: ((inputs?: Tablet_Napper_Last_Wake_UpInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_Napper_Last_Wake_UpInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Loading entries…" |
+*
+*/
+export const tablet_napper_loading_entries: ((inputs?: Tablet_Napper_Loading_EntriesInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_Napper_Loading_EntriesInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Log wake up" |
+*
+*/
+export const tablet_napper_log_wake_up: ((inputs?: Tablet_Napper_Log_Wake_UpInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_Napper_Log_Wake_UpInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Minute" |
+*
+*/
+export const tablet_napper_minute: ((inputs?: Tablet_Napper_MinuteInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_Napper_MinuteInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Nap" |
+*
+*/
+export const tablet_napper_nap: ((inputs?: Tablet_Napper_NapInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_Napper_NapInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Nap {number}" |
+*
+*/
+export const tablet_napper_nap_number: ((inputs: Tablet_Napper_Nap_NumberInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_Napper_Nap_NumberInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Napping" |
+*
+*/
+export const tablet_napper_napping: ((inputs?: Tablet_Napper_NappingInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_Napper_NappingInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Next bedtime" |
+*
+*/
+export const tablet_napper_next_bedtime: ((inputs?: Tablet_Napper_Next_BedtimeInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_Napper_Next_BedtimeInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Next day" |
+*
+*/
+export const tablet_napper_next_day: ((inputs?: Tablet_Napper_Next_DayInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_Napper_Next_DayInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Next nap" |
+*
+*/
+export const tablet_napper_next_nap: ((inputs?: Tablet_Napper_Next_NapInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_Napper_Next_NapInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Next nap {countdown}" |
+*
+*/
+export const tablet_napper_next_nap_countdown: ((inputs: Tablet_Napper_Next_Nap_CountdownInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_Napper_Next_Nap_CountdownInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Night sleep" |
+*
+*/
+export const tablet_napper_night_sleep: ((inputs?: Tablet_Napper_Night_SleepInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_Napper_Night_SleepInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "No sleep entries for this day." |
+*
+*/
+export const tablet_napper_no_entries_day: ((inputs?: Tablet_Napper_No_Entries_DayInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_Napper_No_Entries_DayInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "No sleep entries logged today." |
+*
+*/
+export const tablet_napper_no_entries_today: ((inputs?: Tablet_Napper_No_Entries_TodayInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_Napper_No_Entries_TodayInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "No schedule" |
+*
+*/
+export const tablet_napper_no_schedule: ((inputs?: Tablet_Napper_No_ScheduleInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_Napper_No_ScheduleInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "No upcoming sleep scheduled" |
+*
+*/
+export const tablet_napper_no_upcoming_sleep: ((inputs?: Tablet_Napper_No_Upcoming_SleepInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_Napper_No_Upcoming_SleepInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Now" |
+*
+*/
+export const tablet_napper_now_cap: ((inputs?: Tablet_Napper_Now_CapInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_Napper_Now_CapInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Open {name} sleep details" |
+*
+*/
+export const tablet_napper_open_sleep_details: ((inputs: Tablet_Napper_Open_Sleep_DetailsInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_Napper_Open_Sleep_DetailsInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Previous day" |
+*
+*/
+export const tablet_napper_previous_day: ((inputs?: Tablet_Napper_Previous_DayInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_Napper_Previous_DayInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Save" |
+*
+*/
+export const tablet_napper_save: ((inputs?: Tablet_Napper_SaveInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_Napper_SaveInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Saving…" |
+*
+*/
+export const tablet_napper_saving: ((inputs?: Tablet_Napper_SavingInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_Napper_SavingInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Since {time}" |
+*
+*/
+export const tablet_napper_since_time: ((inputs: Tablet_Napper_Since_TimeInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_Napper_Since_TimeInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Start" |
+*
+*/
+export const tablet_napper_start: ((inputs?: Tablet_Napper_StartInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_Napper_StartInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Start nap" |
+*
+*/
+export const tablet_napper_start_nap: ((inputs?: Tablet_Napper_Start_NapInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_Napper_Start_NapInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Start night sleep" |
+*
+*/
+export const tablet_napper_start_night_sleep: ((inputs?: Tablet_Napper_Start_Night_SleepInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_Napper_Start_Night_SleepInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Start time" |
+*
+*/
+export const tablet_napper_start_time: ((inputs?: Tablet_Napper_Start_TimeInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_Napper_Start_TimeInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Stopping…" |
+*
+*/
+export const tablet_napper_stopping: ((inputs?: Tablet_Napper_StoppingInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_Napper_StoppingInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Time" |
+*
+*/
+export const tablet_napper_time: ((inputs?: Tablet_Napper_TimeInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_Napper_TimeInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Wake up" |
+*
+*/
+export const tablet_napper_wake_up: ((inputs?: Tablet_Napper_Wake_UpInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_Napper_Wake_UpInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Wake-up time" |
+*
+*/
+export const tablet_napper_wakeup_time: ((inputs?: Tablet_Napper_Wakeup_TimeInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_Napper_Wakeup_TimeInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Yesterday" |
+*
+*/
+export const tablet_napper_yesterday: ((inputs?: Tablet_Napper_YesterdayInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_Napper_YesterdayInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
 * | "Near today’s low" |
 *
 */
@@ -4878,6 +5410,8 @@ export type Admin_Card_Kind_Clock_DescInputs = {};
 export type Admin_Card_Kind_Clock_LabelInputs = {};
 export type Admin_Card_Kind_Light_DescInputs = {};
 export type Admin_Card_Kind_Light_LabelInputs = {};
+export type Admin_Card_Kind_Napper_DescInputs = {};
+export type Admin_Card_Kind_Napper_LabelInputs = {};
 export type Admin_Card_Kind_Outlet_DescInputs = {};
 export type Admin_Card_Kind_Outlet_LabelInputs = {};
 export type Admin_Card_Kind_Pstryk_DescInputs = {};
@@ -5081,10 +5615,31 @@ export type Admin_Inspector_Move_Card_DownInputs = {};
 export type Admin_Inspector_Move_Card_UpInputs = {};
 export type Admin_Inspector_Move_Section_DownInputs = {};
 export type Admin_Inspector_Move_Section_UpInputs = {};
+export type Admin_Inspector_Napper_Auto_LinkedInputs = { count: NonNullable<unknown> };
+export type Admin_Inspector_Napper_BabyInputs = {};
+export type Admin_Inspector_Napper_Choose_BabyInputs = {};
+export type Admin_Inspector_Napper_Current_NapInputs = {};
+export type Admin_Inspector_Napper_Custom_BadgeInputs = {};
+export type Admin_Inspector_Napper_Custom_Overrides_HintInputs = {};
+export type Admin_Inspector_Napper_Custom_SelectionInputs = {};
+export type Admin_Inspector_Napper_DetectingInputs = {};
+export type Admin_Inspector_Napper_Expected_DurationInputs = {};
+export type Admin_Inspector_Napper_Expected_End_TimeInputs = {};
+export type Admin_Inspector_Napper_Last_BedtimeInputs = {};
+export type Admin_Inspector_Napper_Last_Wake_UpInputs = {};
+export type Admin_Inspector_Napper_Manual_OnlyInputs = {};
+export type Admin_Inspector_Napper_Matched_CountInputs = { count: NonNullable<unknown> };
+export type Admin_Inspector_Napper_Next_BedtimeInputs = {};
+export type Admin_Inspector_Napper_Next_NapInputs = {};
+export type Admin_Inspector_Napper_No_BabiesInputs = {};
+export type Admin_Inspector_Napper_OverridesInputs = {};
+export type Admin_Inspector_Napper_Reset_DetectedInputs = {};
+export type Admin_Inspector_Napper_Sleeping_SensorInputs = {};
 export type Admin_Inspector_New_Row_HintInputs = {};
 export type Admin_Inspector_New_Row_LabelInputs = {};
 export type Admin_Inspector_No_Section_TopInputs = {};
 export type Admin_Inspector_OrInputs = {};
+export type Admin_Inspector_Placeholder_Baby_NameInputs = {};
 export type Admin_Inspector_Placeholder_Ha_NameInputs = {};
 export type Admin_Inspector_Placeholder_No_HeadingInputs = {};
 export type Admin_Inspector_Pstryk_Next_PriceInputs = {};
@@ -5441,6 +5996,59 @@ export type Tablet_Name_PowerInputs = { name: NonNullable<unknown> };
 export type Tablet_Name_Set_TemperatureInputs = { name: NonNullable<unknown> };
 export type Tablet_Name_Temperature_ValueInputs = { name: NonNullable<unknown>, value: NonNullable<unknown> };
 export type Tablet_Name_ValueInputs = { name: NonNullable<unknown>, value: NonNullable<unknown> };
+export type Tablet_NapperInputs = {};
+export type Tablet_Napper_AwakeInputs = {};
+export type Tablet_Napper_Bedtime_CountdownInputs = { countdown: NonNullable<unknown> };
+export type Tablet_Napper_Bedtime_TimeInputs = { time: NonNullable<unknown> };
+export type Tablet_Napper_Delete_Active_NapInputs = {};
+export type Tablet_Napper_Delete_Bedtime_EntryInputs = {};
+export type Tablet_Napper_Delete_EntryInputs = {};
+export type Tablet_Napper_Delete_Entry_ConfirmInputs = {};
+export type Tablet_Napper_DeletingInputs = {};
+export type Tablet_Napper_Due_NowInputs = {};
+export type Tablet_Napper_Duration_OverdueInputs = { duration: NonNullable<unknown> };
+export type Tablet_Napper_Edit_EntryInputs = {};
+export type Tablet_Napper_Edit_Start_ClockInputs = { time: NonNullable<unknown> };
+export type Tablet_Napper_EndInputs = {};
+export type Tablet_Napper_End_NapInputs = {};
+export type Tablet_Napper_End_TimeInputs = {};
+export type Tablet_Napper_Ends_TimeInputs = { time: NonNullable<unknown> };
+export type Tablet_Napper_Entries_Load_ErrorInputs = {};
+export type Tablet_Napper_Expected_EndInputs = {};
+export type Tablet_Napper_Expected_LengthInputs = {};
+export type Tablet_Napper_HourInputs = {};
+export type Tablet_Napper_In_DurationInputs = { duration: NonNullable<unknown> };
+export type Tablet_Napper_Last_Wake_UpInputs = {};
+export type Tablet_Napper_Loading_EntriesInputs = {};
+export type Tablet_Napper_Log_Wake_UpInputs = {};
+export type Tablet_Napper_MinuteInputs = {};
+export type Tablet_Napper_NapInputs = {};
+export type Tablet_Napper_Nap_NumberInputs = { number: NonNullable<unknown> };
+export type Tablet_Napper_NappingInputs = {};
+export type Tablet_Napper_Next_BedtimeInputs = {};
+export type Tablet_Napper_Next_DayInputs = {};
+export type Tablet_Napper_Next_NapInputs = {};
+export type Tablet_Napper_Next_Nap_CountdownInputs = { countdown: NonNullable<unknown> };
+export type Tablet_Napper_Night_SleepInputs = {};
+export type Tablet_Napper_No_Entries_DayInputs = {};
+export type Tablet_Napper_No_Entries_TodayInputs = {};
+export type Tablet_Napper_No_ScheduleInputs = {};
+export type Tablet_Napper_No_Upcoming_SleepInputs = {};
+export type Tablet_Napper_Now_CapInputs = {};
+export type Tablet_Napper_Open_Sleep_DetailsInputs = { name: NonNullable<unknown> };
+export type Tablet_Napper_Previous_DayInputs = {};
+export type Tablet_Napper_SaveInputs = {};
+export type Tablet_Napper_SavingInputs = {};
+export type Tablet_Napper_Since_TimeInputs = { time: NonNullable<unknown> };
+export type Tablet_Napper_StartInputs = {};
+export type Tablet_Napper_Start_NapInputs = {};
+export type Tablet_Napper_Start_Night_SleepInputs = {};
+export type Tablet_Napper_Start_TimeInputs = {};
+export type Tablet_Napper_StoppingInputs = {};
+export type Tablet_Napper_TimeInputs = {};
+export type Tablet_Napper_Wake_UpInputs = {};
+export type Tablet_Napper_Wakeup_TimeInputs = {};
+export type Tablet_Napper_YesterdayInputs = {};
 export type Tablet_Near_Todays_LowInputs = {};
 export type Tablet_Neutral_WhiteInputs = {};
 export type Tablet_Next_24_HoursInputs = {};

@@ -214,7 +214,10 @@ export function createHomeAssistantClient(
     getConfig: (signal) => call('GET', 'config', undefined, signal),
     callService: (domain, service, data, signal) => {
       const returnResponse =
-        domain === 'weather' && service === 'get_forecasts' ? '?return_response' : '';
+        (domain === 'weather' && service === 'get_forecasts') ||
+        (domain === 'napper' && service === 'get_logs')
+          ? '?return_response'
+          : '';
       return call(
         'POST',
         `services/${encodeURIComponent(domain)}/${encodeURIComponent(service)}${returnResponse}`,

@@ -5,6 +5,7 @@ import type { AppConfig } from '@everdash/contracts/config';
 import { viewCards } from '@everdash/contracts/config/sections';
 import { forecastKey } from '@everdash/contracts/config/weatherForecast';
 import type { DashboardDocument } from '@everdash/contracts/config/types';
+import type { NapperCommand } from '@everdash/contracts/home-assistant/contracts';
 import type { RuntimeSnapshot } from '@everdash/dashboard/features/configuration/data/api';
 import { useClimate } from '@everdash/dashboard/features/climate/data/useClimate';
 import { useToast } from './hooks/useToast';
@@ -29,6 +30,7 @@ import { ConfirmDialog } from '@everdash/ui/ui/ConfirmDialog/ConfirmDialog';
 import { LightModal } from '@everdash/dashboard/features/accessories/components/LightModal/LightModal';
 import { hasLightControls } from '@everdash/dashboard/features/accessories/data/model';
 import { WeatherModal } from '@everdash/dashboard/features/weather/components/WeatherModal/WeatherModal';
+import { NapperModal } from '@everdash/dashboard/features/napper/components/NapperModal/NapperModal';
 import {
   DEFAULT_INACTIVITY_MS,
   useInactivityTimeout,
@@ -41,6 +43,7 @@ import styles from './App.module.css';
 type OpenModal =
   | { kind: 'light'; deviceId: string; sectionId?: string | null }
   | { kind: 'weather'; entityId: string; sectionId: string | null; index: number }
+  | { kind: 'napper'; entityId: string; sectionId: string | null; index: number }
   | { kind: 'settings'; confirmingUnregister?: boolean }
   | null;
 
@@ -224,9 +227,71 @@ export function App({
 
     return undefined;
   })();
-  const showingModal = modal?.kind === 'settings' || Boolean(openDevice) || Boolean(openWeather);
+  const openNapper = (() => {
+    if (modal?.kind !== 'napper') {
+      return undefined;
+    }
+
+    const findInSection = (
+      cards: readonly (typeof page.cards)[number][],
+      sectionTitle?: string,
+    ) => {
+      const indexed = cards[modal.index];
+
+      if (indexed && indexed.type === 'napper' && indexed.entity === modal.entityId) {
+        return { card: indexed, sectionTitle };
+      }
+
+      const found = cards.find(
+        (card): card is Extract<typeof card, { type: 'napper' }> =>
+          card.type === 'napper' && card.entity === modal.entityId,
+      );
+
+      return found ? { card: found, sectionTitle } : undefined;
+    };
+
+    if (modal.sectionId === null) {
+      const match = findInSection(page.cards);
+
+      if (match) {
+        return match;
+      }
+    } else {
+      const section = page.sections.find((item) => item.id === modal.sectionId);
+
+      if (section) {
+        const match = findInSection(section.cards, section.title);
+
+        if (match) {
+          return match;
+        }
+      }
+    }
+
+    const unsectioned = findInSection(page.cards);
+
+    if (unsectioned) {
+      return unsectioned;
+    }
+
+    for (const section of page.sections) {
+      const match = findInSection(section.cards, section.title);
+
+      if (match) {
+        return match;
+      }
+    }
+
+    return undefined;
+  })();
+  const showingModal =
+    modal?.kind === 'settings' ||
+    Boolean(openDevice) ||
+    Boolean(openWeather) ||
+    Boolean(openNapper);
   const hasOpenDevice = Boolean(openDevice);
   const hasOpenWeather = Boolean(openWeather);
+  const hasOpenNapper = Boolean(openNapper);
   useAutoScrollTop(showingModal, DEFAULT_INACTIVITY_MS);
   useInactivityTimeout(modal?.kind === 'settings', DEFAULT_INACTIVITY_MS, closeModal);
   useEffect(() => {
@@ -234,14 +299,36 @@ export function App({
       setModal(null);
     } else if (modal?.kind === 'weather' && !hasOpenWeather) {
       setModal(null);
+    } else if (modal?.kind === 'napper' && !hasOpenNapper) {
+      setModal(null);
     }
-  }, [modal, hasOpenDevice, hasOpenWeather]);
+  }, [modal, hasOpenDevice, hasOpenWeather, hasOpenNapper]);
   const toggle = (id: string) => {
     const device = home.devices.find((item) => item.id === id);
     if (device && online) {
       home.update(id, { on: !device.on });
     }
   };
+  const { getNapperLogs: fetchNapperLogs, runNapperCommands: execNapperCommands } = dashboard;
+  const runNapperCommands = useCallback(
+    async (commands: readonly NapperCommand[]) => {
+      try {
+        await execNapperCommands(commands);
+      } catch (error) {
+        notify(error instanceof Error ? error.message : 'Home Assistant request failed.');
+        throw error;
+      }
+    },
+    [execNapperCommands, notify],
+  );
+  const runNapperAction = useCallback(
+    (command: NapperCommand) => runNapperCommands([command]),
+    [runNapperCommands],
+  );
+  const loadNapperLogs = useCallback(
+    () => fetchNapperLogs(config.timeZone),
+    [config.timeZone, fetchNapperLogs],
+  );
   const refresh = () => {
     dashboard.refresh();
     home.refresh();
@@ -336,6 +423,10 @@ export function App({
           timeZone={config.timeZone}
           onToggle={toggle}
           onActivate={home.activate}
+          onNapperAction={runNapperAction}
+          onNapperDetails={({ entityId, index, sectionId }) => {
+            setModal({ entityId, index, kind: 'napper', sectionId });
+          }}
           onDetails={(id, sectionId) => {
             const device = home.devices.find((item) => item.id === id);
 
@@ -375,6 +466,28 @@ export function App({
           timeZone={config.timeZone}
           onLoadForecast={dashboard.loadForecast}
           onClose={closeModal}
+        />
+      )}
+      {openNapper && (
+        <NapperModal
+          title={openNapper.card.name}
+          eyebrow={modalEyebrow(page.title, openNapper.sectionTitle)}
+          sleepingEntity={reading(openNapper.card.entity)}
+          currentNapEntity={reading(openNapper.card.currentNap)}
+          nextNapEntity={reading(openNapper.card.nextNap)}
+          nextBedtimeEntity={reading(openNapper.card.nextBedtime)}
+          lastBedtimeEntity={reading(openNapper.card.lastBedtime)}
+          lastWakeUpEntity={reading(openNapper.card.lastWakeUp)}
+          expectedDurationEntity={reading(openNapper.card.expectedDuration)}
+          expectedEndTimeEntity={reading(openNapper.card.expectedEndTime)}
+          online={online}
+          ready={dashboard.ready}
+          disabled={!online}
+          now={now}
+          timeZone={config.timeZone}
+          onClose={closeModal}
+          onRunCommands={runNapperCommands}
+          onLoadLogs={loadNapperLogs}
         />
       )}
       {modal?.kind === 'settings' && (

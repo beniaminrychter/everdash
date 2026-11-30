@@ -10,6 +10,7 @@ const defaultSizeByType: Readonly<Partial<Record<CardConfig['type'], CardSize>>>
   spacer: 'quarter',
   pstryk: 'half',
   climate: 'half',
+  napper: 'half',
 };
 
 /** The size a widget card takes when its configuration does not set one. */

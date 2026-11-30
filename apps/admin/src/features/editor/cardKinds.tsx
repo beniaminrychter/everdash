@@ -1,5 +1,6 @@
 import { cardEntityDomains } from '@everdash/contracts/config/cardDomains';
 import {
+  BabyIcon,
   CloudSunIcon,
   ClockIcon,
   GaugeIcon,
@@ -94,6 +95,13 @@ const cardKindDefs: readonly {
     description: () => m.admin_card_kind_scene_desc(),
     domains: cardEntityDomains('scene'),
     icon: SparklesIcon,
+  },
+  {
+    kind: 'napper',
+    label: () => m.admin_card_kind_napper_label(),
+    description: () => m.admin_card_kind_napper_desc(),
+    domains: cardEntityDomains('napper'),
+    icon: BabyIcon,
   },
   {
     kind: 'spacer',

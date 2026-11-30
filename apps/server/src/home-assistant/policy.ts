@@ -29,6 +29,21 @@ export function configuredEntityIds(config: AppConfig): Set<string> {
           }
         }
       }
+      if (card.type === 'napper') {
+        for (const id of [
+          card.currentNap,
+          card.nextNap,
+          card.nextBedtime,
+          card.lastBedtime,
+          card.lastWakeUp,
+          card.expectedDuration,
+          card.expectedEndTime,
+        ]) {
+          if (id) {
+            entityIds.add(id);
+          }
+        }
+      }
     }
   }
   return entityIds;
@@ -83,6 +98,26 @@ function assertEntity(
     throw new PolicyError('The target entity is not configured for this service.');
   }
   return data.entity_id;
+}
+
+const ISO_TIMESTAMP_PATTERN =
+  /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,3})?)?(?:Z|[+-]\d{2}:\d{2})$/;
+
+function validateOptionalNapperTimestamp(value: unknown): string | undefined {
+  if (value === undefined) {
+    return undefined;
+  }
+
+  if (
+    typeof value !== 'string' ||
+    value.length > 64 ||
+    !ISO_TIMESTAMP_PATTERN.test(value) ||
+    !Number.isFinite(Date.parse(value))
+  ) {
+    throw new PolicyError('timestamp must be a valid ISO 8601 date-time string.');
+  }
+
+  return value;
 }
 
 export function validateServiceCommand(
@@ -198,6 +233,59 @@ export function validateServiceCommand(
       throw new PolicyError('Only hourly and daily weather forecasts are supported.');
     }
     return { entity_id: input.entity_id, type: input.type };
+  }
+  if (
+    domain === 'napper' &&
+    [
+      'log_sleep_start',
+      'log_sleep_end',
+      'log_bedtime',
+      'log_wake_up',
+      'delete_log',
+      'get_logs',
+    ].includes(service)
+  ) {
+    const configured = config.views.some((view) =>
+      viewCards(view).some((card) => card.type === 'napper'),
+    );
+    if (!configured) {
+      throw new PolicyError('No Napper card is configured for this service.');
+    }
+    if (service === 'get_logs') {
+      assertKeys(input, ['category']);
+      if (
+        input.category !== undefined &&
+        (typeof input.category !== 'string' ||
+          !['', 'NAP', 'BED_TIME', 'WOKE_UP'].includes(input.category))
+      ) {
+        throw new PolicyError('Unsupported Napper log category.');
+      }
+      return input.category !== undefined ? { category: input.category } : {};
+    }
+    if (service === 'delete_log') {
+      assertKeys(input, ['log_id']);
+      if (typeof input.log_id !== 'string' || !input.log_id.trim() || input.log_id.length > 128) {
+        throw new PolicyError('log_id must be a non-empty string of at most 128 characters.');
+      }
+      return { log_id: input.log_id };
+    }
+    if (service === 'log_sleep_end') {
+      assertKeys(input, ['log_id', 'timestamp']);
+      if (
+        input.log_id !== undefined &&
+        (typeof input.log_id !== 'string' || !input.log_id.trim() || input.log_id.length > 128)
+      ) {
+        throw new PolicyError('log_id must be a non-empty string of at most 128 characters.');
+      }
+      const timestamp = validateOptionalNapperTimestamp(input.timestamp);
+      return {
+        ...(input.log_id !== undefined ? { log_id: input.log_id } : {}),
+        ...(timestamp !== undefined ? { timestamp } : {}),
+      };
+    }
+    assertKeys(input, ['timestamp']);
+    const timestamp = validateOptionalNapperTimestamp(input.timestamp);
+    return timestamp !== undefined ? { timestamp } : {};
   }
   throw new PolicyError('This Home Assistant service is not supported.');
 }

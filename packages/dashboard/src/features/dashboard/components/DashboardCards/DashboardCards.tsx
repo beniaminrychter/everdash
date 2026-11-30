@@ -1,6 +1,7 @@
 import { useRef } from 'preact/hooks';
 import { defaultCardRows } from '@everdash/contracts/config/cardRows';
 import { defaultForecastType, forecastKey } from '@everdash/contracts/config/weatherForecast';
+import type { NapperCommand } from '@everdash/contracts/home-assistant/contracts';
 import { translateText, useI18n } from '@everdash/ui/i18n/index';
 import * as m from '@everdash/ui/i18n/paraglide/messages.js';
 import { createClimate } from '../../../climate/data/model';
@@ -33,6 +34,7 @@ import { ToggleCard } from '../../../toggles/components/ToggleCard/ToggleCard';
 import { controlStatus, sensorStatus, toggleIcon } from '../../../toggles/data/status';
 import { SceneCard } from '../../../scenes/components/SceneCard/SceneCard';
 import { sceneUnavailable } from '../../../scenes/data/availability';
+import { NapperCard } from '../../../napper/components/NapperCard/NapperCard';
 import styles from './DashboardCards.module.css';
 
 interface Props {
@@ -57,6 +59,14 @@ interface Props {
   }) => void;
   /** Runs a scene or script; resolves when Home Assistant accepts the call. */
   onActivate?: (id: string) => Promise<void>;
+  /** Runs a Napper sleep/wake logging service; resolves when Home Assistant accepts the call. */
+  onNapperAction?: (command: NapperCommand) => Promise<void>;
+  /** Opens the Napper sleep details & log management modal. */
+  onNapperDetails?: (selection: {
+    entityId: string;
+    sectionId: string | null;
+    index: number;
+  }) => void;
   readOnly?: boolean;
   editorMode?: boolean;
   /** Editor only: the chrome around the cards. The tablet never passes it, so it never loads it. */
@@ -92,6 +102,8 @@ export function DashboardCards({
   onDetails,
   onWeatherDetails,
   onActivate,
+  onNapperAction,
+  onNapperDetails,
   readOnly = false,
   editorMode = false,
   editor,
@@ -302,6 +314,36 @@ export function DashboardCards({
             entityId={card.entity}
             lastChanged={entity?.last_changed}
             now={now}
+          />
+        );
+      }
+
+      case 'napper': {
+        return (
+          <NapperCard
+            title={card.name}
+            titleId={titleId}
+            sleepingEntity={reading(card.entity)}
+            currentNapEntity={reading(card.currentNap)}
+            nextNapEntity={reading(card.nextNap)}
+            nextBedtimeEntity={reading(card.nextBedtime)}
+            lastBedtimeEntity={reading(card.lastBedtime)}
+            lastWakeUpEntity={reading(card.lastWakeUp)}
+            expectedDurationEntity={reading(card.expectedDuration)}
+            expectedEndTimeEntity={reading(card.expectedEndTime)}
+            online={online}
+            ready={ready}
+            disabled={editorMode || readOnly}
+            now={now}
+            timeZone={timeZone}
+            size={effectiveSize(widgetSize(card), width)}
+            rows={card.rows ?? defaultCardRows}
+            onAction={editorMode || readOnly ? undefined : onNapperAction}
+            onOpen={
+              !editorMode && !readOnly && onNapperDetails
+                ? () => onNapperDetails({ entityId: card.entity, index, sectionId: section })
+                : undefined
+            }
           />
         );
       }

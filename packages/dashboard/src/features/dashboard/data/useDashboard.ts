@@ -6,6 +6,7 @@ import { ObservationStore } from './store';
 import type { ObservationSnapshot } from './store';
 import type { AppConfig } from '@everdash/contracts/config';
 import type { ForecastType } from '@everdash/contracts/config/weatherForecast';
+import type { NapperCommand } from '@everdash/contracts/home-assistant/contracts';
 
 export function useDashboard(
   config: AppConfig,
@@ -45,5 +46,27 @@ export function useDashboard(
   const loadForecast = useCallback((entityId: string, type: ForecastType) => {
     void store.current?.loadForecast(entityId, type);
   }, []);
-  return { ...snapshot, loadForecast, refresh };
+  const runNapperAction = useCallback(
+    (command: NapperCommand) =>
+      store.current?.runNapperAction(command) ?? Promise.reject(new Error('Not connected.')),
+    [],
+  );
+  const runNapperCommands = useCallback(
+    (commands: readonly NapperCommand[]) =>
+      store.current?.runNapperCommands(commands) ?? Promise.reject(new Error('Not connected.')),
+    [],
+  );
+  const getNapperLogs = useCallback(
+    (timeZone?: string) =>
+      store.current?.getNapperLogs(timeZone) ?? Promise.reject(new Error('Not connected.')),
+    [],
+  );
+  return {
+    ...snapshot,
+    getNapperLogs,
+    loadForecast,
+    refresh,
+    runNapperAction,
+    runNapperCommands,
+  };
 }

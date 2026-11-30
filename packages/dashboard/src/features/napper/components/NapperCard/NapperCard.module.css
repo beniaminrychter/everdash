@@ -1,0 +1,815 @@
+/*
+ * Option 1 (Soft Aura, flat EverDash surface): standard solid --surface card with tinted icon disc,
+ * status pill, and soft-tinted inline action buttons (apricot awake, sky nap, lavender night sleep).
+ * Supports 2x1, 4x1, 2x2, and 4x2 in both standard and compact density, with no CSS gap declarations
+ * for Safari 12 compatibility.
+ */
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border-radius: 26px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+  overflow: hidden;
+  --napper-track: rgba(255, 255, 255, 0.12);
+  --awake-accent: #f6b26b;
+  --awake-soft: rgba(246, 178, 107, 0.18);
+  --awake-border: rgba(246, 178, 107, 0.34);
+  --awake-ink: #ffd7a8;
+  --nap-accent: #66c7e2;
+  --nap-soft: rgba(102, 199, 226, 0.18);
+  --nap-border: rgba(102, 199, 226, 0.35);
+  --nap-ink: #b6ecfb;
+  --night-accent: #a695f8;
+  --night-soft: rgba(166, 149, 248, 0.2);
+  --night-border: rgba(166, 149, 248, 0.36);
+  --night-ink: #ddd6ff;
+  --stop-bg: rgba(246, 178, 107, 0.2);
+  --stop-text: #ffd6a5;
+  --stop-border: rgba(246, 178, 107, 0.36);
+  --st-accent: var(--muted);
+  --st-soft: var(--icon-bg);
+  --st-ink: var(--muted);
+}
+
+:global([data-theme='light']) .card {
+  --napper-track: rgba(29, 37, 51, 0.09);
+  --awake-accent: #d97c24;
+  --awake-soft: rgba(240, 152, 66, 0.16);
+  --awake-border: rgba(217, 124, 36, 0.28);
+  --awake-ink: #9c520d;
+  --nap-accent: #1d8db0;
+  --nap-soft: rgba(45, 165, 204, 0.15);
+  --nap-border: rgba(29, 141, 176, 0.28);
+  --nap-ink: #11627d;
+  --night-accent: #6855d6;
+  --night-soft: rgba(116, 98, 224, 0.15);
+  --night-border: rgba(104, 85, 214, 0.28);
+  --night-ink: #4a39ab;
+  --stop-bg: rgba(217, 124, 36, 0.14);
+  --stop-text: #9c520d;
+  --stop-border: rgba(217, 124, 36, 0.28);
+}
+
+.card[data-phase='awake'] {
+  --st-accent: var(--awake-accent);
+  --st-soft: var(--awake-soft);
+  --st-ink: var(--awake-ink);
+}
+
+.card[data-phase='nap'] {
+  --st-accent: var(--nap-accent);
+  --st-soft: var(--nap-soft);
+  --st-ink: var(--nap-ink);
+}
+
+.card[data-phase='night'] {
+  --st-accent: var(--night-accent);
+  --st-soft: var(--night-soft);
+  --st-ink: var(--night-ink);
+}
+
+.interactive {
+  cursor: pointer;
+}
+
+.openTrigger {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+.openTrigger:focus-visible {
+  width: auto;
+  height: auto;
+  top: 6px;
+  right: 6px;
+  bottom: 6px;
+  left: 6px;
+  clip: auto;
+  border-radius: 20px;
+}
+
+.oneRow {
+  height: 104px;
+  min-height: 104px;
+  max-height: 104px;
+  padding: 12px 15px;
+  justify-content: center;
+}
+
+.twoRows {
+  height: 224px;
+  min-height: 224px;
+  max-height: 224px;
+  padding: 15px 18px;
+  justify-content: space-between;
+}
+
+/* Shared typography & primitives */
+.title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.2;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.titleLarge {
+  font-size: 16px;
+}
+
+.titleCompact {
+  font-size: 13.5px;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 650;
+  line-height: 1.2;
+  background: var(--st-soft);
+  color: var(--st-ink);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.pillSpaced {
+  margin-left: 10px;
+}
+
+.pillStacked {
+  margin-top: 4px;
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  margin-right: 5px;
+  border-radius: 50%;
+  background: var(--st-accent);
+  flex-shrink: 0;
+}
+
+.disc {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--st-soft);
+  color: var(--st-ink);
+  flex-shrink: 0;
+}
+
+.discSm {
+  width: 44px;
+  height: 44px;
+}
+
+.discMd {
+  width: 48px;
+  height: 48px;
+}
+
+.discLg {
+  width: 52px;
+  height: 52px;
+}
+
+.discXl {
+  width: 56px;
+  height: 56px;
+}
+
+.discIcon {
+  display: block;
+  width: 48%;
+  height: 48%;
+}
+
+.num {
+  display: block;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  letter-spacing: -0.9px;
+  line-height: 1.05;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.numSm {
+  font-size: 21px;
+}
+
+.numMd {
+  font-size: 26px;
+}
+
+.numLg {
+  font-size: 32px;
+  margin: 2px 0;
+}
+
+.numXl {
+  font-size: 36px;
+  margin: 2px 0;
+}
+
+.label {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sub {
+  display: block;
+  font-size: 12.5px;
+  line-height: 1.25;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.subCompact {
+  font-size: 11px;
+  margin-top: 1px;
+}
+
+.subFooter {
+  font-size: 12px;
+  margin-top: 4px;
+}
+
+.subError {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.infoCol {
+  min-width: 0;
+  flex: 1;
+}
+
+.titleInline {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  margin-bottom: 3px;
+}
+
+.stateWord {
+  margin-left: 5px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--st-ink);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* Progress bar for active nap */
+.progressWrap {
+  width: 100%;
+  margin-top: 8px;
+}
+
+.progressWrapTight {
+  margin-top: 6px;
+}
+
+.progressTrack {
+  height: 5px;
+  border-radius: 999px;
+  background: var(--napper-track);
+  overflow: hidden;
+}
+
+.progressFill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--st-accent);
+  transition: width 0.3s ease;
+}
+
+/* Action buttons */
+.button {
+  -webkit-appearance: none;
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid transparent;
+  font-family: inherit;
+  font-weight: 650;
+  line-height: 1.15;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    transform 0.12s,
+    opacity 0.15s,
+    background 0.15s;
+}
+
+.button:active:not(:disabled) {
+  -webkit-transform: scale(0.96);
+  transform: scale(0.96);
+}
+
+.button:disabled {
+  opacity: 0.48;
+  cursor: default;
+}
+
+.buttonIcon {
+  display: block;
+  width: 15px;
+  height: 15px;
+  margin-right: 6px;
+  flex-shrink: 0;
+}
+
+.buttonIconSm {
+  width: 14px;
+  height: 14px;
+  margin-right: 5px;
+}
+
+.btnNap {
+  background: var(--nap-soft);
+  color: var(--nap-ink);
+  border-color: var(--nap-border);
+}
+
+.btnNight {
+  background: var(--night-soft);
+  color: var(--night-ink);
+  border-color: var(--night-border);
+}
+
+.btnStop {
+  background: var(--stop-bg);
+  color: var(--stop-text);
+  border-color: var(--stop-border);
+}
+
+/* 1-row layouts (2x1 & 4x1) */
+.rowFlex {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-width: 0;
+  width: 100%;
+}
+
+.leftCluster {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  flex: 1;
+}
+
+.leftCluster .infoCol {
+  margin-left: 11px;
+}
+
+.ctaWrap {
+  margin-left: 12px;
+  flex-shrink: 0;
+}
+
+.ctaBtn {
+  height: 72px;
+  min-width: 112px;
+  padding: 0 16px;
+  border-radius: 18px;
+  font-size: 13.5px;
+}
+
+/* 4x1 zoned row */
+.identity4x1 {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  min-width: 148px;
+}
+
+.identity4x1Text {
+  margin-left: 12px;
+  min-width: 0;
+}
+
+.zoneMid {
+  flex: 1;
+  min-width: 0;
+  margin-left: 14px;
+  padding-left: 16px;
+  border-left: 1px solid var(--line);
+}
+
+.midLine {
+  display: flex;
+  align-items: baseline;
+  margin-top: 2px;
+  min-width: 0;
+}
+
+.midLineSub {
+  margin-left: 10px;
+}
+
+.midNapTop {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  min-width: 0;
+}
+
+.rowBtns {
+  display: flex;
+  align-items: center;
+  margin-left: 14px;
+  flex-shrink: 0;
+}
+
+.rowBtns .button {
+  height: 48px;
+  padding: 0 16px;
+  border-radius: 16px;
+  font-size: 13.5px;
+}
+
+.rowBtns .button + .button {
+  margin-left: 8px;
+}
+
+/* 2-row layouts (2x2 & 4x2) */
+.topRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-width: 0;
+}
+
+.topRowLeft {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  margin-right: 10px;
+}
+
+.heroWrap {
+  min-width: 0;
+}
+
+.hero2x2 {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.hero2x2 .infoCol {
+  margin-left: 13px;
+}
+
+.actionsRow {
+  display: flex;
+  min-width: 0;
+}
+
+.actionsRow .button {
+  flex: 1;
+  min-width: 0;
+  height: 46px;
+  padding: 0 12px;
+  border-radius: 15px;
+  font-size: 13.5px;
+}
+
+.actionsRow .button + .button {
+  margin-left: 8px;
+}
+
+.actionsRowLarge .button {
+  font-size: 13.5px;
+}
+
+.actionsRowLarge .button + .button {
+  margin-left: 10px;
+}
+
+.body4x2 {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+}
+
+.hero4x2 {
+  display: flex;
+  align-items: center;
+  flex: 1.15;
+  min-width: 0;
+}
+
+.hero4x2 .infoCol {
+  margin-left: 15px;
+}
+
+.sched4x2 {
+  flex: 0.85;
+  min-width: 0;
+  margin-left: 20px;
+  padding-left: 18px;
+  border-left: 1px solid var(--line);
+}
+
+.schedRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  font-size: 12px;
+  line-height: 1.3;
+}
+
+.schedRow + .schedRow {
+  margin-top: 8px;
+}
+
+.schedRow span {
+  color: var(--muted);
+  margin-right: 8px;
+  white-space: nowrap;
+}
+
+.schedRow strong {
+  color: var(--text);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Responsive adjustments */
+@media (max-width: 599px) {
+  .oneRow {
+    height: 100px;
+    min-height: 100px;
+    max-height: 100px;
+    padding: 10px 13px;
+    border-radius: 24px;
+  }
+
+  .twoRows {
+    height: 216px;
+    min-height: 216px;
+    max-height: 216px;
+    padding: 13px 15px;
+    border-radius: 24px;
+  }
+
+  .sched4x2 {
+    display: none;
+  }
+
+  .identity4x1 {
+    min-width: 0;
+  }
+
+  .zoneMid {
+    margin-left: 10px;
+    padding-left: 10px;
+  }
+
+  .ctaBtn {
+    height: 68px;
+    min-width: 104px;
+    padding: 0 13px;
+    border-radius: 16px;
+    font-size: 13px;
+  }
+}
+
+:global([data-bp-599]) .oneRow {
+  height: 100px;
+  min-height: 100px;
+  max-height: 100px;
+  padding: 10px 13px;
+  border-radius: 24px;
+}
+
+:global([data-bp-599]) .twoRows {
+  height: 216px;
+  min-height: 216px;
+  max-height: 216px;
+  padding: 13px 15px;
+  border-radius: 24px;
+}
+
+:global([data-bp-599]) .sched4x2 {
+  display: none;
+}
+
+:global([data-bp-599]) .identity4x1 {
+  min-width: 0;
+}
+
+:global([data-bp-599]) .zoneMid {
+  margin-left: 10px;
+  padding-left: 10px;
+}
+
+:global([data-bp-599]) .ctaBtn {
+  height: 68px;
+  min-width: 104px;
+  padding: 0 13px;
+  border-radius: 16px;
+  font-size: 13px;
+}
+
+@media (max-width: 360px) {
+  .twoRows {
+    height: 210px;
+    min-height: 210px;
+    max-height: 210px;
+  }
+
+  .numLg {
+    font-size: 28px;
+  }
+
+  .numXl {
+    font-size: 32px;
+  }
+}
+
+:global([data-bp-360]) .twoRows {
+  height: 210px;
+  min-height: 210px;
+  max-height: 210px;
+}
+
+:global([data-bp-360]) .numLg {
+  font-size: 28px;
+}
+
+:global([data-bp-360]) .numXl {
+  font-size: 32px;
+}
+
+/* Compact theme density: 1-row = 84px, 2-row = 84 + 16 + 84 = 184px (80 / 176 on <= 599px) */
+:global([data-compact]) .oneRow {
+  height: 84px;
+  min-height: 84px;
+  max-height: 84px;
+  padding: 8px 13px;
+  border-radius: 24px;
+}
+
+:global([data-compact]) .twoRows {
+  height: 184px;
+  min-height: 184px;
+  max-height: 184px;
+  padding: 12px 15px;
+  border-radius: 24px;
+}
+
+:global([data-compact]) .discSm,
+:global([data-compact]) .discMd {
+  width: 38px;
+  height: 38px;
+}
+
+:global([data-compact]) .discLg {
+  width: 44px;
+  height: 44px;
+}
+
+:global([data-compact]) .discXl {
+  width: 48px;
+  height: 48px;
+}
+
+:global([data-compact]) .numLg {
+  font-size: 28px;
+}
+
+:global([data-compact]) .numXl {
+  font-size: 30px;
+}
+
+:global([data-compact]) .subFooter {
+  display: none;
+}
+
+:global([data-compact]) .progressWrap {
+  margin-top: 6px;
+}
+
+:global([data-compact]) .schedRow + .schedRow {
+  margin-top: 5px;
+}
+
+:global([data-compact]) .ctaBtn {
+  height: 60px;
+  min-width: 104px;
+  padding: 0 13px;
+  border-radius: 15px;
+  font-size: 12.5px;
+}
+
+:global([data-compact]) .rowBtns .button {
+  height: 42px;
+  border-radius: 14px;
+  font-size: 12.5px;
+}
+
+:global([data-compact]) .actionsRow .button {
+  height: 40px;
+  border-radius: 13px;
+  font-size: 12.5px;
+}
+
+@media (max-width: 599px) {
+  :global([data-compact]) .oneRow {
+    height: 80px;
+    min-height: 80px;
+    max-height: 80px;
+    border-radius: 22px;
+  }
+
+  :global([data-compact]) .twoRows {
+    height: 176px;
+    min-height: 176px;
+    max-height: 176px;
+    padding: 10px 13px;
+    border-radius: 22px;
+  }
+
+  :global([data-compact]) .ctaBtn {
+    height: 56px;
+    min-width: 98px;
+    padding: 0 12px;
+    border-radius: 14px;
+  }
+}
+
+:global([data-compact][data-bp-599]) .oneRow {
+  height: 80px;
+  min-height: 80px;
+  max-height: 80px;
+  border-radius: 22px;
+}
+
+:global([data-compact][data-bp-599]) .twoRows {
+  height: 176px;
+  min-height: 176px;
+  max-height: 176px;
+  padding: 10px 13px;
+  border-radius: 22px;
+}
+
+:global([data-compact][data-bp-599]) .ctaBtn {
+  height: 56px;
+  min-width: 98px;
+  padding: 0 12px;
+  border-radius: 14px;
+}
+
+@media (max-width: 360px) {
+  :global([data-compact]) .twoRows {
+    height: 170px;
+    min-height: 170px;
+    max-height: 170px;
+  }
+}
+
+:global([data-compact][data-bp-360]) .twoRows {
+  height: 170px;
+  min-height: 170px;
+  max-height: 170px;
+}
