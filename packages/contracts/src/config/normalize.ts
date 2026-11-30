@@ -30,7 +30,16 @@ function configureCard(card: CardConfig): ConfiguredCard {
   }
 
   if (card.type === 'pstryk') {
-    for (const entity of [card.sellPrice, card.nextPrice, card.usage, card.schedule]) {
+    for (const entity of [
+      card.sellPrice,
+      card.nextPrice,
+      card.usage,
+      card.schedule,
+      card.sellSchedule,
+      card.monthlyAvg,
+      card.dailyBalance,
+      card.monthlyBalance,
+    ]) {
       if (entity !== undefined) {
         validateEntity(entity, 'sensor');
       }

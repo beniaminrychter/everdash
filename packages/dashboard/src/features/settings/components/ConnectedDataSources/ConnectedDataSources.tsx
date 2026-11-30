@@ -21,9 +21,17 @@ export function ConnectedDataSources({ view, sunEntityId, devices, climates, rea
     ...view.badges.map((badge) => badge.entity),
     ...viewCards(view).flatMap((card) =>
       card.type === 'pstryk'
-        ? [card.entity, card.sellPrice, card.nextPrice, card.usage, card.schedule].filter(
-            (id): id is `sensor.${string}` => Boolean(id),
-          )
+        ? [
+            card.entity,
+            card.sellPrice,
+            card.nextPrice,
+            card.usage,
+            card.schedule,
+            card.sellSchedule,
+            card.monthlyAvg,
+            card.dailyBalance,
+            card.monthlyBalance,
+          ].filter((id): id is `sensor.${string}` => Boolean(id))
         : card.type === 'napper'
           ? [
               card.entity,

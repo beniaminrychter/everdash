@@ -1717,6 +1717,97 @@ export const admin_inspector_placeholder_no_heading: ((inputs?: Admin_Inspector_
 /**
 * | output |
 * | --- |
+* | "{count} Pstryk sensors auto-linked from Home Assistant." |
+*
+*/
+export const admin_inspector_pstryk_auto_linked: ((inputs: Admin_Inspector_Pstryk_Auto_LinkedInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Admin_Inspector_Pstryk_Auto_LinkedInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Buy price sensor" |
+*
+*/
+export const admin_inspector_pstryk_buy_price: ((inputs?: Admin_Inspector_Pstryk_Buy_PriceInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Admin_Inspector_Pstryk_Buy_PriceInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Choose a Pstryk integration" |
+*
+*/
+export const admin_inspector_pstryk_choose: ((inputs?: Admin_Inspector_Pstryk_ChooseInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Admin_Inspector_Pstryk_ChooseInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Custom" |
+*
+*/
+export const admin_inspector_pstryk_custom_badge: ((inputs?: Admin_Inspector_Pstryk_Custom_BadgeInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Admin_Inspector_Pstryk_Custom_BadgeInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Using custom sensor overrides." |
+*
+*/
+export const admin_inspector_pstryk_custom_overrides_hint: ((inputs?: Admin_Inspector_Pstryk_Custom_Overrides_HintInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Admin_Inspector_Pstryk_Custom_Overrides_HintInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Custom sensor selection" |
+*
+*/
+export const admin_inspector_pstryk_custom_selection: ((inputs?: Admin_Inspector_Pstryk_Custom_SelectionInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Admin_Inspector_Pstryk_Custom_SelectionInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Daily balance sensor" |
+*
+*/
+export const admin_inspector_pstryk_daily_balance: ((inputs?: Admin_Inspector_Pstryk_Daily_BalanceInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Admin_Inspector_Pstryk_Daily_BalanceInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Detecting Pstryk sensors…" |
+*
+*/
+export const admin_inspector_pstryk_detecting: ((inputs?: Admin_Inspector_Pstryk_DetectingInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Admin_Inspector_Pstryk_DetectingInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Pstryk integration" |
+*
+*/
+export const admin_inspector_pstryk_integration: ((inputs?: Admin_Inspector_Pstryk_IntegrationInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Admin_Inspector_Pstryk_IntegrationInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "No Pstryk integration found — configure manually below" |
+*
+*/
+export const admin_inspector_pstryk_manual_only: ((inputs?: Admin_Inspector_Pstryk_Manual_OnlyInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Admin_Inspector_Pstryk_Manual_OnlyInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "{count} sensors matched" |
+*
+*/
+export const admin_inspector_pstryk_matched_count: ((inputs: Admin_Inspector_Pstryk_Matched_CountInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Admin_Inspector_Pstryk_Matched_CountInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Monthly average sensor" |
+*
+*/
+export const admin_inspector_pstryk_monthly_avg: ((inputs?: Admin_Inspector_Pstryk_Monthly_AvgInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Admin_Inspector_Pstryk_Monthly_AvgInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Monthly balance sensor" |
+*
+*/
+export const admin_inspector_pstryk_monthly_balance: ((inputs?: Admin_Inspector_Pstryk_Monthly_BalanceInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Admin_Inspector_Pstryk_Monthly_BalanceInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
 * | "Next price sensor" |
 *
 */
@@ -1724,10 +1815,31 @@ export const admin_inspector_pstryk_next_price: ((inputs?: Admin_Inspector_Pstry
 /**
 * | output |
 * | --- |
+* | "No ha_Pstryk sensors detected in Home Assistant. Pick your buy price sensor manually below." |
+*
+*/
+export const admin_inspector_pstryk_no_integration: ((inputs?: Admin_Inspector_Pstryk_No_IntegrationInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Admin_Inspector_Pstryk_No_IntegrationInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
 * | "Optional Pstryk sources" |
 *
 */
 export const admin_inspector_pstryk_optional: ((inputs?: Admin_Inspector_Pstryk_OptionalInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Admin_Inspector_Pstryk_OptionalInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Sensor overrides" |
+*
+*/
+export const admin_inspector_pstryk_overrides: ((inputs?: Admin_Inspector_Pstryk_OverridesInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Admin_Inspector_Pstryk_OverridesInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Reset to detected sensors" |
+*
+*/
+export const admin_inspector_pstryk_reset_detected: ((inputs?: Admin_Inspector_Pstryk_Reset_DetectedInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Admin_Inspector_Pstryk_Reset_DetectedInputs, { locale?: "en" | "pl" }, {}>;
 /**
 * | output |
 * | --- |
@@ -1745,10 +1857,24 @@ export const admin_inspector_pstryk_sell_price: ((inputs?: Admin_Inspector_Pstry
 /**
 * | output |
 * | --- |
+* | "Sell schedule sensor" |
+*
+*/
+export const admin_inspector_pstryk_sell_schedule: ((inputs?: Admin_Inspector_Pstryk_Sell_ScheduleInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Admin_Inspector_Pstryk_Sell_ScheduleInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
 * | "Usage sensor" |
 *
 */
 export const admin_inspector_pstryk_usage: ((inputs?: Admin_Inspector_Pstryk_UsageInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Admin_Inspector_Pstryk_UsageInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Optional live power sensor (W or kW) shown on the card and modal." |
+*
+*/
+export const admin_inspector_pstryk_usage_hint: ((inputs?: Admin_Inspector_Pstryk_Usage_HintInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Admin_Inspector_Pstryk_Usage_HintInputs, { locale?: "en" | "pl" }, {}>;
 /**
 * | output |
 * | --- |
@@ -4825,10 +4951,122 @@ export const tablet_previous_dashboard_loaded_as_a_draft_save_to_apply_it: ((inp
 /**
 * | output |
 * | --- |
+* | "Avg / Peak" |
+*
+*/
+export const tablet_pstryk_avg_peak: ((inputs?: Tablet_Pstryk_Avg_PeakInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_Pstryk_Avg_PeakInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Balance" |
+*
+*/
+export const tablet_pstryk_balance: ((inputs?: Tablet_Pstryk_BalanceInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_Pstryk_BalanceInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Best hour" |
+*
+*/
+export const tablet_pstryk_best_hour: ((inputs?: Tablet_Pstryk_Best_HourInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_Pstryk_Best_HourInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Best sell hour" |
+*
+*/
+export const tablet_pstryk_best_sell_hour: ((inputs?: Tablet_Pstryk_Best_Sell_HourInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_Pstryk_Best_Sell_HourInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Buy price" |
+*
+*/
+export const tablet_pstryk_buy_price: ((inputs?: Tablet_Pstryk_Buy_PriceInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_Pstryk_Buy_PriceInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Cheapest" |
+*
+*/
+export const tablet_pstryk_cheapest: ((inputs?: Tablet_Pstryk_CheapestInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_Pstryk_CheapestInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Close energy details" |
+*
+*/
+export const tablet_pstryk_close_details: ((inputs?: Tablet_Pstryk_Close_DetailsInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_Pstryk_Close_DetailsInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Day" |
+*
+*/
+export const tablet_pstryk_day: ((inputs?: Tablet_Pstryk_DayInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_Pstryk_DayInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "High sell price" |
+*
+*/
+export const tablet_pstryk_high_sell_price: ((inputs?: Tablet_Pstryk_High_Sell_PriceInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_Pstryk_High_Sell_PriceInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Low sell price" |
+*
+*/
+export const tablet_pstryk_low_sell_price: ((inputs?: Tablet_Pstryk_Low_Sell_PriceInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_Pstryk_Low_Sell_PriceInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Month" |
+*
+*/
+export const tablet_pstryk_month: ((inputs?: Tablet_Pstryk_MonthInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_Pstryk_MonthInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Monthly avg" |
+*
+*/
+export const tablet_pstryk_monthly_avg: ((inputs?: Tablet_Pstryk_Monthly_AvgInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_Pstryk_Monthly_AvgInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Next" |
+*
+*/
+export const tablet_pstryk_next: ((inputs?: Tablet_Pstryk_NextInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_Pstryk_NextInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Price type" |
+*
+*/
+export const tablet_pstryk_price_type: ((inputs?: Tablet_Pstryk_Price_TypeInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_Pstryk_Price_TypeInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
 * | "Pstryk price unavailable. Connect a price sensor in Home Assistant." |
 *
 */
 export const tablet_pstryk_price_unavailable_connect_a_price_sensor_in_home_assi: ((inputs?: Tablet_Pstryk_Price_Unavailable_Connect_A_Price_Sensor_In_Home_AssiInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_Pstryk_Price_Unavailable_Connect_A_Price_Sensor_In_Home_AssiInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Sell price" |
+*
+*/
+export const tablet_pstryk_sell_price: ((inputs?: Tablet_Pstryk_Sell_PriceInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_Pstryk_Sell_PriceInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Standard" |
+*
+*/
+export const tablet_pstryk_standard: ((inputs?: Tablet_Pstryk_StandardInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_Pstryk_StandardInputs, { locale?: "en" | "pl" }, {}>;
 /**
 * | output |
 * | --- |
@@ -5642,11 +5880,29 @@ export type Admin_Inspector_OrInputs = {};
 export type Admin_Inspector_Placeholder_Baby_NameInputs = {};
 export type Admin_Inspector_Placeholder_Ha_NameInputs = {};
 export type Admin_Inspector_Placeholder_No_HeadingInputs = {};
+export type Admin_Inspector_Pstryk_Auto_LinkedInputs = { count: NonNullable<unknown> };
+export type Admin_Inspector_Pstryk_Buy_PriceInputs = {};
+export type Admin_Inspector_Pstryk_ChooseInputs = {};
+export type Admin_Inspector_Pstryk_Custom_BadgeInputs = {};
+export type Admin_Inspector_Pstryk_Custom_Overrides_HintInputs = {};
+export type Admin_Inspector_Pstryk_Custom_SelectionInputs = {};
+export type Admin_Inspector_Pstryk_Daily_BalanceInputs = {};
+export type Admin_Inspector_Pstryk_DetectingInputs = {};
+export type Admin_Inspector_Pstryk_IntegrationInputs = {};
+export type Admin_Inspector_Pstryk_Manual_OnlyInputs = {};
+export type Admin_Inspector_Pstryk_Matched_CountInputs = { count: NonNullable<unknown> };
+export type Admin_Inspector_Pstryk_Monthly_AvgInputs = {};
+export type Admin_Inspector_Pstryk_Monthly_BalanceInputs = {};
 export type Admin_Inspector_Pstryk_Next_PriceInputs = {};
+export type Admin_Inspector_Pstryk_No_IntegrationInputs = {};
 export type Admin_Inspector_Pstryk_OptionalInputs = {};
+export type Admin_Inspector_Pstryk_OverridesInputs = {};
+export type Admin_Inspector_Pstryk_Reset_DetectedInputs = {};
 export type Admin_Inspector_Pstryk_ScheduleInputs = {};
 export type Admin_Inspector_Pstryk_Sell_PriceInputs = {};
+export type Admin_Inspector_Pstryk_Sell_ScheduleInputs = {};
 export type Admin_Inspector_Pstryk_UsageInputs = {};
+export type Admin_Inspector_Pstryk_Usage_HintInputs = {};
 export type Admin_Inspector_RowsInputs = {};
 export type Admin_Inspector_Rows_HintInputs = {};
 export type Admin_Inspector_Rows_OneInputs = {};
@@ -6086,7 +6342,23 @@ export type Tablet_PrecipitationInputs = {};
 export type Tablet_Preferences_Could_Not_Be_Saved_On_This_Device_They_Will_ReseInputs = {};
 export type Tablet_PressureInputs = {};
 export type Tablet_Previous_Dashboard_Loaded_As_A_Draft_Save_To_Apply_ItInputs = {};
+export type Tablet_Pstryk_Avg_PeakInputs = {};
+export type Tablet_Pstryk_BalanceInputs = {};
+export type Tablet_Pstryk_Best_HourInputs = {};
+export type Tablet_Pstryk_Best_Sell_HourInputs = {};
+export type Tablet_Pstryk_Buy_PriceInputs = {};
+export type Tablet_Pstryk_CheapestInputs = {};
+export type Tablet_Pstryk_Close_DetailsInputs = {};
+export type Tablet_Pstryk_DayInputs = {};
+export type Tablet_Pstryk_High_Sell_PriceInputs = {};
+export type Tablet_Pstryk_Low_Sell_PriceInputs = {};
+export type Tablet_Pstryk_MonthInputs = {};
+export type Tablet_Pstryk_Monthly_AvgInputs = {};
+export type Tablet_Pstryk_NextInputs = {};
+export type Tablet_Pstryk_Price_TypeInputs = {};
 export type Tablet_Pstryk_Price_Unavailable_Connect_A_Price_Sensor_In_Home_AssiInputs = {};
+export type Tablet_Pstryk_Sell_PriceInputs = {};
+export type Tablet_Pstryk_StandardInputs = {};
 export type Tablet_Published_PricesInputs = {};
 export type Tablet_RainyInputs = {};
 export type Tablet_Rates_As_Reported_By_Your_Home_Assistant_IntegrationInputs = {};

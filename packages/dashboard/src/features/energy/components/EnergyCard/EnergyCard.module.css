@@ -1,246 +1,906 @@
+/*
+ * Option A — Mini Bar Horizon: flat EverDash --surface card with Pstryk color-coded mini bar
+ * chart and visible hour ticks in both standard and compact densities.
+ * Supports 1x1, 1x2, 2x1, 2x2, 4x1, and 4x2 without CSS gap for Safari 12 compatibility.
+ */
 .card {
+  position: relative;
   display: flex;
   flex-direction: column;
+  min-width: 0;
+  border-radius: 26px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+  overflow: hidden;
+  --energy-cheap: #6be0a6;
+  --energy-cheap-bar: #54c992;
+  --energy-cheap-soft: rgba(107, 224, 166, 0.16);
+  --energy-cheap-border: rgba(107, 224, 166, 0.34);
+  --energy-cheap-ink: #9ef0c5;
+  --energy-std: #5aa9cf;
+  --energy-std-bar: #448db0;
+  --energy-std-bar-hi: #7ac2e0;
+  --energy-std-soft: rgba(90, 169, 207, 0.18);
+  --energy-std-border: rgba(90, 169, 207, 0.36);
+  --energy-std-ink: #b0e0f5;
+  --energy-high: #f28457;
+  --energy-high-bar: #eb7e52;
+  --energy-high-bar-hi: #ffa27a;
+  --energy-high-soft: rgba(242, 132, 87, 0.18);
+  --energy-high-border: rgba(242, 132, 87, 0.36);
+  --energy-high-ink: #ffc1a6;
+  --tier-accent: var(--muted);
+  --tier-soft: var(--icon-bg);
+  --tier-ink: var(--muted);
+}
+
+:global([data-theme='light']) .card {
+  --energy-cheap: #148556;
+  --energy-cheap-bar: #28a66e;
+  --energy-cheap-soft: rgba(20, 133, 86, 0.12);
+  --energy-cheap-border: rgba(20, 133, 86, 0.28);
+  --energy-cheap-ink: #0f6b44;
+  --energy-std: #1c7aa6;
+  --energy-std-bar: #3d8eb5;
+  --energy-std-bar-hi: #1b729c;
+  --energy-std-soft: rgba(28, 122, 166, 0.12);
+  --energy-std-border: rgba(28, 122, 166, 0.28);
+  --energy-std-ink: #125c80;
+  --energy-high: #d15528;
+  --energy-high-bar: #e37144;
+  --energy-high-bar-hi: #c44a1f;
+  --energy-high-soft: rgba(209, 85, 40, 0.12);
+  --energy-high-border: rgba(209, 85, 40, 0.28);
+  --energy-high-ink: #a63d17;
+}
+
+.card[data-price-status='cheap'] {
+  --tier-accent: var(--energy-cheap);
+  --tier-soft: var(--energy-cheap-soft);
+  --tier-ink: var(--energy-cheap-ink);
+}
+
+.card[data-price-status='standard'] {
+  --tier-accent: var(--energy-std);
+  --tier-soft: var(--energy-std-soft);
+  --tier-ink: var(--energy-std-ink);
+}
+
+.card[data-price-status='expensive'] {
+  --tier-accent: var(--energy-high);
+  --tier-soft: var(--energy-high-soft);
+  --tier-ink: var(--energy-high-ink);
+}
+
+.interactive {
+  cursor: pointer;
+  transition: transform 0.16s;
+}
+
+.interactive:active {
+  -webkit-transform: scale(0.99);
+  transform: scale(0.99);
+}
+
+.openTrigger {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+.openTrigger:focus-visible {
+  width: auto;
+  height: auto;
+  top: 6px;
+  right: 6px;
+  bottom: 6px;
+  left: 6px;
+  clip: auto;
+  border-radius: 20px;
+}
+
+.oneRow {
+  height: 104px;
+  min-height: 104px;
+  max-height: 104px;
+  padding: 12px 15px;
+  justify-content: center;
+}
+
+.quarterOneRow {
+  height: 104px;
+  min-height: 104px;
+  max-height: 104px;
+  padding: 11px 14px;
   justify-content: space-between;
+}
+
+.twoRows {
   height: 224px;
   min-height: 224px;
   max-height: 224px;
-  overflow: hidden;
+  padding: 15px 18px;
+  justify-content: space-between;
 }
 
-.priceRow {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-gap: 14px;
-  margin-top: 6px;
-}
-
-.price,
-.usage {
+/* Header & Typography */
+.topRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   min-width: 0;
 }
 
-.metricLabel,
-.usage dt {
-  display: block;
-  color: var(--muted);
-  font-size: 11px;
-  line-height: 1.2;
-  margin-bottom: 2px;
+.topLeft {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  margin-right: 10px;
 }
 
-.price strong,
-.usage strong {
-  display: block;
-  font-size: 28px;
-  letter-spacing: -1px;
-  line-height: 1.05;
-  font-weight: 650;
+.topRightMeta {
+  display: flex;
+  align-items: baseline;
+  flex-shrink: 0;
+  font-size: 12px;
+  color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
 
-.usage {
-  margin: 0;
-  padding-left: 14px;
-  border-left: 1px solid var(--line);
+.usageMetric {
+  display: inline-flex;
+  align-items: baseline;
 }
 
-.usage dd {
+.usageKind {
+  margin-right: 5px;
+}
+
+.usageVal {
+  color: var(--text);
+  font-weight: 650;
+}
+
+.balanceMeta {
+  margin-left: 12px;
+}
+
+.balanceMeta strong {
+  color: var(--energy-cheap);
+  font-weight: 650;
+}
+
+.title {
   margin: 0;
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.2;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.titleLarge {
+  font-size: 16px;
+}
+
+.titleSm {
+  font-size: 13.5px;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 650;
+  line-height: 1.2;
+  background: var(--tier-soft);
+  color: var(--tier-ink);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.pillCompact {
+  padding: 2px 7px;
+  font-size: 10px;
+}
+
+.pillSpaced {
+  margin-left: 10px;
+}
+
+.pillStacked {
+  margin-top: 4px;
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  margin-right: 5px;
+  border-radius: 50%;
+  background: var(--tier-accent);
+  flex-shrink: 0;
+}
+
+.dotSolo {
+  margin-right: 0;
+}
+
+.disc {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--tier-soft);
+  color: var(--tier-ink);
+  flex-shrink: 0;
+}
+
+.discSm {
+  width: 40px;
+  height: 40px;
+}
+
+.discMd {
+  width: 46px;
+  height: 46px;
+}
+
+.discIcon {
+  display: block;
+  width: 48%;
+  height: 48%;
+}
+
+.priceLine {
+  display: flex;
+  align-items: baseline;
+  min-width: 0;
+}
+
+.num {
+  display: inline-block;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  letter-spacing: -1px;
+  line-height: 1.02;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.numQuarter {
+  font-size: 22px;
+}
+
+.numSm {
+  font-size: 22px;
+}
+
+.numMd {
+  font-size: 26px;
+}
+
+.numLg {
+  font-size: 32px;
+}
+
+.numXl {
+  font-size: 36px;
 }
 
 .unit {
-  display: block;
-  color: var(--muted);
-  font-size: 11.5px;
-  line-height: 1.2;
-  margin-top: 2px;
-}
-
-.priceStatus {
   font-size: 12px;
-  line-height: 1.2;
   font-weight: 600;
   color: var(--muted);
-  margin-top: 4px;
+  margin-left: 4px;
+  white-space: nowrap;
 }
 
-.priceRow[data-price-status='cheap'] .price strong,
-.priceRow[data-price-status='cheap'] ~ .priceStatus {
-  color: var(--success);
-}
-
-.priceRow[data-price-status='expensive'] .price strong,
-.priceRow[data-price-status='expensive'] ~ .priceStatus {
-  color: var(--danger);
-}
-
-.dailyRange {
-  margin-top: 6px;
-}
-
-.track {
-  height: 4px;
-  border-radius: 4px;
-  position: relative;
-  margin: 0 4px;
-  background: #f4f6f8;
-}
-
-.marker {
-  position: absolute;
-  top: -3px;
-  width: 10px;
-  height: 10px;
-  margin-left: -5px;
-  border-radius: 50%;
-  background: var(--text);
-  border: 2px solid var(--surface-strong);
-}
-
-.rangeLabels {
-  display: flex;
-  justify-content: space-between;
-  margin-top: 4px;
-  font-size: 11px;
-  line-height: 1.2;
-  color: var(--muted);
-}
-
-.rangeLabels b {
-  font-weight: 600;
-  color: var(--text);
+.unitSm {
+  font-size: 10.5px;
   margin-left: 3px;
 }
 
-.note {
-  color: var(--muted);
+.eyebrow {
+  display: block;
   font-size: 11px;
-  line-height: 1.25;
-  margin-top: 4px;
+  font-weight: 600;
+  color: var(--muted);
+  margin-bottom: 2px;
 }
 
-.metrics {
-  display: flex;
+.note {
   margin: 6px 0 0;
-  padding-top: 6px;
-  border-top: 1px solid var(--line);
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: var(--muted);
 }
 
-.metrics div {
-  flex: 1;
+/* Middle & Hero */
+.midBlock {
   min-width: 0;
+}
+
+.heroRow2x2 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 6px;
+  min-width: 0;
+}
+
+.nextInline {
+  font-size: 11.5px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  margin-left: 8px;
+}
+
+.nextInline strong {
+  color: var(--text);
+  font-weight: 650;
+}
+
+/* Mini Bar Horizon Chart */
+.barsWrap {
+  width: 100%;
+  min-width: 0;
+}
+
+.barsWrapSm {
+  width: 110px;
+  flex-shrink: 0;
+  margin-left: 10px;
+}
+
+.miniBars {
+  display: flex;
+  align-items: flex-end;
+  height: 52px;
+  width: 100%;
+  padding-top: 2px;
+}
+
+.miniBarsSm {
+  display: flex;
+  align-items: flex-end;
+  height: 44px;
+  width: 100%;
+}
+
+.miniBarsWide {
+  display: flex;
+  align-items: flex-end;
+  height: 56px;
+  width: 100%;
+  padding-top: 2px;
+}
+
+.miniBarsSpark {
+  display: flex;
+  align-items: flex-end;
+  height: 15px;
+  width: 42px;
+  flex-shrink: 0;
+}
+
+.barCol {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  padding: 0 1.5px;
+}
+
+.miniBarsSpark .barCol {
+  padding: 0 1px;
+}
+
+.bar {
+  width: 100%;
+  border-radius: 3px 3px 1.5px 1.5px;
+  min-height: 4px;
+  opacity: 0.82;
+}
+
+.miniBarsSpark .bar {
+  border-radius: 1.5px;
+  min-height: 3px;
+}
+
+.barCheap {
+  background: var(--energy-cheap-bar);
+}
+
+.barStd {
+  background: var(--energy-std-bar);
+}
+
+.barHigh {
+  background: var(--energy-high-bar);
+}
+
+.barNow {
+  opacity: 1;
+  box-shadow: 0 0 0 1.5px var(--text);
+}
+
+.miniBarsSpark .barNow {
+  background: var(--text);
+  box-shadow: none;
+}
+
+.barNow.barStd {
+  background: var(--energy-std-bar-hi);
+}
+
+.barNow.barHigh {
+  background: var(--energy-high-bar-hi);
+}
+
+.barNow.barCheap {
+  background: var(--energy-cheap);
+}
+
+.barAxis {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 3px;
+  font-size: 9.5px;
+  line-height: 1.15;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  opacity: 0.9;
+}
+
+.barAxisTight {
+  margin-top: 2px;
+  font-size: 9px;
+}
+
+/* Footer strip */
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  font-size: 11.5px;
+  line-height: 1.2;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  min-width: 0;
+}
+
+.footer strong {
+  color: var(--text);
+  font-weight: 650;
+}
+
+.footerRight {
+  margin-left: 8px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.footerMid {
+  margin: 0 10px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.footerPair {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.usageLabelSr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+/* Quarter 1x1 */
+.quarterPrice {
   display: flex;
   align-items: baseline;
 }
 
-.metrics div + div {
-  justify-content: flex-end;
+.quarterFoot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  min-width: 0;
 }
 
-.metrics dt {
-  font-size: 12px;
-  line-height: 1.2;
+.quarterMeta {
+  font-size: 10.5px;
   color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-right: 6px;
 }
 
-.metrics dd {
-  margin: 0 0 0 6px;
-  font-size: 13px;
-  line-height: 1.2;
-  font-weight: 600;
-}
-
-.schedule {
-  margin-top: 14px;
-  padding-bottom: 14px;
-  border-bottom: 1px solid var(--line);
-  font-size: 12px;
-  color: var(--muted);
-}
-
-.empty {
-  color: var(--muted);
-  font-size: 12px;
-  line-height: 1.6;
-  margin: 0;
-}
-
-.source {
-  font-size: 12px;
-  color: var(--muted);
-  margin-top: 10px;
-  line-height: 1.5;
-}
-
-.chartToggle {
+/* 1-row layouts (2x1 & 4x1) */
+.rowFlex {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
+  min-width: 0;
+  width: 100%;
+}
+
+.leftCluster {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  flex: 1;
+}
+
+.infoCol {
+  min-width: 0;
+  flex: 1;
+  margin-left: 11px;
+}
+
+.titleInline {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  margin-bottom: 2px;
+}
+
+.tierWord {
+  margin-left: 5px;
+  font-size: 11px;
+  font-weight: 650;
+  color: var(--tier-ink);
+  white-space: nowrap;
   flex-shrink: 0;
-  width: 44px;
-  height: 44px;
-  margin: -12px -12px -12px 0;
-  padding: 0;
-  border: 0;
-  border-radius: 10px;
+}
+
+.subLine {
+  margin-top: 2px;
+  font-size: 11px;
+  line-height: 1.2;
   color: var(--muted);
-  background: transparent;
-  cursor: pointer;
-  -webkit-appearance: none;
-  appearance: none;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.chartToggle[aria-expanded='true'] {
-  color: var(--accent);
-  background: var(--surface-strong);
+.subLine strong {
+  color: var(--text);
+  font-weight: 650;
 }
 
+.subSep {
+  margin-left: 4px;
+}
+
+.identity4x1 {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  min-width: 148px;
+}
+
+.identityText {
+  margin-left: 11px;
+  min-width: 0;
+}
+
+.zonePrice {
+  flex: 0 0 auto;
+  min-width: 0;
+  margin-left: 14px;
+  padding-left: 16px;
+  border-left: 1px solid var(--line);
+}
+
+.zoneBars {
+  flex: 1;
+  min-width: 140px;
+  margin-left: 16px;
+  padding-left: 16px;
+  border-left: 1px solid var(--line);
+}
+
+/* 4x2 layout */
+.body4x2 {
+  display: flex;
+  align-items: flex-end;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  padding: 4px 0;
+}
+
+.hero4x2 {
+  flex: 0 0 190px;
+  min-width: 0;
+}
+
+.heroMetaRow {
+  margin-top: 5px;
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.heroMetaRow b {
+  color: var(--text);
+  font-weight: 650;
+}
+
+.metaSep {
+  margin-left: 5px;
+}
+
+.chart4x2 {
+  flex: 1;
+  min-width: 0;
+  margin-left: 18px;
+}
+
+/* Responsive adjustments */
 @media (max-width: 599px) {
-  .card {
+  .oneRow,
+  .quarterOneRow {
+    height: 100px;
+    min-height: 100px;
+    max-height: 100px;
+    padding: 10px 13px;
+    border-radius: 24px;
+  }
+
+  .twoRows {
     height: 216px;
     min-height: 216px;
     max-height: 216px;
+    padding: 13px 15px;
+    border-radius: 24px;
+  }
+
+  .identity4x1 {
+    min-width: 0;
+  }
+
+  .zonePrice {
+    margin-left: 10px;
+    padding-left: 10px;
+  }
+
+  .zoneBars {
+    display: none;
+  }
+
+  .barsWrapSm {
+    width: 96px;
   }
 }
-:global([data-bp-599]) .card {
+
+:global([data-bp-599]) .oneRow,
+:global([data-bp-599]) .quarterOneRow {
+  height: 100px;
+  min-height: 100px;
+  max-height: 100px;
+  padding: 10px 13px;
+  border-radius: 24px;
+}
+
+:global([data-bp-599]) .twoRows {
   height: 216px;
   min-height: 216px;
   max-height: 216px;
+  padding: 13px 15px;
+  border-radius: 24px;
+}
+
+:global([data-bp-599]) .identity4x1 {
+  min-width: 0;
+}
+
+:global([data-bp-599]) .zonePrice {
+  margin-left: 10px;
+  padding-left: 10px;
+}
+
+:global([data-bp-599]) .zoneBars {
+  display: none;
+}
+
+:global([data-bp-599]) .barsWrapSm {
+  width: 96px;
 }
 
 @media (max-width: 360px) {
-  .card {
+  .twoRows {
     height: 210px;
     min-height: 210px;
     max-height: 210px;
   }
 
-  .price strong,
-  .usage strong {
-    font-size: 24px;
+  .numLg {
+    font-size: 27px;
   }
 
-  .priceRow {
-    grid-gap: 10px;
-  }
-
-  .usage {
-    padding-left: 10px;
+  .numXl {
+    font-size: 30px;
   }
 }
-:global([data-bp-360]) .card {
+
+:global([data-bp-360]) .twoRows {
   height: 210px;
   min-height: 210px;
   max-height: 210px;
 }
-:global([data-bp-360]) .price strong,
-:global([data-bp-360]) .usage strong {
-  font-size: 24px;
+
+:global([data-bp-360]) .numLg {
+  font-size: 27px;
 }
-:global([data-bp-360]) .priceRow {
-  grid-gap: 10px;
+
+:global([data-bp-360]) .numXl {
+  font-size: 30px;
 }
-:global([data-bp-360]) .usage {
-  padding-left: 10px;
+
+/* Compact theme density: 1-row = 84px, 2-row = 184px (80 / 176 on <= 599px).
+ * Hours below the graph stay visible in compact mode with slightly tighter bar heights. */
+:global([data-compact]) .oneRow {
+  height: 84px;
+  min-height: 84px;
+  max-height: 84px;
+  padding: 8px 13px;
+  border-radius: 24px;
+}
+
+:global([data-compact]) .quarterOneRow {
+  height: 84px;
+  min-height: 84px;
+  max-height: 84px;
+  padding: 8px 11px;
+  border-radius: 24px;
+}
+
+:global([data-compact]) .twoRows {
+  height: 184px;
+  min-height: 184px;
+  max-height: 184px;
+  padding: 11px 15px;
+  border-radius: 24px;
+}
+
+:global([data-compact]) .discSm {
+  width: 34px;
+  height: 34px;
+}
+
+:global([data-compact]) .discMd {
+  width: 38px;
+  height: 38px;
+}
+
+:global([data-compact]) .numQuarter {
+  font-size: 19px;
+}
+
+:global([data-compact]) .numSm {
+  font-size: 19px;
+}
+
+:global([data-compact]) .numMd {
+  font-size: 23px;
+}
+
+:global([data-compact]) .numLg {
+  font-size: 25px;
+}
+
+:global([data-compact]) .numXl {
+  font-size: 29px;
+}
+
+:global([data-compact]) .heroRow2x2 {
+  margin-bottom: 3px;
+}
+
+:global([data-compact]) .miniBars {
+  height: 36px;
+  padding-top: 1px;
+}
+
+:global([data-compact]) .miniBarsSm {
+  height: 32px;
+}
+
+:global([data-compact]) .barsWrapSm {
+  width: 94px;
+}
+
+:global([data-compact]) .miniBarsWide {
+  height: 40px;
+  padding-top: 1px;
+}
+
+:global([data-compact]) .barAxis {
+  margin-top: 2px;
+  font-size: 9px;
+}
+
+:global([data-compact]) .barAxisTight {
+  margin-top: 1px;
+  font-size: 8.5px;
+}
+
+:global([data-compact]) .footer {
+  padding-top: 6px;
+  font-size: 10.5px;
+}
+
+@media (max-width: 599px) {
+  :global([data-compact]) .oneRow,
+  :global([data-compact]) .quarterOneRow {
+    height: 80px;
+    min-height: 80px;
+    max-height: 80px;
+    border-radius: 22px;
+  }
+
+  :global([data-compact]) .twoRows {
+    height: 176px;
+    min-height: 176px;
+    max-height: 176px;
+    padding: 10px 13px;
+    border-radius: 22px;
+  }
+
+  :global([data-compact]) .miniBars {
+    height: 32px;
+  }
+}
+
+:global([data-compact][data-bp-599]) .oneRow,
+:global([data-compact][data-bp-599]) .quarterOneRow {
+  height: 80px;
+  min-height: 80px;
+  max-height: 80px;
+  border-radius: 22px;
+}
+
+:global([data-compact][data-bp-599]) .twoRows {
+  height: 176px;
+  min-height: 176px;
+  max-height: 176px;
+  padding: 10px 13px;
+  border-radius: 22px;
+}
+
+:global([data-compact][data-bp-599]) .miniBars {
+  height: 32px;
 }

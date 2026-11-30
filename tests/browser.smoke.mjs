@@ -688,7 +688,6 @@ try {
 
   await expect(light.locator('svg').first()).toHaveAttribute('stroke-width', '1.8');
   await expect(light.locator('svg').first()).toHaveAttribute('stroke-linecap', 'round');
-  await expect(page.getByRole('button', { exact: true, name: 'Show price chart' })).toBeVisible();
   await expect(page.getByRole('heading', { exact: true, name: 'Energy' })).toBeVisible();
   await expect(page.getByTestId('energy-buy')).toHaveText('0.68');
   await expect(page.getByTestId('energy-usage')).toHaveText('13.59 kW');
@@ -698,34 +697,41 @@ try {
   await expect(page.getByTestId('energy-usage')).toHaveText('0.00 kW');
   states[usageId].state = '-1200';
   await refreshPage();
-  await expect(page.getByText('Grid export', { exact: true })).toBeVisible();
   await expect(page.getByTestId('energy-usage')).toHaveText('1.20 kW');
   states[usageId].state = 'unavailable';
   await refreshPage();
   await expect(page.getByTestId('energy-usage')).toHaveText('—');
   states[usageId].state = '13586';
   await refreshPage();
-  await expect(page.getByText('Current usage', { exact: true })).toBeVisible();
   await expect(page.getByTestId('energy-usage')).toHaveText('13.59 kW');
-  await expect(page.getByTestId('energy-chart')).toHaveCount(0);
-  await page.getByRole('button', { exact: true, name: 'Show price chart' }).click();
+  // Tapping the energy card opens the centered modal with the interactive price chart (without spreading the card).
+  const warsawDay = new Intl.DateTimeFormat('en-GB', {
+    day: '2-digit',
+    month: '2-digit',
+    timeZone: 'Europe/Warsaw',
+    year: 'numeric',
+  });
+  const todayKey = warsawDay.format(new Date(hour));
+  const tomorrowKey = warsawDay.format(new Date(hour + 24 * 3_600_000));
+  const todaySchedule = schedule.filter(
+    (slot) => warsawDay.format(new Date(slot.time)) === todayKey,
+  );
+  const tomorrowSchedule = schedule.filter(
+    (slot) => warsawDay.format(new Date(slot.time)) === tomorrowKey,
+  );
+  await expect(page.getByTestId('energy-modal')).toHaveCount(0);
+  const cardHeightBefore = (await page.getByTestId('energy-card').boundingBox()).height;
+  await page.getByTestId('energy-card').click();
+  await expect(page.getByTestId('energy-modal')).toBeVisible();
   await expect(page.getByTestId('energy-chart')).toBeVisible();
-  await expect(page.getByTestId('energy-price-bar')).toHaveCount(24);
-  expect(
-    await page
-      .getByTestId('energy-chart')
-      .evaluate(
-        (element) =>
-          element.getBoundingClientRect().top <
-          document.querySelector('[data-testid="energy-buy"]').getBoundingClientRect().top,
-      ),
-  ).toBe(true);
+  await expect(page.getByTestId('energy-price-bar')).toHaveCount(todaySchedule.length);
+  expect((await page.getByTestId('energy-card').boundingBox()).height).toBe(cardHeightBefore);
   const axisBeforeScroll = await page.getByTestId('energy-chart-axis').boundingBox();
   await page.getByTestId('energy-price-bar').last().click();
   const axisAfterScroll = await page.getByTestId('energy-chart-axis').boundingBox();
-  expect(axisAfterScroll.x).toBeLessThan(axisBeforeScroll.x);
-  expect(axisAfterScroll.width).toBeGreaterThanOrEqual(24 * 24);
-  const firstPrice = String(schedule[0].price.toFixed(2));
+  expect(axisAfterScroll.x).toBeLessThanOrEqual(axisBeforeScroll.x);
+  expect(axisAfterScroll.width).toBeGreaterThanOrEqual(todaySchedule.length * 24);
+  const firstPrice = String(todaySchedule[0].price.toFixed(2));
   await page.getByTestId('energy-price-bar').first().click();
   await expect(page.getByTestId('energy-selected-price')).toContainText(firstPrice);
   await expect(page.getByTestId('energy-price-bar').first()).toHaveAttribute(
@@ -735,13 +741,20 @@ try {
   await page.getByTestId('energy-price-bar').nth(1).focus();
   await page.keyboard.press('Enter');
   await expect(page.getByTestId('energy-selected-price')).toContainText(
-    schedule[1].price.toFixed(2),
+    todaySchedule[1].price.toFixed(2),
   );
   await expect(page.getByTestId('energy-price-bar').nth(1)).toHaveAttribute('aria-pressed', 'true');
   await page.getByTestId('energy-price-bar').nth(2).focus();
   await page.keyboard.press('Space');
   await expect(page.getByTestId('energy-price-bar').nth(2)).toHaveAttribute('aria-pressed', 'true');
+  if (tomorrowSchedule.length > 0) {
+    await page.getByRole('button', { exact: true, name: 'Tomorrow' }).click();
+    await expect(page.getByTestId('energy-price-bar')).toHaveCount(tomorrowSchedule.length);
+    await page.getByRole('button', { exact: true, name: 'Today' }).click();
+  }
   await page.screenshot({ fullPage: true, path: join(output, 'energy-chart-ipad.png') });
+  await page.getByRole('button', { exact: true, name: 'Close energy details' }).click();
+  await expect(page.getByTestId('energy-modal')).toHaveCount(0);
 
   // Older ha_Pstryk versions use local wall-clock timestamps and a Next hour attribute.
   const originalBuy = states['sensor.pstryk_current_buy_price'];
@@ -772,14 +785,16 @@ try {
   );
   delete states['sensor.fixture_next'];
   await refreshPage();
-  await expect(page.getByText('Next hour', { exact: true }).locator('..')).toContainText('0.91');
-  await expect(page.locator('[data-price-status]')).toHaveAttribute('data-price-status', 'cheap');
+  await expect(page.getByTestId('energy-card')).toContainText('0.91');
+  await expect(page.getByTestId('energy-card')).toHaveAttribute('data-price-status', 'cheap');
   await expect(page.getByText('Lowest today', { exact: true })).toBeVisible();
-  await expect(page.getByTestId('energy-price-bar')).toHaveCount(24);
+  await page.getByTestId('energy-card').click();
+  await expect(page.getByTestId('energy-price-bar')).toHaveCount(todaySchedule.length);
+  await page.getByRole('button', { exact: true, name: 'Close energy details' }).click();
   states['sensor.pstryk_current_buy_price'] = originalBuy;
   states['sensor.fixture_next'] = originalNext;
   await refreshPage();
-  await expect(page.getByText('Next hour', { exact: true }).locator('..')).toContainText('0.45');
+  await expect(page.getByTestId('energy-card')).toContainText('0.45');
   await expect(page.getByTestId('weather-temperature')).toHaveText('14.2°C');
   const weather = page.getByRole('region', { exact: true, name: 'Current weather' });
   await expect(weather.locator('[data-forecast-hour]').first()).toContainText('15.1°C');
@@ -829,7 +844,6 @@ try {
     '21.2',
   );
   await expect(page.locator('[data-sensor]')).toHaveCount(1);
-  await page.getByRole('button', { exact: true, name: 'Hide price chart' }).click();
   await openSettings();
   await page.getByRole('button', { exact: true, name: 'Polski' }).click();
   await expect(page.getByRole('heading', { exact: true, name: 'Ustawienia' })).toBeVisible();
@@ -850,9 +864,13 @@ try {
   await expect(
     page.getByRole('paragraph').filter({ hasText: /^Częściowe zachmurzenie$/ }),
   ).toBeVisible();
-  await page.getByRole('button', { exact: true, name: 'Pokaż wykres cen' }).click();
-  await page.getByTestId('energy-price-bar').nth(8).click();
-  await expect(page.getByTestId('energy-selected-price')).toContainText('-0,10');
+  await page.getByTestId('energy-card').click();
+  await expect(page.getByTestId('energy-modal')).toBeVisible();
+  const negativeBarIndex = todaySchedule.findIndex((slot) => slot.price === -0.1);
+  if (negativeBarIndex !== -1) {
+    await page.getByTestId('energy-price-bar').nth(negativeBarIndex).click();
+    await expect(page.getByTestId('energy-selected-price')).toContainText('-0,10');
+  }
   for (const width of [1024, 375, 320]) {
     await resize(page, { height: 768, width });
     expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(
@@ -861,6 +879,8 @@ try {
     await page.screenshot({ fullPage: true, path: join(output, `polish-graph-${width}.png`) });
   }
   await resize(page, { height: 768, width: 1024 });
+  await page.getByRole('button', { exact: true, name: 'Zamknij szczegóły energii' }).click();
+  await expect(page.getByTestId('energy-modal')).toHaveCount(0);
   await page.getByRole('button', { exact: true, name: 'First floor, wybierz pulpit' }).click();
   await page.getByRole('button', { exact: true, name: 'Meter room' }).click();
   await expect(page.getByRole('heading', { exact: true, name: 'Room weather' })).toBeVisible();

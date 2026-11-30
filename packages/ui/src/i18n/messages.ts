@@ -381,6 +381,22 @@ export const tabletMessages = {
   Nap: m.tablet_napper_nap,
   'Edit entry': m.tablet_napper_edit_entry,
   'Delete entry': m.tablet_napper_delete_entry,
+  Standard: m.tablet_pstryk_standard,
+  Next: m.tablet_pstryk_next,
+  Balance: m.tablet_pstryk_balance,
+  Cheapest: m.tablet_pstryk_cheapest,
+  'Monthly avg': m.tablet_pstryk_monthly_avg,
+  'Close energy details': m.tablet_pstryk_close_details,
+  'Price type': m.tablet_pstryk_price_type,
+  'Buy price': m.tablet_pstryk_buy_price,
+  'Sell price': m.tablet_pstryk_sell_price,
+  Day: m.tablet_pstryk_day,
+  'High sell price': m.tablet_pstryk_high_sell_price,
+  'Low sell price': m.tablet_pstryk_low_sell_price,
+  'Best hour': m.tablet_pstryk_best_hour,
+  'Best sell hour': m.tablet_pstryk_best_sell_hour,
+  'Avg / Peak': m.tablet_pstryk_avg_peak,
+  Month: m.tablet_pstryk_month,
 } as const;
 
 export type TranslationKey = keyof typeof tabletMessages;

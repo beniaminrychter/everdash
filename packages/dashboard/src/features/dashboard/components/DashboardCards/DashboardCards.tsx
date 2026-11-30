@@ -67,6 +67,12 @@ interface Props {
     sectionId: string | null;
     index: number;
   }) => void;
+  /** Opens the Pstryk energy price chart modal. */
+  onPstrykDetails?: (selection: {
+    entityId: string;
+    sectionId: string | null;
+    index: number;
+  }) => void;
   readOnly?: boolean;
   editorMode?: boolean;
   /** Editor only: the chrome around the cards. The tablet never passes it, so it never loads it. */
@@ -104,6 +110,7 @@ export function DashboardCards({
   onActivate,
   onNapperAction,
   onNapperDetails,
+  onPstrykDetails,
   readOnly = false,
   editorMode = false,
   editor,
@@ -231,11 +238,23 @@ export function DashboardCards({
             sellEntity={reading(card.sellPrice)}
             nextEntity={reading(card.nextPrice)}
             scheduleEntity={reading(card.schedule)}
+            sellScheduleEntity={reading(card.sellSchedule)}
             usageEntity={reading(card.usage)}
+            monthlyAvgEntity={reading(card.monthlyAvg)}
+            dailyBalanceEntity={reading(card.dailyBalance)}
+            monthlyBalanceEntity={reading(card.monthlyBalance)}
+            hasUsageConfig={Boolean(card.usage)}
             online={online}
             loading={!ready}
             now={now}
             timeZone={timeZone}
+            size={effectiveSize(widgetSize(card), width)}
+            rows={card.rows ?? defaultCardRows}
+            onOpen={
+              !editorMode && !readOnly && onPstrykDetails
+                ? () => onPstrykDetails({ entityId: card.entity, index, sectionId: section })
+                : undefined
+            }
           />
         );
       }

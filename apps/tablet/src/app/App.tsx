@@ -31,6 +31,7 @@ import { LightModal } from '@everdash/dashboard/features/accessories/components/
 import { hasLightControls } from '@everdash/dashboard/features/accessories/data/model';
 import { WeatherModal } from '@everdash/dashboard/features/weather/components/WeatherModal/WeatherModal';
 import { NapperModal } from '@everdash/dashboard/features/napper/components/NapperModal/NapperModal';
+import { EnergyModal } from '@everdash/dashboard/features/energy/components/EnergyModal/EnergyModal';
 import {
   DEFAULT_INACTIVITY_MS,
   useInactivityTimeout,
@@ -44,6 +45,7 @@ type OpenModal =
   | { kind: 'light'; deviceId: string; sectionId?: string | null }
   | { kind: 'weather'; entityId: string; sectionId: string | null; index: number }
   | { kind: 'napper'; entityId: string; sectionId: string | null; index: number }
+  | { kind: 'pstryk'; entityId: string; sectionId: string | null; index: number }
   | { kind: 'settings'; confirmingUnregister?: boolean }
   | null;
 
@@ -284,14 +286,73 @@ export function App({
 
     return undefined;
   })();
+  const openPstryk = (() => {
+    if (modal?.kind !== 'pstryk') {
+      return undefined;
+    }
+
+    const findInSection = (
+      cards: readonly (typeof page.cards)[number][],
+      sectionTitle?: string,
+    ) => {
+      const indexed = cards[modal.index];
+
+      if (indexed && indexed.type === 'pstryk' && indexed.entity === modal.entityId) {
+        return { card: indexed, sectionTitle };
+      }
+
+      const found = cards.find(
+        (card): card is Extract<typeof card, { type: 'pstryk' }> =>
+          card.type === 'pstryk' && card.entity === modal.entityId,
+      );
+
+      return found ? { card: found, sectionTitle } : undefined;
+    };
+
+    if (modal.sectionId === null) {
+      const match = findInSection(page.cards);
+
+      if (match) {
+        return match;
+      }
+    } else {
+      const section = page.sections.find((item) => item.id === modal.sectionId);
+
+      if (section) {
+        const match = findInSection(section.cards, section.title);
+
+        if (match) {
+          return match;
+        }
+      }
+    }
+
+    const unsectioned = findInSection(page.cards);
+
+    if (unsectioned) {
+      return unsectioned;
+    }
+
+    for (const section of page.sections) {
+      const match = findInSection(section.cards, section.title);
+
+      if (match) {
+        return match;
+      }
+    }
+
+    return undefined;
+  })();
   const showingModal =
     modal?.kind === 'settings' ||
     Boolean(openDevice) ||
     Boolean(openWeather) ||
-    Boolean(openNapper);
+    Boolean(openNapper) ||
+    Boolean(openPstryk);
   const hasOpenDevice = Boolean(openDevice);
   const hasOpenWeather = Boolean(openWeather);
   const hasOpenNapper = Boolean(openNapper);
+  const hasOpenPstryk = Boolean(openPstryk);
   useAutoScrollTop(showingModal, DEFAULT_INACTIVITY_MS);
   useInactivityTimeout(modal?.kind === 'settings', DEFAULT_INACTIVITY_MS, closeModal);
   useEffect(() => {
@@ -301,8 +362,10 @@ export function App({
       setModal(null);
     } else if (modal?.kind === 'napper' && !hasOpenNapper) {
       setModal(null);
+    } else if (modal?.kind === 'pstryk' && !hasOpenPstryk) {
+      setModal(null);
     }
-  }, [modal, hasOpenDevice, hasOpenWeather, hasOpenNapper]);
+  }, [modal, hasOpenDevice, hasOpenWeather, hasOpenNapper, hasOpenPstryk]);
   const toggle = (id: string) => {
     const device = home.devices.find((item) => item.id === id);
     if (device && online) {
@@ -427,6 +490,9 @@ export function App({
           onNapperDetails={({ entityId, index, sectionId }) => {
             setModal({ entityId, index, kind: 'napper', sectionId });
           }}
+          onPstrykDetails={({ entityId, index, sectionId }) => {
+            setModal({ entityId, index, kind: 'pstryk', sectionId });
+          }}
           onDetails={(id, sectionId) => {
             const device = home.devices.find((item) => item.id === id);
 
@@ -488,6 +554,26 @@ export function App({
           onClose={closeModal}
           onRunCommands={runNapperCommands}
           onLoadLogs={loadNapperLogs}
+        />
+      )}
+      {openPstryk && (
+        <EnergyModal
+          title={openPstryk.card.defaultTitle ? t('Energy') : openPstryk.card.name}
+          eyebrow={modalEyebrow(page.title, openPstryk.sectionTitle)}
+          buyEntity={reading(openPstryk.card.entity)}
+          sellEntity={reading(openPstryk.card.sellPrice)}
+          nextEntity={reading(openPstryk.card.nextPrice)}
+          scheduleEntity={reading(openPstryk.card.schedule)}
+          sellScheduleEntity={reading(openPstryk.card.sellSchedule)}
+          usageEntity={reading(openPstryk.card.usage)}
+          monthlyAvgEntity={reading(openPstryk.card.monthlyAvg)}
+          dailyBalanceEntity={reading(openPstryk.card.dailyBalance)}
+          monthlyBalanceEntity={reading(openPstryk.card.monthlyBalance)}
+          hasUsageConfig={Boolean(openPstryk.card.usage)}
+          online={online}
+          now={now}
+          timeZone={config.timeZone}
+          onClose={closeModal}
         />
       )}
       {modal?.kind === 'settings' && (

@@ -1,0 +1,550 @@
+/*
+ * Centered Pstryk Energy price graph modal (EverDash centered Modal sheet).
+ * Safari 12 compatible: avoids CSS gap, min/max/clamp, and color-mix.
+ */
+.sheet {
+  width: 520px;
+}
+
+.body {
+  margin-top: 16px;
+  --energy-cheap: #6be0a6;
+  --energy-cheap-bar: #54c992;
+  --energy-cheap-soft: rgba(107, 224, 166, 0.16);
+  --energy-cheap-border: rgba(107, 224, 166, 0.34);
+  --energy-cheap-ink: #9ef0c5;
+  --energy-std: #5aa9cf;
+  --energy-std-bar: #448db0;
+  --energy-std-bar-hi: #7ac2e0;
+  --energy-std-soft: rgba(90, 169, 207, 0.18);
+  --energy-std-border: rgba(90, 169, 207, 0.36);
+  --energy-std-ink: #b0e0f5;
+  --energy-high: #f28457;
+  --energy-high-bar: #eb7e52;
+  --energy-high-bar-hi: #ffa27a;
+  --energy-high-soft: rgba(242, 132, 87, 0.18);
+  --energy-high-border: rgba(242, 132, 87, 0.36);
+  --energy-high-ink: #ffc1a6;
+  --tier-accent: var(--muted);
+  --tier-soft: var(--icon-bg);
+  --tier-ink: var(--muted);
+  --callout-bg: #f5f7fb;
+  --callout-text: #18202b;
+  --callout-muted: #5a6676;
+  --col-highlight: rgba(122, 194, 224, 0.14);
+  --chart-grid: rgba(240, 244, 255, 0.08);
+}
+
+:global([data-theme='light']) .body {
+  --energy-cheap: #148556;
+  --energy-cheap-bar: #28a66e;
+  --energy-cheap-soft: rgba(20, 133, 86, 0.12);
+  --energy-cheap-border: rgba(20, 133, 86, 0.28);
+  --energy-cheap-ink: #0f6b44;
+  --energy-std: #1c7aa6;
+  --energy-std-bar: #3d8eb5;
+  --energy-std-bar-hi: #1b729c;
+  --energy-std-soft: rgba(28, 122, 166, 0.12);
+  --energy-std-border: rgba(28, 122, 166, 0.28);
+  --energy-std-ink: #125c80;
+  --energy-high: #d15528;
+  --energy-high-bar: #e37144;
+  --energy-high-bar-hi: #c44a1f;
+  --energy-high-soft: rgba(209, 85, 40, 0.12);
+  --energy-high-border: rgba(209, 85, 40, 0.28);
+  --energy-high-ink: #a63d17;
+  --callout-bg: #1d2533;
+  --callout-text: #f5f6fb;
+  --callout-muted: #b5bfce;
+  --col-highlight: rgba(28, 122, 166, 0.1);
+  --chart-grid: rgba(29, 37, 51, 0.08);
+}
+
+.body[data-price-status='cheap'] {
+  --tier-accent: var(--energy-cheap);
+  --tier-soft: var(--energy-cheap-soft);
+  --tier-ink: var(--energy-cheap-ink);
+}
+
+.body[data-price-status='standard'] {
+  --tier-accent: var(--energy-std);
+  --tier-soft: var(--energy-std-soft);
+  --tier-ink: var(--energy-std-ink);
+}
+
+.body[data-price-status='expensive'] {
+  --tier-accent: var(--energy-high);
+  --tier-soft: var(--energy-high-soft);
+  --tier-ink: var(--energy-high-ink);
+}
+
+/* Segmented pills */
+.controlsRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.segment {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  margin-bottom: 4px;
+}
+
+.segBtn {
+  -webkit-appearance: none;
+  appearance: none;
+  padding: 5px 13px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.segBtnActive {
+  background: var(--energy-cheap-soft);
+  border-color: var(--energy-cheap-border);
+  color: var(--text);
+}
+
+.segBtn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* Hero price row */
+.hero {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.heroPriceBlock {
+  min-width: 0;
+}
+
+.heroPriceLine {
+  display: flex;
+  align-items: baseline;
+}
+
+.heroPrice {
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -1px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+.heroUnit {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--muted);
+  margin-left: 5px;
+}
+
+.heroSub {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 10px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 650;
+  background: var(--tier-soft);
+  color: var(--tier-ink);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  margin-right: 5px;
+  border-radius: 50%;
+  background: var(--tier-accent);
+  flex-shrink: 0;
+}
+
+/* Interactive Pstryk Bar Chart */
+.chartCard {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 13px 14px 11px;
+  margin-bottom: 12px;
+}
+
+.chartTopRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.chartHint,
+.chartUnit {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.chartFrame {
+  display: flex;
+  align-items: stretch;
+  height: 184px;
+}
+
+.chartScroll {
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+}
+
+.chartCanvas {
+  position: relative;
+  height: 184px;
+}
+
+.gridLines {
+  position: absolute;
+  top: 42px;
+  bottom: 22px;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.gridLine {
+  width: 100%;
+  border-top: 1px solid var(--chart-grid);
+}
+
+.yAxis {
+  width: 34px;
+  padding-top: 37px;
+  padding-bottom: 17px;
+  margin-left: 6px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  text-align: right;
+  font-size: 10px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+.callout {
+  position: absolute;
+  -webkit-transform: translateX(-50%);
+  transform: translateX(-50%);
+  background: var(--callout-bg);
+  color: var(--callout-text);
+  border-radius: 10px;
+  padding: 4px 10px;
+  text-align: center;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+  pointer-events: none;
+  white-space: nowrap;
+  z-index: 4;
+}
+
+.callout::after {
+  content: '';
+  position: absolute;
+  bottom: -4px;
+  left: 50%;
+  margin-left: -4px;
+  width: 8px;
+  height: 8px;
+  background: var(--callout-bg);
+  -webkit-transform: rotate(45deg);
+  transform: rotate(45deg);
+}
+
+.calloutTime {
+  display: block;
+  font-size: 9.5px;
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--callout-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.calloutPrice {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+}
+
+.barsRow {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  height: 100%;
+  padding-top: 42px;
+  padding-bottom: 22px;
+  z-index: 2;
+}
+
+.barBtn {
+  -webkit-appearance: none;
+  appearance: none;
+  position: relative;
+  width: 26px;
+  flex: 0 0 26px;
+  height: 100%;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  cursor: pointer;
+}
+
+.barBtnSelected::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 1px;
+  right: 1px;
+  border-radius: 6px;
+  background: var(--col-highlight);
+  z-index: -1;
+}
+
+.nowDot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--text);
+  margin-bottom: 3px;
+  flex-shrink: 0;
+}
+
+.barFill {
+  display: block;
+  width: 100%;
+  border-radius: 5px 5px 2px 2px;
+}
+
+.barCheap {
+  background: var(--energy-cheap-bar);
+}
+
+.barStd {
+  background: var(--energy-std-bar);
+}
+
+.barHigh {
+  background: var(--energy-high-bar);
+}
+
+.barBtnSelected .barCheap {
+  background: var(--energy-cheap);
+}
+
+.barBtnSelected .barStd {
+  background: var(--energy-std-bar-hi);
+}
+
+.barBtnSelected .barHigh {
+  background: var(--energy-high-bar-hi);
+}
+
+.barTick {
+  position: absolute;
+  bottom: -18px;
+  font-size: 10px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+
+.barBtnSelected .barTick {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.legend {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  font-size: 10.5px;
+  color: var(--muted);
+}
+
+.legendGroup {
+  display: flex;
+  align-items: center;
+}
+
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+}
+
+.legendItem + .legendItem {
+  margin-left: 10px;
+}
+
+.legendSwatch {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 3px;
+  margin-right: 4px;
+}
+
+.legendRange {
+  font-variant-numeric: tabular-nums;
+}
+
+.empty {
+  margin: 10px 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+/* Live power card */
+.powerCard {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 11px 15px;
+  border-radius: 18px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  margin-bottom: 10px;
+}
+
+.powerText {
+  min-width: 0;
+}
+
+.powerLabel {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.powerValue {
+  display: block;
+  margin-top: 2px;
+  font-size: 18px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+.powerDisc {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--energy-cheap-soft);
+  color: var(--energy-cheap);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.powerIcon {
+  display: block;
+  width: 20px;
+  height: 20px;
+}
+
+/* Stats grid */
+.statsGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-gap: 8px;
+}
+
+.statCard {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  padding: 9px 11px;
+  min-width: 0;
+}
+
+.statLabel {
+  display: block;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--muted);
+  margin-bottom: 3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.statValue {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.statAccent {
+  color: var(--energy-cheap);
+}
+
+.statSub {
+  display: block;
+  margin-top: 2px;
+  font-size: 10px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 599px) {
+  .statsGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

@@ -23,7 +23,16 @@ export function configuredEntityIds(config: AppConfig): Set<string> {
 
       entityIds.add(card.entity);
       if (card.type === 'pstryk') {
-        for (const id of [card.sellPrice, card.nextPrice, card.usage, card.schedule]) {
+        for (const id of [
+          card.sellPrice,
+          card.nextPrice,
+          card.usage,
+          card.schedule,
+          card.sellSchedule,
+          card.monthlyAvg,
+          card.dailyBalance,
+          card.monthlyBalance,
+        ]) {
           if (id) {
             entityIds.add(id);
           }

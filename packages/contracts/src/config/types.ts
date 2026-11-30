@@ -22,6 +22,14 @@ export interface PstrykConfig extends Pick<DisplayOptions, 'name' | 'newRow'> {
   nextPrice?: EntityId<'sensor'>;
   usage?: EntityId<'sensor'>;
   schedule?: EntityId<'sensor'>;
+  sellSchedule?: EntityId<'sensor'>;
+  monthlyAvg?: EntityId<'sensor'>;
+  dailyBalance?: EntityId<'sensor'>;
+  monthlyBalance?: EntityId<'sensor'>;
+  /** Defaults to 'half'. */
+  size?: CardSize;
+  /** Defaults to 2. */
+  rows?: CardRows;
 }
 
 export interface WeatherConfig extends Pick<DisplayOptions, 'name' | 'newRow'> {

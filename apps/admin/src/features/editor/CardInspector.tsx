@@ -29,6 +29,7 @@ import { CardRowsField } from './CardRowsField';
 import { CardSizeField } from './CardSizeField';
 import { EntityCombobox } from './EntityCombobox';
 import { NapperEntityFields } from './NapperEntityFields';
+import { PstrykEntityFields } from './PstrykEntityFields';
 import { IconGrid } from './IconGrid';
 import { InspectorField, InspectorPanel } from './InspectorPanel';
 
@@ -82,13 +83,6 @@ export function CardInspector({ selection, onRequestDelete }: CardInspectorProps
     { value: 'date', label: m.admin_inspector_clock_date() },
     { value: 'datetime', label: m.admin_inspector_clock_both() },
   ];
-
-  const pstrykSources = [
-    ['sellPrice', m.admin_inspector_pstryk_sell_price()],
-    ['nextPrice', m.admin_inspector_pstryk_next_price()],
-    ['usage', m.admin_inspector_pstryk_usage()],
-    ['schedule', m.admin_inspector_pstryk_schedule()],
-  ] as const;
 
   const info = cardKindInfo(card.type);
   // A card that was just added is finished (or cancelled) here before it can be saved.
@@ -226,6 +220,8 @@ export function CardInspector({ selection, onRequestDelete }: CardInspectorProps
       )}
       {card.type === 'napper' ? (
         <NapperEntityFields card={card} entityInvalid={entityInvalid} onChange={change} />
+      ) : card.type === 'pstryk' ? (
+        <PstrykEntityFields card={card} entityInvalid={entityInvalid} onChange={change} />
       ) : entity !== undefined ? (
         <InspectorField
           label={m.admin_inspector_ha_entity()}
@@ -342,14 +338,15 @@ export function CardInspector({ selection, onRequestDelete }: CardInspectorProps
       {(card.type === 'clock' ||
         card.type === 'weather' ||
         card.type === 'spacer' ||
-        card.type === 'napper') && (
+        card.type === 'napper' ||
+        card.type === 'pstryk') && (
         <CardSizeField
           value={card.size ?? defaultCardSize(card.type)}
           sizes={card.type === 'napper' ? ['half', 'full'] : undefined}
           onChange={setSize}
         />
       )}
-      {(card.type === 'weather' || card.type === 'napper') && (
+      {(card.type === 'weather' || card.type === 'napper' || card.type === 'pstryk') && (
         <CardRowsField value={card.rows ?? defaultCardRows} onChange={setRows} />
       )}
       {card.type === 'value' && (
@@ -436,22 +433,6 @@ export function CardInspector({ selection, onRequestDelete }: CardInspectorProps
             </SelectContent>
           </Select>
         </InspectorField>
-      )}
-      {card.type === 'pstryk' && (
-        <div className="space-y-4 border-t pt-4">
-          <p className="text-muted-foreground text-xs">{m.admin_inspector_pstryk_optional()}</p>
-          {pstrykSources.map(([field, label]) => (
-            <InspectorField key={field} label={label} htmlFor={`card-${field}`}>
-              <EntityCombobox
-                id={`card-${field}`}
-                value={card[field] ?? ''}
-                domain="sensor"
-                clearable
-                onChange={(entity) => change(patch(card, { [field]: entity || undefined }))}
-              />
-            </InspectorField>
-          ))}
-        </div>
       )}
     </InspectorPanel>
   );

@@ -41,7 +41,22 @@ const cardKeys: Record<string, string[]> = {
     'newRow',
   ],
   outlet: ['type', 'entity', 'name', 'icon', 'newRow'],
-  pstryk: ['type', 'entity', 'name', 'sellPrice', 'nextPrice', 'usage', 'schedule', 'newRow'],
+  pstryk: [
+    'type',
+    'entity',
+    'name',
+    'sellPrice',
+    'nextPrice',
+    'usage',
+    'schedule',
+    'sellSchedule',
+    'monthlyAvg',
+    'dailyBalance',
+    'monthlyBalance',
+    'size',
+    'rows',
+    'newRow',
+  ],
   scene: ['type', 'entity', 'name', 'icon', 'newRow'],
   spacer: ['type', 'size', 'newRow'],
   toggle: ['type', 'entity', 'name', 'icon', 'newRow'],
@@ -232,7 +247,16 @@ function validateCards(cards: unknown, path: string, issues: ConfigIssue[]) {
       }
     }
     if (card.type === 'pstryk') {
-      for (const field of ['sellPrice', 'nextPrice', 'usage', 'schedule']) {
+      for (const field of [
+        'sellPrice',
+        'nextPrice',
+        'usage',
+        'schedule',
+        'sellSchedule',
+        'monthlyAvg',
+        'dailyBalance',
+        'monthlyBalance',
+      ]) {
         if (card[field] !== undefined) {
           validateEntity(card[field], 'sensor', `${cardPath}.${field}`, issues);
         }
