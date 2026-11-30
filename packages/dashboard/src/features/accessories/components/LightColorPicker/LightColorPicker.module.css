@@ -108,14 +108,6 @@
   cursor: default;
 }
 
-.spectrumPad:focus-visible,
-.temperaturePad:focus-visible,
-.brightnessTrack:focus-visible {
-  box-shadow:
-    0 0 0 2px var(--surface),
-    0 0 0 4px var(--accent);
-}
-
 .spectrumCanvas {
   display: block;
   width: 100%;

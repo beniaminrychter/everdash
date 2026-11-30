@@ -34,7 +34,6 @@
   background: rgba(37, 99, 235, 0.08);
 }
 
-.title:focus-visible,
 .selected .title {
   outline: 2px solid #2563eb;
   outline-offset: 2px;
@@ -70,11 +69,6 @@
 .handle:hover {
   color: var(--text);
   background: var(--surface-strong);
-}
-
-.handle:focus-visible {
-  outline: 2px solid #2563eb;
-  outline-offset: 2px;
 }
 
 .actions {
@@ -118,9 +112,4 @@
 .action:hover {
   color: #1d4ed8;
   background: #ffffff;
-}
-
-.action:focus-visible {
-  outline: 2px solid #2563eb;
-  outline-offset: 2px;
 }

@@ -29,12 +29,6 @@
   outline: none;
 }
 
-.track:focus-visible {
-  box-shadow:
-    0 0 0 3px var(--sheet),
-    0 0 0 5px var(--accent);
-}
-
 .fill {
   position: absolute;
   bottom: 0;

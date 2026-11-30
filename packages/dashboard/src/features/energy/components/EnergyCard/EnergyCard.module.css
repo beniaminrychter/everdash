@@ -98,17 +98,6 @@
   white-space: nowrap;
 }
 
-.openTrigger:focus-visible {
-  width: auto;
-  height: auto;
-  top: 6px;
-  right: 6px;
-  bottom: 6px;
-  left: 6px;
-  clip: auto;
-  border-radius: 20px;
-}
-
 .oneRow {
   height: 104px;
   min-height: 104px;

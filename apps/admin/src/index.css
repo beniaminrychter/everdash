@@ -189,12 +189,8 @@
   border: 0 none;
 }
 
-:where([data-canvas-island] :focus) {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
-}
-
-:where([data-canvas-island] :focus:not(:focus-visible)) {
+:where([data-canvas-island] :focus),
+:where([data-canvas-island] :focus-visible) {
   outline: none;
 }
 

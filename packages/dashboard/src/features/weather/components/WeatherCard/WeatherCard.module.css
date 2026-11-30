@@ -31,16 +31,6 @@
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
 }
-.openTrigger:focus-visible {
-  width: auto;
-  height: auto;
-  top: 6px;
-  right: 6px;
-  bottom: 6px;
-  left: 6px;
-  clip: auto;
-  border-radius: 20px;
-}
 .twoRows {
   height: 224px;
   min-height: 224px;

@@ -37,14 +37,8 @@
   background: rgba(37, 99, 235, 0.06);
 }
 
-.layer:focus-visible {
-  outline: 2px solid #2563eb;
-  outline-offset: 3px;
-}
-
 /* Editor only: marks the card shown in the inspector. */
-.selected .layer,
-.selected .layer:focus-visible {
+.selected .layer {
   outline: 2px solid #2563eb;
   outline-offset: 3px;
   background: rgba(37, 99, 235, 0.05);
@@ -134,11 +128,6 @@
 .action:hover {
   color: #1d4ed8;
   background: #ffffff;
-}
-
-.action:focus-visible {
-  outline: 2px solid #2563eb;
-  outline-offset: 2px;
 }
 
 @media (pointer: coarse) {

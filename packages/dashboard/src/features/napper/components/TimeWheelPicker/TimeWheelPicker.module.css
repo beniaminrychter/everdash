@@ -62,7 +62,10 @@
   height: 0;
 }
 
-.column:focus,
+.column:focus {
+  outline: none;
+}
+
 .column:focus-visible {
   outline: none;
 }

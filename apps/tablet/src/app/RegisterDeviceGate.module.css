@@ -204,7 +204,6 @@
 }
 
 .reloadButton:hover:not(:disabled),
-.reloadButton:focus-visible:not(:disabled),
 .reloadButton:active:not(:disabled) {
   background: var(--surface);
   color: var(--text);

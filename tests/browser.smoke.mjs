@@ -674,14 +674,14 @@ try {
   await expect(light.getByTestId('device-status')).toHaveText('80%');
   await expect(outlet.getByTestId('device-status')).toHaveText('Off');
   await expectConnection('Connected to Home Assistant');
-  // The focus ring is for keyboard use only, so focus follows a key press as it would with Tab.
+  // Focus outlines are intentionally suppressed across the tablet UI.
   await page.keyboard.press('Shift');
   await page.getByRole('button', { exact: true, name: 'Settings' }).focus();
   expect(
     await page
       .getByRole('button', { exact: true, name: 'Settings' })
       .evaluate((element) => getComputedStyle(element).outlineStyle),
-  ).toBe('solid');
+  ).toBe('none');
   expect(
     await page.locator('main').evaluate((element) => getComputedStyle(element).userSelect),
   ).toBe('none');
@@ -2185,7 +2185,7 @@ try {
           'reconnect',
           'API excluded from precache',
           'hard reload, failed download recovery, scoped cache reset and saved preferences',
-          'visible focus and controlled text selection',
+          'no focus outlines and controlled text selection',
           'pinch gestures blocked; single-touch input remains enabled',
           'forced legacy boot and controls',
           'responsive overflow',

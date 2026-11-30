@@ -27,11 +27,6 @@
   background: #ffffff;
 }
 
-.trigger:focus-visible {
-  outline: 2px solid #2563eb;
-  outline-offset: 2px;
-}
-
 /* Opens below the button, aligned to its right edge, and rises above neighbouring cards. */
 .popup {
   position: absolute;
