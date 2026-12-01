@@ -1719,6 +1719,7 @@ try {
   liveDocument.theme = { compact: true, hideViewSwitcher: true };
   liveRevision = 'live-v2';
   await livePage.bringToFront();
+  await livePage.clock.runFor(200);
   await livePage.evaluate(() => window.dispatchEvent(new Event('online')));
   await expect.poll(() => liveBootstrapCalls).toBeGreaterThan(1);
   await expect(livePage.getByRole('heading', { level: 1 })).toHaveText('Updated live');
@@ -1847,6 +1848,7 @@ try {
     window.dispatchEvent(new Event('scroll'));
   });
   await expect.poll(() => livePage.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+  await livePage.clock.runFor(250);
   await livePage.clock.runFor(31_000);
   await expect.poll(() => livePage.evaluate(() => window.scrollY)).toBe(0);
 
