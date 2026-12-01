@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.1
+
+- Replace the Napper time scroll wheel with iOS 12–safe Hour/Minute stepper controls (with press-and-hold repeat and quick offset buttons) so picking timestamps works reliably on legacy Safari without snapping back.
+- Keep modal headers sticky at the top of standard and fullscreen modals so the close button always remains reachable while scrolling.
+- Automatically trigger a hard reload on connected tablets when a new EverDash build is deployed via Home Assistant or Docker, clearing old service worker and app caches with a reload-loop guard.
+- Fix the **Napper** card and modal responsive layout on narrow phone viewports so the 1-row banner stacks cleanly into a readable status row and full-width action buttons.
+
 ## 0.6.0
 
 - Add the **Napper** baby sleep card with live sleep/wake status, sleep schedule countdowns, a daily log modal with time-wheel editing, and automatic Home Assistant entity setup.
