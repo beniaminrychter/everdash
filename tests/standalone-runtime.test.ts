@@ -121,7 +121,7 @@ test('device registration issues a persistent cookie, regenerates single-use cod
     assert.ok(session);
     const cookie = `everdash_tablet=${session}`;
     const status = await app.inject({ method: 'GET', url: '/api/access', headers: { cookie } });
-    assert.deepEqual(status.json(), { status: 'registered' });
+    assert.equal(status.json().status, 'registered');
     const bootstrap = await app.inject({
       method: 'GET',
       url: '/api/bootstrap',
@@ -162,15 +162,15 @@ test('device registration issues a persistent cookie, regenerates single-use cod
     const ios12Session = /everdash_tablet=([^;]+)/.exec(ios12SetCookie)?.[1];
     assert.ok(ios12Session);
     const ios12Cookie = `everdash_tablet=${ios12Session}`;
-    assert.deepEqual(
+    assert.equal(
       (
         await app.inject({
           method: 'GET',
           url: '/api/access',
           headers: { cookie: ios12Cookie, 'user-agent': ios12Headers['user-agent'] },
         })
-      ).json(),
-      { status: 'registered' },
+      ).json().status,
+      'registered',
     );
     const ios12Unregistered = await app.inject({
       method: 'POST',

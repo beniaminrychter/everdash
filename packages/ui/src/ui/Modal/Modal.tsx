@@ -128,6 +128,7 @@ export function Modal({
         )}
         <div
           class={`${styles.sheetBody} ${hideHeader ? styles.sheetBodyNoHeader : ''} ${fullscreen ? styles.fullscreenBody : ''}`}
+          data-testid="modal-body"
           onScroll={(event) => {
             const next = event.currentTarget.scrollTop > 0;
             setScrolled((current) => (current === next ? current : next));

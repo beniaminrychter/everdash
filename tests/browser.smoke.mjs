@@ -1786,20 +1786,31 @@ try {
   await expect(livePage.getByTestId('weather-modal-temperature')).toHaveText('14.2°C');
   expect(await livePage.locator('[data-modal-forecast-hour]').count()).toBeGreaterThanOrEqual(24);
   expect(await livePage.locator('[data-modal-forecast-day]').count()).toBeGreaterThanOrEqual(5);
-  const weatherScrollMetrics = await livePage.getByRole('dialog').evaluate((dialog) => {
-    dialog.scrollTop = 240;
-    return {
-      clientHeight: dialog.clientHeight,
-      clientWidth: dialog.clientWidth,
-      scrollHeight: dialog.scrollHeight,
-      scrollTop: dialog.scrollTop,
-      scrollWidth: dialog.scrollWidth,
-    };
-  });
+  const weatherScrollMetrics = await livePage
+    .getByRole('dialog')
+    .getByTestId('modal-body')
+    .evaluate((body) => {
+      body.scrollTop = 240;
+      return {
+        clientHeight: body.clientHeight,
+        clientWidth: body.clientWidth,
+        scrollHeight: body.scrollHeight,
+        scrollTop: body.scrollTop,
+        scrollWidth: body.scrollWidth,
+      };
+    });
   expect(weatherScrollMetrics.scrollWidth).toBeLessThanOrEqual(weatherScrollMetrics.clientWidth);
   expect(weatherScrollMetrics.scrollHeight).toBeGreaterThan(weatherScrollMetrics.clientHeight);
   expect(weatherScrollMetrics.scrollTop).toBeGreaterThanOrEqual(200);
-  await livePage.getByRole('button', { exact: true, name: 'Close weather forecast' }).click();
+  const weatherCloseButton = livePage.getByRole('button', {
+    exact: true,
+    name: 'Close weather forecast',
+  });
+  const closeBox = await weatherCloseButton.boundingBox();
+  expect(closeBox).not.toBeNull();
+  expect(closeBox.y).toBeGreaterThanOrEqual(0);
+  expect(closeBox.y + closeBox.height).toBeLessThan(120);
+  await weatherCloseButton.click();
   await expect(livePage.getByTestId('weather-fullscreen')).toHaveCount(0);
   await livePage.setViewportSize({ height: 800, width: 1024 });
 
