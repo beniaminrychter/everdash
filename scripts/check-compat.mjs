@@ -16,6 +16,14 @@ const html = readFileSync('dist/index.html', 'utf-8');
 assert.match(html, /nomodule/);
 assert.match(html, /apple-mobile-web-app-capable/);
 assert.match(html, /apple-touch-icon/);
+const appVersionMatch = html.match(
+  /<meta\s+name="everdash-app-version"\s+content="([a-f0-9]{12})"\s*\/>/,
+);
+assert.ok(appVersionMatch, 'Missing everdash-app-version meta tag in dist/index.html');
+assert.ok(
+  worker.includes(`standalone-${appVersionMatch[1]}`),
+  'Service worker cache version must match everdash-app-version meta tag',
+);
 for (const name of assets.filter((assetName) => assetName.endsWith('.css'))) {
   const css = readFileSync(`dist/assets/${name}`, 'utf-8');
   assert.doesNotMatch(css, /(?:oklch|oklab|color-mix|:has)\(/);

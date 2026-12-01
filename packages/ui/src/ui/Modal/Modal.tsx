@@ -1,5 +1,5 @@
 import type { ComponentChildren } from 'preact';
-import { useId, useLayoutEffect, useRef } from 'preact/hooks';
+import { useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { Icon } from '../Icon/Icon';
 import { IconButton } from '../IconButton/IconButton';
 import styles from './Modal.module.css';
@@ -29,6 +29,7 @@ export function Modal({
   const sheet = useRef<HTMLElement>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
   const close = useRef(onClose);
+  const [scrolled, setScrolled] = useState(false);
   close.current = onClose;
 
   useLayoutEffect(() => {
@@ -110,10 +111,12 @@ export function Modal({
         aria-label={hideHeader ? title : undefined}
         tabIndex={-1}
       >
-        <div class={fullscreen ? styles.fullscreenInner : undefined}>
-          {!hideHeader && (
-            <div class={styles.sheetHeader}>
-              <div>
+        {!hideHeader && (
+          <div
+            class={`${styles.sheetHeaderWrap} ${fullscreen ? styles.fullscreenHeaderWrap : ''} ${scrolled ? styles.sheetHeaderScrolled : ''}`}
+          >
+            <div class={`${styles.sheetHeader} ${fullscreen ? styles.fullscreenInner : ''}`}>
+              <div class={styles.sheetHeading}>
                 {eyebrow && <span class={styles.sheetEyebrow}>{eyebrow}</span>}
                 <h2 id={titleId}>{title}</h2>
               </div>
@@ -121,8 +124,16 @@ export function Modal({
                 <Icon name="close" />
               </IconButton>
             </div>
-          )}
-          {children}
+          </div>
+        )}
+        <div
+          class={`${styles.sheetBody} ${hideHeader ? styles.sheetBodyNoHeader : ''} ${fullscreen ? styles.fullscreenBody : ''}`}
+          onScroll={(event) => {
+            const next = event.currentTarget.scrollTop > 0;
+            setScrolled((current) => (current === next ? current : next));
+          }}
+        >
+          <div class={fullscreen ? styles.fullscreenInner : undefined}>{children}</div>
         </div>
       </section>
     </div>

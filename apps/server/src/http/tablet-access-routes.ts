@@ -130,17 +130,20 @@ export function registerTabletAccessRoutes(
   app: FastifyInstance,
   dependencies: ServerDependencies,
   access: TabletAccess,
+  readAppVersion: () => string | undefined = () => undefined,
 ) {
   const expectedOrigin = expectedOriginFor(dependencies);
   const failures = new Map<string, number[]>();
 
   app.get('/api/access', async (request, reply) => {
     const session = readCookie(request.headers.cookie, TABLET_COOKIE) ?? '';
+    const appVersion = readAppVersion();
+    const versionField = appVersion ? { appVersion } : {};
     if (access.authorized(session)) {
       access.touchSession(session, request.ip);
-      return reply.send({ status: 'registered' });
+      return reply.send({ status: 'registered', ...versionField });
     }
-    return reply.send({ status: access.status() });
+    return reply.send({ status: access.status(), ...versionField });
   });
 
   app.post<{ Body: { code?: unknown; deviceType?: unknown; screenSize?: unknown } }>(

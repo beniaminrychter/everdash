@@ -10,6 +10,7 @@ import { readCookie, TABLET_COOKIE } from '../auth/admin-cookies';
 import { readHomeAssistantLanguage } from '../home-assistant/language';
 import { filterConfiguredStates, validateServiceCommand } from '../home-assistant/policy';
 import { expectedOriginFor, requireTabletAccess } from './access-policy';
+import { createAppVersionReader } from './app-version';
 import { apiError } from './errors';
 import { registerManageRoutes } from './manage-routes';
 import { requestSignal } from './request-signal';
@@ -26,6 +27,10 @@ function recoveryError(reply: FastifyReply, message: string) {
 export function registerApiRoutes(app: FastifyInstance, dependencies: ServerDependencies) {
   const config = dependencies.config;
   const expectedOrigin = expectedOriginFor(dependencies);
+  const readAppVersion = createAppVersionReader(
+    dependencies.staticDirectory,
+    dependencies.appVersion,
+  );
 
   if (dependencies.ingress) {
     if (dependencies.tabletAccess) {
@@ -39,7 +44,7 @@ export function registerApiRoutes(app: FastifyInstance, dependencies: ServerDepe
   }
 
   if (dependencies.tabletAccess) {
-    registerTabletAccessRoutes(app, dependencies, dependencies.tabletAccess);
+    registerTabletAccessRoutes(app, dependencies, dependencies.tabletAccess, readAppVersion);
   }
   registerManageRoutes(app, dependencies);
 
@@ -105,12 +110,14 @@ export function registerApiRoutes(app: FastifyInstance, dependencies: ServerDepe
       dependencies.homeAssistant,
       requestSignal(request, reply),
     );
+    const appVersion = readAppVersion();
     return {
       mode: 'direct',
       configured: config.isConfigured,
       revision: snapshot.revision,
       config: snapshot.config,
       ...(language ? { language } : {}),
+      ...(appVersion ? { appVersion } : {}),
     };
   });
 

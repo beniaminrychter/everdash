@@ -26,6 +26,7 @@ export interface ServerDependencies {
   expectedOrigin?: (request: FastifyRequest) => string | null;
   staticDirectory?: string;
   adminStaticDirectory?: string;
+  appVersion?: string;
   trustedProxyCidrs?: string[];
   supervisorConnected?: boolean;
   tabletPort?: number;

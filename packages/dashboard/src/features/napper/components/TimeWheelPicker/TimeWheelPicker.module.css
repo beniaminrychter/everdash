@@ -1,132 +1,144 @@
 /*
- * Napper/iOS-style HH:MM scrollable drum/wheel time picker.
- * Safari 12 compatible: flat surface, no gradients, no CSS gap, native touch scrolling.
+ * iOS 12–safe HH:MM stepper time picker with tap/hold buttons and quick offsets.
+ * Avoids nested overflow scroll containers and CSS gap for reliable legacy Safari behavior.
  */
-.wheel {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.picker {
   border-radius: 16px;
   border: 1px solid var(--line);
   background: var(--surface-strong);
-  overflow: hidden;
+  padding: 10px 12px;
   user-select: none;
   -webkit-user-select: none;
 }
 
 .compact {
   border-radius: 13px;
+  padding: 6px 8px;
 }
 
 .disabled {
   opacity: 0.48;
 }
 
-.selectionBand {
-  position: absolute;
-  left: 8px;
-  right: 8px;
-  border-radius: 11px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  pointer-events: none;
-}
-
-.compact .selectionBand {
-  left: 5px;
-  right: 5px;
-  border-radius: 9px;
+.stepperRow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .column {
-  position: relative;
-  z-index: 1;
-  width: 72px;
-  overflow-y: auto;
-  overflow-x: hidden;
-  -webkit-overflow-scrolling: touch;
-  touch-action: pan-y;
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-  cursor: ns-resize;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 84px;
 }
 
 .compact .column {
   width: 54px;
 }
 
-.column::-webkit-scrollbar {
-  display: none;
-  width: 0;
-  height: 0;
-}
-
-.column:focus {
-  outline: none;
-}
-
-.column:focus-visible {
-  outline: none;
-}
-
-.spacer {
-  flex-shrink: 0;
-}
-
-.item {
+.stepBtn {
   -webkit-appearance: none;
   appearance: none;
   display: flex;
   align-items: center;
   justify-content: center;
   width: 100%;
+  height: 36px;
   padding: 0;
   border: 0;
+  border-radius: 10px;
   background: transparent;
-  font-family: inherit;
-  font-size: 16px;
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-  line-height: 1;
   color: var(--muted);
-  opacity: 0.45;
   cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
   transition:
-    opacity 0.12s,
-    color 0.12s;
+    background 0.12s,
+    color 0.12s,
+    opacity 0.12s;
 }
 
-.compact .item {
-  font-size: 14.5px;
+.compact .stepBtn {
+  height: 30px;
+  border-radius: 8px;
 }
 
-.itemActive {
-  font-size: 21px;
-  font-weight: 700;
-  letter-spacing: -0.4px;
+.stepBtn:active:not(:disabled) {
+  background: var(--surface);
   color: var(--text);
-  opacity: 1;
 }
 
-.compact .itemActive {
-  font-size: 18px;
+.stepBtn:disabled {
+  opacity: 0.22;
+  cursor: default;
 }
 
-.itemDimmed {
-  opacity: 0.18;
+.stepBtnUp {
+  margin-bottom: 4px;
 }
 
-.itemDimmed.itemActive {
-  opacity: 0.4;
+.stepBtnDown {
+  margin-top: 4px;
+}
+
+.compact .stepBtnUp {
+  margin-bottom: 3px;
+}
+
+.compact .stepBtnDown {
+  margin-top: 3px;
+}
+
+.chevron {
+  display: block;
+  width: 20px;
+  height: 20px;
+}
+
+.compact .chevron {
+  width: 17px;
+  height: 17px;
+}
+
+.valueBox {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 44px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.compact .valueBox {
+  height: 36px;
+  border-radius: 9px;
+}
+
+.valueBox:focus {
+  outline: none;
+  border-color: var(--st-accent, var(--accent));
+}
+
+.valueText {
+  font-size: 24px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.5px;
+  line-height: 1;
+}
+
+.compact .valueText {
+  font-size: 19px;
 }
 
 .colon {
-  position: relative;
-  z-index: 1;
-  width: 18px;
+  width: 24px;
   text-align: center;
-  font-size: 20px;
+  font-size: 22px;
   font-weight: 700;
   line-height: 1;
   color: var(--muted);
@@ -134,6 +146,47 @@
 }
 
 .compact .colon {
-  width: 12px;
-  font-size: 17px;
+  width: 14px;
+  font-size: 18px;
+}
+
+.quickRow {
+  display: flex;
+  justify-content: center;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.quickBtn {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  padding: 0 6px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.quickBtn + .quickBtn {
+  margin-left: 6px;
+}
+
+.quickBtn:active:not(:disabled) {
+  background: var(--surface-strong);
+}
+
+.quickBtn:disabled {
+  opacity: 0.32;
+  cursor: default;
 }

@@ -5,6 +5,7 @@ import {
   runtimeConfigStorageKey,
 } from '@everdash/dashboard/shared/config/runtime-cache';
 import type { RuntimeSnapshot } from '@everdash/dashboard/features/configuration/data/api';
+import { checkForAppUpdate } from '../appUpdate';
 
 export { runtimeConfigStorageKey } from '@everdash/dashboard/shared/config/runtime-cache';
 
@@ -36,6 +37,7 @@ export function readOfflineRuntimeConfig(): RuntimeSnapshot | null {
 interface Bootstrap {
   revision: string;
   config: unknown;
+  appVersion?: string;
 }
 
 function bootstrap(): Promise<Bootstrap> {
@@ -74,7 +76,9 @@ function bootstrap(): Promise<Bootstrap> {
         reject(new Error('EverDash returned an invalid dashboard response.'));
         return;
       }
-      resolve({ revision: body.revision, config: body.config });
+      const appVersion =
+        'appVersion' in body && typeof body.appVersion === 'string' ? body.appVersion : undefined;
+      resolve({ appVersion, config: body.config, revision: body.revision });
     });
     xhr.addEventListener('error', () => reject(new Error('Cannot reach EverDash.')));
     xhr.addEventListener('timeout', () => reject(new Error('EverDash did not respond in time.')));
@@ -95,6 +99,7 @@ export function useRuntimeConfig(
     }
     try {
       const result = await bootstrap();
+      checkForAppUpdate(result.appVersion);
       const validation = validateDashboard(result.config);
       if (!validation.ok) {
         return;

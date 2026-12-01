@@ -675,3 +675,15 @@
   align-items: center;
   flex-shrink: 0;
 }
+
+@media (max-width: 399px) {
+  .wheelPair {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .wheelField + .wheelField {
+    margin-left: 0;
+    margin-top: 10px;
+  }
+}

@@ -308,7 +308,7 @@ export function NapperCard({
     onOpen();
   };
 
-  const cardClass = `${styles.card} ${rows === 1 ? styles.oneRow : styles.twoRows} ${onOpen ? styles.interactive : ''}`;
+  const cardClass = `${styles.card} ${rows === 1 ? styles.oneRow : styles.twoRows} ${rows === 1 && effectiveFull ? styles.fullBanner : ''} ${onOpen ? styles.interactive : ''}`;
   const isBusy = busyAction !== null;
 
   const renderStartButtons = (compact: boolean, wide: boolean) => (
@@ -325,7 +325,9 @@ export function NapperCard({
         data-napper-action="start-nap"
       >
         <CloudGlyph className={compact ? styles.buttonIconSm : styles.buttonIcon} />
-        <span>{busyAction === 'start-nap' ? t('Starting…') : t('Start nap')}</span>
+        <span class={styles.buttonText}>
+          {busyAction === 'start-nap' ? t('Starting…') : t('Start nap')}
+        </span>
       </button>
       <button
         type="button"
@@ -339,13 +341,16 @@ export function NapperCard({
         data-napper-action="start-night"
       >
         <MoonSimpleGlyph className={compact ? styles.buttonIconSm : styles.buttonIcon} />
-        <span>
-          {busyAction === 'start-night'
-            ? t('Starting…')
-            : wide
-              ? t('Start night sleep')
-              : t('Night sleep')}
-        </span>
+        {busyAction === 'start-night' ? (
+          <span class={styles.buttonText}>{t('Starting…')}</span>
+        ) : wide ? (
+          <>
+            <span class={`${styles.buttonText} ${styles.labelWide}`}>{t('Start night sleep')}</span>
+            <span class={`${styles.buttonText} ${styles.labelNarrow}`}>{t('Night sleep')}</span>
+          </>
+        ) : (
+          <span class={styles.buttonText}>{t('Night sleep')}</span>
+        )}
       </button>
     </>
   );
@@ -371,7 +376,7 @@ export function NapperCard({
         ) : (
           <CloudGlyph className={styles.buttonIcon} />
         )}
-        <span>
+        <span class={styles.buttonText}>
           {busyAction === action ? t('Starting…') : isNight ? t('Night sleep') : t('Start nap')}
         </span>
       </button>
@@ -381,14 +386,6 @@ export function NapperCard({
   const renderStopButton = (wide: boolean, largeCta = false) => {
     const isNap = phase === 'nap';
     const action: NapperAction = isNap ? 'end-nap' : 'wake-up';
-    const label =
-      busyAction === action
-        ? t('Stopping…')
-        : isNap
-          ? t('End nap')
-          : wide
-            ? t('Log wake up')
-            : t('Wake up');
 
     return (
       <button
@@ -407,7 +404,18 @@ export function NapperCard({
         ) : (
           <SunriseGlyph className={styles.buttonIcon} />
         )}
-        <span>{label}</span>
+        {busyAction === action ? (
+          <span class={styles.buttonText}>{t('Stopping…')}</span>
+        ) : isNap ? (
+          <span class={styles.buttonText}>{t('End nap')}</span>
+        ) : wide ? (
+          <>
+            <span class={`${styles.buttonText} ${styles.labelWide}`}>{t('Log wake up')}</span>
+            <span class={`${styles.buttonText} ${styles.labelNarrow}`}>{t('Wake up')}</span>
+          </>
+        ) : (
+          <span class={styles.buttonText}>{t('Wake up')}</span>
+        )}
       </button>
     );
   };
@@ -450,56 +458,61 @@ export function NapperCard({
     /* -------------------- 4×1 (full, 1 row) -------------------- */
     if (rows === 1 && effectiveFull) {
       return (
-        <div class={styles.rowFlex}>
-          <div class={styles.identity4x1}>
-            <span class={`${styles.disc} ${styles.discMd}`}>{phaseGlyph(phase)}</span>
-            <div class={styles.identity4x1Text}>
-              <h2 id={titleId} class={`${styles.title} ${styles.titleLarge}`}>
-                {title}
-              </h2>
-              <span class={`${styles.pill} ${styles.pillStacked}`}>
-                <span class={styles.dot} aria-hidden="true" />
-                {phaseLabel}
-              </span>
+        <div class={`${styles.rowFlex} ${styles.row4x1}`}>
+          <div class={styles.top4x1}>
+            <div class={styles.identity4x1}>
+              <span class={`${styles.disc} ${styles.discMd}`}>{phaseGlyph(phase)}</span>
+              <div class={styles.identity4x1Text}>
+                <h2 id={titleId} class={`${styles.title} ${styles.titleLarge}`}>
+                  {title}
+                </h2>
+                <span class={`${styles.pill} ${styles.pillStacked}`}>
+                  <span class={styles.dot} aria-hidden="true" />
+                  {phaseLabel}
+                </span>
+              </div>
             </div>
-          </div>
 
-          <div class={styles.zoneMid}>
-            {phase === 'nap' && reading.progressPct !== undefined ? (
-              <>
-                <div class={styles.midNapTop}>
-                  <strong class={`${styles.num} ${styles.numMd}`} data-testid="napper-primary">
-                    {primaryValue}
-                  </strong>
-                  {subLine && <span class={styles.sub}>{subLine}</span>}
-                </div>
-                <div class={`${styles.progressWrap} ${styles.progressWrapTight}`}>
-                  <div class={styles.progressTrack}>
-                    <div class={styles.progressFill} style={{ width: `${reading.progressPct}%` }} />
+            <div class={styles.zoneMid}>
+              {phase === 'nap' && reading.progressPct !== undefined ? (
+                <>
+                  <div class={styles.midNapTop}>
+                    <strong class={`${styles.num} ${styles.numMd}`} data-testid="napper-primary">
+                      {primaryValue}
+                    </strong>
+                    {subLine && <span class={`${styles.sub} ${styles.midNapSub}`}>{subLine}</span>}
                   </div>
-                </div>
-              </>
-            ) : (
-              <>
-                {eyebrow && (
-                  <span class={styles.label}>
-                    {badgeRight ? `${eyebrow} · ${badgeRight}` : eyebrow}
-                  </span>
-                )}
-                <div class={styles.midLine}>
-                  <strong class={`${styles.num} ${styles.numMd}`} data-testid="napper-primary">
-                    {primaryValue}
-                  </strong>
-                  {(subLine || footerLine) && (
-                    <span
-                      class={`${styles.sub} ${styles.midLineSub} ${phase === 'unavailable' ? styles.subError : ''}`}
-                    >
-                      {[subLine, phase === 'awake' ? footerLine : ''].filter(Boolean).join(' · ')}
+                  <div class={`${styles.progressWrap} ${styles.progressWrapTight}`}>
+                    <div class={styles.progressTrack}>
+                      <div
+                        class={styles.progressFill}
+                        style={{ width: `${reading.progressPct}%` }}
+                      />
+                    </div>
+                  </div>
+                </>
+              ) : (
+                <>
+                  {eyebrow && (
+                    <span class={styles.label}>
+                      {badgeRight ? `${eyebrow} · ${badgeRight}` : eyebrow}
                     </span>
                   )}
-                </div>
-              </>
-            )}
+                  <div class={styles.midLine}>
+                    <strong class={`${styles.num} ${styles.numMd}`} data-testid="napper-primary">
+                      {primaryValue}
+                    </strong>
+                    {(subLine || footerLine) && (
+                      <span
+                        class={`${styles.sub} ${styles.midLineSub} ${phase === 'unavailable' ? styles.subError : ''}`}
+                      >
+                        {[subLine, phase === 'awake' ? footerLine : ''].filter(Boolean).join(' · ')}
+                      </span>
+                    )}
+                  </div>
+                </>
+              )}
+            </div>
           </div>
 
           {phase === 'awake' && (
@@ -624,6 +637,11 @@ export function NapperCard({
               {subLine && (
                 <span class={`${styles.sub} ${phase === 'unavailable' ? styles.subError : ''}`}>
                   {subLine}
+                </span>
+              )}
+              {footerLine && (
+                <span class={`${styles.sub} ${styles.subFooter} ${styles.footerNarrowOnly}`}>
+                  {footerLine}
                 </span>
               )}
               {phase === 'nap' && reading.progressPct !== undefined && (

@@ -47,16 +47,18 @@ function getClockFormatter(timeZone?: string): Intl.DateTimeFormat {
 /** Extracts 24-hour clock hour (0-23) and minute (0-59) in the given time zone. */
 export function extractClockParts(ms: number, timeZone?: string): ClockParts {
   const formatted = getClockFormatter(timeZone).format(new Date(ms));
-  const match = formatted.match(/^(\d{2}):(\d{2})$/);
+  const match = formatted.match(/(\d{1,2})\D+(\d{2})/);
 
   if (match) {
     const rawHour = Number(match[1]);
     const minute = Number(match[2]);
 
-    return {
-      hour: rawHour === 24 ? 0 : rawHour,
-      minute,
-    };
+    if (rawHour >= 0 && rawHour <= 24 && minute >= 0 && minute <= 59) {
+      return {
+        hour: rawHour === 24 ? 0 : rawHour,
+        minute,
+      };
+    }
   }
 
   const date = new Date(ms);
@@ -228,4 +230,36 @@ export function isClockHourOutOfRange(
   }
 
   return true;
+}
+
+/** Returns true when two epoch timestamps fall within the same calendar minute. */
+export function isSameClockMinute(firstMs: number, secondMs: number): boolean {
+  return Math.floor(firstMs / 60_000) === Math.floor(secondMs / 60_000);
+}
+
+/**
+ * Steps a timestamp forward or backward by `deltaMinutes` on whole-minute boundaries
+ * and clamps the result to `[minMs, maxMs]`.
+ */
+export function stepClockTime(
+  valueMs: number,
+  deltaMinutes: number,
+  options: Pick<ClockBounds, 'minMs' | 'maxMs'> = {},
+): number {
+  const { minMs, maxMs } = options;
+  const aligned = Math.floor(valueMs / 60_000) * 60_000;
+  const candidate = aligned + deltaMinutes * 60_000;
+
+  return clampToBounds(candidate, minMs, maxMs);
+}
+
+/** Returns true when stepping by `deltaMinutes` moves to a different valid minute. */
+export function canStepClockTime(
+  valueMs: number,
+  deltaMinutes: number,
+  options: Pick<ClockBounds, 'minMs' | 'maxMs'> = {},
+): boolean {
+  const next = stepClockTime(valueMs, deltaMinutes, options);
+
+  return !isSameClockMinute(next, valueMs);
 }

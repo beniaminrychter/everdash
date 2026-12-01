@@ -32,11 +32,21 @@ function offlineShell(): Plugin {
         'icons/icon-512.png',
       ];
       const hash = createHash('sha256');
-      hash.update('everdash-shell-v4-ignore-static-vary-and-fragment');
+      hash.update('everdash-shell-v5-app-version-meta');
       [...files, ...publicFiles]
         .sort()
         .forEach((name) => hash.update(readFileSync(resolve(directory, name))));
       const version = hash.digest('hex').slice(0, 12);
+      const indexPath = resolve(directory, 'index.html');
+      const rawHtml = readFileSync(indexPath, 'utf-8');
+      const versionMeta = `<meta name="everdash-app-version" content="${version}" />`;
+      const updatedHtml = rawHtml.includes('name="everdash-app-version"')
+        ? rawHtml.replace(
+            /<meta\s+name="everdash-app-version"\s+content="[^"]*"\s*\/?>/i,
+            versionMeta,
+          )
+        : rawHtml.replace('</head>', `    ${versionMeta}\n  </head>`);
+      writeFileSync(indexPath, updatedHtml);
       const precache = JSON.stringify([
         './',
         ...files.map((name) => `./${name}`),

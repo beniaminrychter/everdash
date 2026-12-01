@@ -23,9 +23,12 @@ import {
 } from '@everdash/dashboard/features/napper/data/format';
 import {
   applyClockParts,
+  canStepClockTime,
   extractClockParts,
   isClockHourOutOfRange,
   isClockMinuteOutOfRange,
+  isSameClockMinute,
+  stepClockTime,
 } from '@everdash/dashboard/features/napper/data/wheelTime';
 import {
   applyBabyPreset,
@@ -488,6 +491,27 @@ test('wheel time helpers extract, apply, clamp, and cross midnight in configured
     timeZone: tz,
   });
   assert.equal(prevNight, Date.parse('2026-11-29T23:50:00+01:00'));
+
+  // Stepper helpers align to whole minutes, roll across hour/midnight boundaries, and clamp cleanly.
+  const withSeconds = Date.parse('2026-11-30T08:00:42+01:00');
+  const minMs = withSeconds - 18 * 3_600_000;
+  const oneBack = stepClockTime(withSeconds, -1, { maxMs: withSeconds, minMs });
+  assert.equal(oneBack, Date.parse('2026-11-30T07:59:00+01:00'));
+  assert.equal(isSameClockMinute(oneBack, withSeconds), false);
+  assert.equal(canStepClockTime(withSeconds, 1, { maxMs: withSeconds, minMs }), false);
+  assert.equal(canStepClockTime(withSeconds, -1, { maxMs: withSeconds, minMs }), true);
+  assert.equal(canStepClockTime(oneBack, 1, { maxMs: withSeconds, minMs }), true);
+  assert.equal(
+    isSameClockMinute(stepClockTime(oneBack, 1, { maxMs: withSeconds, minMs }), withSeconds),
+    true,
+  );
+  assert.equal(
+    stepClockTime(Date.parse('2026-11-30T00:05:10+01:00'), -60, {
+      maxMs: afterMidnight,
+      minMs: afterMidnight - 18 * 3_600_000,
+    }),
+    Date.parse('2026-11-29T23:05:00+01:00'),
+  );
 });
 
 function catalogOption(entityId: string, name: string): EntityOption {

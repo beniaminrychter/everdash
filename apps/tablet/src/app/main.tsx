@@ -6,6 +6,7 @@ import { App } from './App';
 import { useRuntimeConfig } from './hooks/useRuntimeConfig';
 import { registerWorker } from './registerWorker';
 import { removeReloadMarker } from './hardReload';
+import { checkForAppUpdate } from './appUpdate';
 import { StatusPage } from './StatusPage';
 import { validateDashboard } from '@everdash/contracts/config/validate';
 import type { RuntimeSnapshot } from '@everdash/dashboard/features/configuration/data/api';
@@ -18,6 +19,7 @@ interface BootstrapResponse {
   revision?: string;
   config?: unknown;
   language?: string;
+  appVersion?: string;
 }
 
 removeReloadMarker();
@@ -125,6 +127,7 @@ function loadAuthorizedDashboard(pinEnabled = false) {
       render(<StatusPage mode="error" message={message} onRetry={loadDashboard} />, root);
       return;
     }
+    checkForAppUpdate(response.appVersion);
     const parsed = validateDashboard(response.config);
     if (!parsed.ok) {
       render(
@@ -180,7 +183,8 @@ function loadDashboard(afterRegistration = false) {
   request.timeout = 10000;
   request.addEventListener('load', () => {
     try {
-      const access = JSON.parse(request.responseText) as { status: string };
+      const access = JSON.parse(request.responseText) as { status: string; appVersion?: string };
+      checkForAppUpdate(access.appVersion);
       if (access.status === 'registered') {
         sessionRejectedAttempt = 0;
         loadAuthorizedDashboard(true);

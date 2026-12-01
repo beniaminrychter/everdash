@@ -261,6 +261,7 @@
 .infoCol {
   min-width: 0;
   flex: 1;
+  overflow: hidden;
 }
 
 .titleInline {
@@ -310,6 +311,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  min-width: 0;
+  overflow: hidden;
   border: 1px solid transparent;
   font-family: inherit;
   font-weight: 650;
@@ -320,6 +323,24 @@
     transform 0.12s,
     opacity 0.15s,
     background 0.15s;
+}
+
+.buttonText {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.labelWide {
+  display: inline;
+}
+
+.labelNarrow {
+  display: none;
+}
+
+.footerNarrowOnly {
+  display: none;
 }
 
 .button:active:not(:disabled) {
@@ -391,13 +412,24 @@
 
 .ctaBtn {
   height: 72px;
-  min-width: 112px;
-  padding: 0 16px;
+  min-width: 96px;
+  padding: 0 13px;
   border-radius: 18px;
   font-size: 13.5px;
 }
 
 /* 4x1 zoned row */
+.row4x1 {
+  min-width: 0;
+}
+
+.top4x1 {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+}
+
 .identity4x1 {
   display: flex;
   align-items: center;
@@ -408,11 +440,13 @@
 .identity4x1Text {
   margin-left: 12px;
   min-width: 0;
+  overflow: hidden;
 }
 
 .zoneMid {
   flex: 1;
   min-width: 0;
+  overflow: hidden;
   margin-left: 14px;
   padding-left: 16px;
   border-left: 1px solid var(--line);
@@ -434,6 +468,10 @@
   align-items: baseline;
   justify-content: space-between;
   min-width: 0;
+}
+
+.midNapSub {
+  margin-left: 8px;
 }
 
 .rowBtns {
@@ -564,6 +602,37 @@
 }
 
 /* Responsive adjustments */
+@media (max-width: 720px) {
+  .identity4x1 {
+    min-width: 0;
+  }
+
+  .zoneMid {
+    margin-left: 10px;
+    padding-left: 12px;
+  }
+
+  .midLine {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .midLineSub {
+    margin-left: 0;
+    margin-top: 2px;
+    max-width: 100%;
+  }
+
+  .rowBtns {
+    margin-left: 10px;
+  }
+
+  .rowBtns .button {
+    padding: 0 12px;
+    font-size: 13px;
+  }
+}
+
 @media (max-width: 599px) {
   .oneRow {
     height: 100px;
@@ -571,6 +640,13 @@
     max-height: 100px;
     padding: 10px 13px;
     border-radius: 24px;
+  }
+
+  .oneRow.fullBanner {
+    height: auto;
+    min-height: 100px;
+    max-height: none;
+    padding: 13px 14px;
   }
 
   .twoRows {
@@ -585,19 +661,87 @@
     display: none;
   }
 
+  .footerNarrowOnly {
+    display: block;
+  }
+
+  .labelWide {
+    display: none;
+  }
+
+  .labelNarrow {
+    display: inline;
+  }
+
+  .row4x1 {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .top4x1 {
+    width: 100%;
+  }
+
   .identity4x1 {
     min-width: 0;
+    flex-shrink: 1;
+  }
+
+  .identity4x1 .discMd {
+    width: 40px;
+    height: 40px;
+  }
+
+  .identity4x1Text {
+    margin-left: 10px;
   }
 
   .zoneMid {
-    margin-left: 10px;
-    padding-left: 10px;
+    margin-left: 12px;
+    padding-left: 12px;
+  }
+
+  .midLine,
+  .midNapTop {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .midLineSub,
+  .midNapSub {
+    margin-left: 0;
+    margin-top: 2px;
+    max-width: 100%;
+  }
+
+  .numMd {
+    font-size: 22px;
+  }
+
+  .rowBtns {
+    width: 100%;
+    margin-left: 0;
+    margin-top: 12px;
+  }
+
+  .rowBtns .button {
+    flex: 1;
+    min-width: 0;
+    height: 42px;
+    padding: 0 10px;
+    border-radius: 14px;
+    font-size: 13px;
+  }
+
+  .actionsRow .button {
+    padding: 0 10px;
+    font-size: 13px;
   }
 
   .ctaBtn {
     height: 68px;
-    min-width: 104px;
-    padding: 0 13px;
+    min-width: 92px;
+    padding: 0 12px;
     border-radius: 16px;
     font-size: 13px;
   }
@@ -609,6 +753,13 @@
   max-height: 100px;
   padding: 10px 13px;
   border-radius: 24px;
+}
+
+:global([data-bp-599]) .oneRow.fullBanner {
+  height: auto;
+  min-height: 100px;
+  max-height: none;
+  padding: 13px 14px;
 }
 
 :global([data-bp-599]) .twoRows {
@@ -623,24 +774,120 @@
   display: none;
 }
 
+:global([data-bp-599]) .footerNarrowOnly {
+  display: block;
+}
+
+:global([data-bp-599]) .labelWide {
+  display: none;
+}
+
+:global([data-bp-599]) .labelNarrow {
+  display: inline;
+}
+
+:global([data-bp-599]) .row4x1 {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+:global([data-bp-599]) .top4x1 {
+  width: 100%;
+}
+
 :global([data-bp-599]) .identity4x1 {
   min-width: 0;
+  flex-shrink: 1;
+}
+
+:global([data-bp-599]) .identity4x1 .discMd {
+  width: 40px;
+  height: 40px;
+}
+
+:global([data-bp-599]) .identity4x1Text {
+  margin-left: 10px;
 }
 
 :global([data-bp-599]) .zoneMid {
-  margin-left: 10px;
-  padding-left: 10px;
+  margin-left: 12px;
+  padding-left: 12px;
+}
+
+:global([data-bp-599]) .midLine,
+:global([data-bp-599]) .midNapTop {
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+:global([data-bp-599]) .midLineSub,
+:global([data-bp-599]) .midNapSub {
+  margin-left: 0;
+  margin-top: 2px;
+  max-width: 100%;
+}
+
+:global([data-bp-599]) .numMd {
+  font-size: 22px;
+}
+
+:global([data-bp-599]) .rowBtns {
+  width: 100%;
+  margin-left: 0;
+  margin-top: 12px;
+}
+
+:global([data-bp-599]) .rowBtns .button {
+  flex: 1;
+  min-width: 0;
+  height: 42px;
+  padding: 0 10px;
+  border-radius: 14px;
+  font-size: 13px;
+}
+
+:global([data-bp-599]) .actionsRow .button {
+  padding: 0 10px;
+  font-size: 13px;
 }
 
 :global([data-bp-599]) .ctaBtn {
   height: 68px;
-  min-width: 104px;
-  padding: 0 13px;
+  min-width: 92px;
+  padding: 0 12px;
   border-radius: 16px;
   font-size: 13px;
 }
 
 @media (max-width: 360px) {
+  .oneRow.fullBanner {
+    padding: 11px 12px;
+  }
+
+  .identity4x1 .discMd {
+    width: 36px;
+    height: 36px;
+  }
+
+  .identity4x1Text {
+    margin-left: 8px;
+  }
+
+  .zoneMid {
+    margin-left: 8px;
+    padding-left: 8px;
+  }
+
+  .numMd {
+    font-size: 20px;
+  }
+
+  .rowBtns .button,
+  .actionsRow .button {
+    padding: 0 8px;
+    font-size: 12px;
+  }
+
   .twoRows {
     height: 210px;
     min-height: 210px;
@@ -654,6 +901,34 @@
   .numXl {
     font-size: 32px;
   }
+}
+
+:global([data-bp-360]) .oneRow.fullBanner {
+  padding: 11px 12px;
+}
+
+:global([data-bp-360]) .identity4x1 .discMd {
+  width: 36px;
+  height: 36px;
+}
+
+:global([data-bp-360]) .identity4x1Text {
+  margin-left: 8px;
+}
+
+:global([data-bp-360]) .zoneMid {
+  margin-left: 8px;
+  padding-left: 8px;
+}
+
+:global([data-bp-360]) .numMd {
+  font-size: 20px;
+}
+
+:global([data-bp-360]) .rowBtns .button,
+:global([data-bp-360]) .actionsRow .button {
+  padding: 0 8px;
+  font-size: 12px;
 }
 
 :global([data-bp-360]) .twoRows {
@@ -751,6 +1026,32 @@
     border-radius: 22px;
   }
 
+  :global([data-compact]) .oneRow.fullBanner {
+    height: auto;
+    min-height: 80px;
+    max-height: none;
+    padding: 11px 13px;
+  }
+
+  :global([data-compact]) .identity4x1 .discMd {
+    width: 36px;
+    height: 36px;
+  }
+
+  :global([data-compact]) .numMd {
+    font-size: 20px;
+  }
+
+  :global([data-compact]) .rowBtns {
+    margin-top: 10px;
+  }
+
+  :global([data-compact]) .rowBtns .button {
+    height: 38px;
+    border-radius: 12px;
+    font-size: 12.5px;
+  }
+
   :global([data-compact]) .twoRows {
     height: 176px;
     min-height: 176px;
@@ -761,8 +1062,8 @@
 
   :global([data-compact]) .ctaBtn {
     height: 56px;
-    min-width: 98px;
-    padding: 0 12px;
+    min-width: 88px;
+    padding: 0 11px;
     border-radius: 14px;
   }
 }
@@ -772,6 +1073,32 @@
   min-height: 80px;
   max-height: 80px;
   border-radius: 22px;
+}
+
+:global([data-compact][data-bp-599]) .oneRow.fullBanner {
+  height: auto;
+  min-height: 80px;
+  max-height: none;
+  padding: 11px 13px;
+}
+
+:global([data-compact][data-bp-599]) .identity4x1 .discMd {
+  width: 36px;
+  height: 36px;
+}
+
+:global([data-compact][data-bp-599]) .numMd {
+  font-size: 20px;
+}
+
+:global([data-compact][data-bp-599]) .rowBtns {
+  margin-top: 10px;
+}
+
+:global([data-compact][data-bp-599]) .rowBtns .button {
+  height: 38px;
+  border-radius: 12px;
+  font-size: 12.5px;
 }
 
 :global([data-compact][data-bp-599]) .twoRows {
@@ -784,8 +1111,8 @@
 
 :global([data-compact][data-bp-599]) .ctaBtn {
   height: 56px;
-  min-width: 98px;
-  padding: 0 12px;
+  min-width: 88px;
+  padding: 0 11px;
   border-radius: 14px;
 }
 

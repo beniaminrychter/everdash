@@ -42,7 +42,18 @@ export function registerStaticFiles(
       }
       try {
         const body = await readFile(path);
-        reply.header('Content-Type', contentTypes[extname(path)] ?? 'application/octet-stream');
+        const extension = extname(path);
+        const isEntryOrWorker =
+          extension === '.html' ||
+          requestedPath === '' ||
+          requestedPath === 'sw.js' ||
+          requestedPath === 'manifest.json';
+        reply.header('Content-Type', contentTypes[extension] ?? 'application/octet-stream');
+        if (isEntryOrWorker) {
+          reply.header('Cache-Control', 'no-cache');
+        } else if (requestedPath.startsWith('assets/')) {
+          reply.header('Cache-Control', 'public, max-age=31536000, immutable');
+        }
         reply.header('X-Content-Type-Options', 'nosniff');
         reply.header('Referrer-Policy', 'no-referrer');
         if (sandboxed) {

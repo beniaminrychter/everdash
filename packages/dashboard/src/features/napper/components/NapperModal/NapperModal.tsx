@@ -37,6 +37,7 @@ import {
   TrashGlyph,
 } from '../NapperCard/NapperIcons';
 import { TimeWheelPicker } from '../TimeWheelPicker/TimeWheelPicker';
+import { isSameClockMinute } from '../../data/wheelTime';
 import styles from './NapperModal.module.css';
 
 export const NAPPER_MODAL_INACTIVITY_MS = 60_000;
@@ -250,7 +251,7 @@ export function NapperModal({
     customActionMs !== null ? Math.max(actionMinMs, Math.min(now, customActionMs)) : now;
   const handleActionTimeChange = useCallback(
     (nextMs: number) => {
-      if (Math.abs(nextMs - now) < 60_000) {
+      if (isSameClockMinute(nextMs, now)) {
         setCustomActionMs(null);
 
         return;

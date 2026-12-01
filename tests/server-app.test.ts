@@ -191,13 +191,33 @@ test('serves only files rooted in the configured static directory', async () => 
   const outside = join(directory, 'private.json');
   const publicDirectory = join(directory, 'public');
   await mkdir(publicDirectory);
-  await writeFile(join(publicDirectory, 'index.html'), '<main>EverDash</main>');
+  await mkdir(join(publicDirectory, 'assets'));
+  await writeFile(
+    join(publicDirectory, 'index.html'),
+    '<head><meta name="everdash-app-version" content="abc123def456" /></head><main>EverDash</main>',
+  );
+  await writeFile(join(publicDirectory, 'sw.js'), '/* sw */');
+  await writeFile(join(publicDirectory, 'assets', 'app-abc123.js'), 'console.log(1);');
   await writeFile(outside, '{"secret":true}');
   try {
-    await withApp('direct', { staticDirectory: publicDirectory }, async (app) => {
+    await withApp('direct', { authorized: true, staticDirectory: publicDirectory }, async (app) => {
       const home = await app.inject({ method: 'GET', url: '/' });
       assert.equal(home.statusCode, 200);
+      assert.equal(home.headers['cache-control'], 'no-cache');
       assert.match(home.body, /EverDash/);
+
+      const worker = await app.inject({ method: 'GET', url: '/sw.js' });
+      assert.equal(worker.statusCode, 200);
+      assert.equal(worker.headers['cache-control'], 'no-cache');
+
+      const asset = await app.inject({ method: 'GET', url: '/assets/app-abc123.js' });
+      assert.equal(asset.statusCode, 200);
+      assert.equal(asset.headers['cache-control'], 'public, max-age=31536000, immutable');
+
+      const bootstrap = await app.inject({ method: 'GET', url: '/api/bootstrap' });
+      assert.equal(bootstrap.statusCode, 200);
+      assert.equal(bootstrap.json().appVersion, 'abc123def456');
+
       const traversal = await app.inject({ method: 'GET', url: '/%2e%2e/private.json' });
       assert.equal(traversal.statusCode, 404);
       assert.equal((await app.inject({ method: 'GET', url: '/api/private.json' })).statusCode, 404);

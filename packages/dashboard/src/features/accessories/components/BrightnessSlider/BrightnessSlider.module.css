@@ -15,6 +15,7 @@
   border-radius: 40px;
   background: var(--surface-strong);
   cursor: pointer;
+  touch-action: none;
   -webkit-tap-highlight-color: transparent;
   -webkit-user-select: none;
   user-select: none;
