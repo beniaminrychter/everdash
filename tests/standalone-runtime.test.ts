@@ -105,7 +105,15 @@ test('device registration issues a persistent cookie, regenerates single-use cod
     assert.equal(registered.statusCode, 200);
     const setCookie = String(registered.headers['set-cookie']);
     assert.match(setCookie, /HttpOnly/);
-    assert.match(setCookie, /Max-Age=315360000/);
+    assert.match(setCookie, /Max-Age=34560000/);
+    assert.match(setCookie, /Expires=[^;]+GMT/);
+    const registeredBody = registered.json() as {
+      ok: boolean;
+      deviceId: string;
+      sessionToken: string;
+    };
+    assert.equal(registeredBody.ok, true);
+    assert.ok(registeredBody.sessionToken);
 
     // Code is single-use and cannot be reused.
     const reuse = await app.inject({
@@ -116,18 +124,57 @@ test('device registration issues a persistent cookie, regenerates single-use cod
     });
     assert.equal(reuse.statusCode, 401);
 
-    // The issued device cookie stays authorized across requests.
+    // The issued device cookie stays authorized across requests and refreshes the cookie.
     const session = /everdash_tablet=([^;]+)/.exec(setCookie)?.[1];
     assert.ok(session);
+    assert.equal(registeredBody.sessionToken, session);
     const cookie = `everdash_tablet=${session}`;
     const status = await app.inject({ method: 'GET', url: '/api/access', headers: { cookie } });
     assert.equal(status.json().status, 'registered');
+    assert.equal(status.json().sessionToken, session);
+    assert.match(String(status.headers['set-cookie']), /Max-Age=34560000/);
+    assert.match(String(status.headers['set-cookie']), /Expires=[^;]+GMT/);
     const bootstrap = await app.inject({
       method: 'GET',
       url: '/api/bootstrap',
       headers: { cookie },
     });
     assert.notEqual(bootstrap.statusCode, 401);
+
+    // If iOS drops the cookie after reboot, the backup device header recovers the session and re-issues the cookie.
+    const recoveredAccess = await app.inject({
+      method: 'GET',
+      url: '/api/access',
+      headers: { 'x-everdash-device': session },
+    });
+    assert.equal(recoveredAccess.statusCode, 200);
+    assert.equal(recoveredAccess.json().status, 'registered');
+    assert.equal(recoveredAccess.json().sessionToken, session);
+    assert.match(String(recoveredAccess.headers['set-cookie']), /everdash_tablet=/);
+    assert.match(String(recoveredAccess.headers['set-cookie']), /Expires=[^;]+GMT/);
+
+    const recoveredBootstrap = await app.inject({
+      method: 'GET',
+      url: '/api/bootstrap',
+      headers: { 'x-everdash-device': session },
+    });
+    assert.notEqual(recoveredBootstrap.statusCode, 401);
+    assert.match(String(recoveredBootstrap.headers['set-cookie']), /everdash_tablet=/);
+
+    const recoveredSwatches = await app.inject({
+      method: 'GET',
+      url: '/api/light-swatches',
+      headers: { 'x-everdash-device': session },
+    });
+    assert.equal(recoveredSwatches.statusCode, 200);
+
+    // The tablet device header must never grant access to admin management routes.
+    const adminAttempt = await app.inject({
+      method: 'GET',
+      url: '/api/manage/devices',
+      headers: { 'x-everdash-device': session },
+    });
+    assert.equal(adminAttempt.statusCode, 401);
 
     const unregistered = await app.inject({
       method: 'POST',
@@ -136,12 +183,19 @@ test('device registration issues a persistent cookie, regenerates single-use cod
     });
     assert.equal(unregistered.statusCode, 200);
     assert.match(String(unregistered.headers['set-cookie']), /Max-Age=0/);
+    assert.match(
+      String(unregistered.headers['set-cookie']),
+      /Expires=Thu, 01 Jan 1970 00:00:00 GMT/,
+    );
     assert.match(String(unregistered.headers['set-cookie']), /SameSite=Lax/);
     assert.equal(tabletAccess.overview().devices.length, 0);
-    assert.equal(
-      (await app.inject({ method: 'GET', url: '/api/access', headers: { cookie } })).json().status,
-      'registration_required',
-    );
+    const revokedCheck = await app.inject({
+      method: 'GET',
+      url: '/api/access',
+      headers: { cookie, 'x-everdash-device': session },
+    });
+    assert.equal(revokedCheck.json().status, 'registration_required');
+    assert.match(String(revokedCheck.headers['set-cookie']), /Max-Age=0/);
 
     // iOS 12 PWAs omit SameSite so WebKit does not drop the cookie on Home Screen launches.
     const ios12Code = tabletAccess.overview().registrationCode;
@@ -175,10 +229,11 @@ test('device registration issues a persistent cookie, regenerates single-use cod
     const ios12Unregistered = await app.inject({
       method: 'POST',
       url: '/api/access/unregister',
-      headers: { ...ios12Headers, cookie: ios12Cookie },
+      headers: { ...ios12Headers, 'x-everdash-device': ios12Session },
     });
     assert.equal(ios12Unregistered.statusCode, 200);
     assert.doesNotMatch(String(ios12Unregistered.headers['set-cookie']), /SameSite=/i);
+    assert.equal(tabletAccess.overview().devices.length, 0);
   } finally {
     await app.close();
     await rm(directory, { recursive: true, force: true });

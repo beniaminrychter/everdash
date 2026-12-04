@@ -6,7 +6,7 @@ import {
 } from '@everdash/contracts/types/lightSwatches';
 import type { SavedLightSwatch } from '@everdash/contracts/types/lightSwatches';
 import type { ServerDependencies } from '../app';
-import { readCookie, TABLET_COOKIE } from '../auth/admin-cookies';
+import { resolveTabletSession, tabletCookie, tabletSameSite } from '../auth/admin-cookies';
 import { readHomeAssistantLanguage } from '../home-assistant/language';
 import { filterConfiguredStates, validateServiceCommand } from '../home-assistant/policy';
 import { expectedOriginFor, requireTabletAccess } from './access-policy';
@@ -98,8 +98,19 @@ export function registerApiRoutes(app: FastifyInstance, dependencies: ServerDepe
       return;
     }
     if (dependencies.tabletAccess) {
-      const session = readCookie(request.headers.cookie, TABLET_COOKIE) ?? '';
-      dependencies.tabletAccess.touchSession(session, request.ip);
+      const resolved = resolveTabletSession(request.headers, (session) =>
+        dependencies.tabletAccess!.authorized(session),
+      );
+      if (resolved) {
+        dependencies.tabletAccess.touchSession(resolved.session, request.ip);
+        if (!resolved.fromCookie) {
+          const sameSite = tabletSameSite(request.headers['user-agent']);
+          reply.header(
+            'Set-Cookie',
+            tabletCookie(resolved.session, request.protocol === 'https', sameSite),
+          );
+        }
+      }
     }
     const snapshot = config.read();
     if (!snapshot) {

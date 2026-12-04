@@ -1,5 +1,6 @@
 import { normalizeSavedLightSwatches } from '@everdash/contracts/types/lightSwatches';
 import type { SavedLightSwatch } from '@everdash/contracts/types/lightSwatches';
+import { applyTabletSessionHeader } from '@everdash/dashboard/shared/auth/tabletSession';
 
 function requestSwatches(
   method: 'GET' | 'PUT',
@@ -10,6 +11,7 @@ function requestSwatches(
     xhr.open(method, 'api/light-swatches');
     xhr.timeout = 10_000;
     xhr.setRequestHeader('Accept', 'application/json');
+    applyTabletSessionHeader(xhr);
 
     if (body !== undefined) {
       xhr.setRequestHeader('Content-Type', 'application/json');

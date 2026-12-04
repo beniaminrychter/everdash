@@ -8,7 +8,7 @@ import { ConnectorRepository } from './auth/connector-repository';
 import { HouseholdCredentialProvider } from './auth/credential-provider';
 import { OAuthCoordinator } from './auth/oauth-coordinator';
 import { actualOrigin } from './auth/oauth-http';
-import { ADMIN_COOKIE, TABLET_COOKIE, readCookie } from './auth/admin-cookies';
+import { ADMIN_COOKIE, readCookie, resolveTabletSession } from './auth/admin-cookies';
 import { createHomeAssistantClient, createSupervisorHomeAssistant } from './home-assistant/client';
 import type { HomeAssistantTransport } from './home-assistant/client';
 import { TabletAccess } from './auth/tablet-access';
@@ -100,7 +100,8 @@ export async function createStandaloneApp(options: StandaloneOptions = {}) {
         return !!session && !!oauth.readSession(session);
       },
       isTablet: (request) =>
-        tabletAccess.authorized(readCookie(request.headers.cookie, TABLET_COOKIE) ?? ''),
+        resolveTabletSession(request.headers, (session) => tabletAccess.authorized(session)) !==
+        null,
     },
     homeAssistant,
     staticDirectory,

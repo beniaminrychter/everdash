@@ -9,6 +9,14 @@ import { removeReloadMarker } from './hardReload';
 import { checkForAppUpdate } from './appUpdate';
 import { StatusPage } from './StatusPage';
 import { validateDashboard } from '@everdash/contracts/config/validate';
+import {
+  applyTabletSessionHeader,
+  clearTabletSession,
+  getTabletSession,
+  isValidTabletSessionToken,
+  loadTabletSession,
+  saveTabletSession,
+} from '@everdash/dashboard/shared/auth/tabletSession';
 import type { RuntimeSnapshot } from '@everdash/dashboard/features/configuration/data/api';
 import { resolveLanguage } from '@everdash/ui/i18n/index';
 import type { Language } from '@everdash/ui/i18n/index';
@@ -96,6 +104,7 @@ function loadAuthorizedDashboard(pinEnabled = false) {
   xhr.open('GET', 'api/bootstrap');
   xhr.timeout = 10_000;
   xhr.setRequestHeader('Accept', 'application/json');
+  applyTabletSessionHeader(xhr);
   xhr.addEventListener('load', () => {
     let response: BootstrapResponse;
     try {
@@ -176,19 +185,71 @@ function offline() {
 }
 
 let sessionRejectedAttempt = 0;
+let accessCheckSequence = 0;
 
-function loadDashboard(afterRegistration = false) {
+function loadDashboard(afterRegistration = false, attemptedAsyncRecovery = false) {
+  const sequence = ++accessCheckSequence;
+  const sentToken = getTabletSession();
   const request = new XMLHttpRequest();
+
   request.open('GET', '/api/access');
   request.timeout = 10000;
+  applyTabletSessionHeader(request);
   request.addEventListener('load', () => {
+    if (sequence !== accessCheckSequence) {
+      return;
+    }
+
+    if (request.status < 200 || request.status >= 300) {
+      render(
+        <StatusPage
+          mode="error"
+          message="EverDash could not be reached. Check the connection and retry."
+          onRetry={() => loadDashboard()}
+        />,
+        root,
+      );
+      return;
+    }
+
     try {
-      const access = JSON.parse(request.responseText) as { status: string; appVersion?: string };
+      const access = JSON.parse(request.responseText) as {
+        status?: string;
+        sessionToken?: unknown;
+        appVersion?: string;
+      };
       checkForAppUpdate(access.appVersion);
       if (access.status === 'registered') {
+        if (isValidTabletSessionToken(access.sessionToken)) {
+          void saveTabletSession(access.sessionToken);
+        }
         sessionRejectedAttempt = 0;
         loadAuthorizedDashboard(true);
-      } else {
+      } else if (access.status === 'registration_required') {
+        if (!attemptedAsyncRecovery) {
+          void loadTabletSession().then((recovered) => {
+            if (sequence !== accessCheckSequence) {
+              return;
+            }
+            if (recovered && recovered !== sentToken) {
+              loadDashboard(afterRegistration, true);
+              return;
+            }
+            void clearTabletSession();
+            if (afterRegistration) {
+              sessionRejectedAttempt += 1;
+            }
+            render(
+              <RegisterDeviceGate
+                onRegistered={() => loadDashboard(true)}
+                sessionErrorAttempt={sessionRejectedAttempt}
+              />,
+              root,
+            );
+          });
+          return;
+        }
+        void clearTabletSession();
         if (afterRegistration) {
           sessionRejectedAttempt += 1;
         }
@@ -196,6 +257,15 @@ function loadDashboard(afterRegistration = false) {
           <RegisterDeviceGate
             onRegistered={() => loadDashboard(true)}
             sessionErrorAttempt={sessionRejectedAttempt}
+          />,
+          root,
+        );
+      } else {
+        render(
+          <StatusPage
+            mode="error"
+            message="Cannot check dashboard access. Reload to retry."
+            onRetry={() => loadDashboard()}
           />,
           root,
         );
@@ -219,7 +289,18 @@ window.addEventListener('everdash-lock', () => {
   request.open('POST', '/api/access/unregister');
   request.timeout = 10_000;
   request.setRequestHeader('X-EverDash-Request', '1');
-  request.addEventListener('loadend', () => loadDashboard());
+  applyTabletSessionHeader(request);
+  request.addEventListener('loadend', () => {
+    if (request.status >= 200 && request.status < 300) {
+      void clearTabletSession().then(
+        () => loadDashboard(),
+        () => loadDashboard(),
+      );
+      return;
+    }
+
+    loadDashboard();
+  });
   request.send();
 });
 loadDashboard();

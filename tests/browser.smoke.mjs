@@ -1536,11 +1536,19 @@ try {
 
   const registerContext = await browser.newContext();
   await routeHaApi(registerContext);
+  const fixtureDeviceToken = `${'a'.repeat(32)}.${'b'.repeat(32)}.${'c'.repeat(64)}`;
   let deviceRegistered = false;
   let dropSessionOnce = true;
-  await registerContext.route('**/api/access', (route) =>
-    route.fulfill({ json: { status: deviceRegistered ? 'registered' : 'registration_required' } }),
-  );
+  let requireBackupHeader = false;
+  await registerContext.route('**/api/access', (route) => {
+    const headerToken = route.request().headers()['x-everdash-device'];
+    const registered = requireBackupHeader ? headerToken === fixtureDeviceToken : deviceRegistered;
+    return route.fulfill({
+      json: registered
+        ? { status: 'registered', sessionToken: fixtureDeviceToken }
+        : { status: 'registration_required' },
+    });
+  });
   await registerContext.route('**/api/access/register', (route) => {
     const payload = route.request().postDataJSON();
     assert.equal(payload.code, '482910');
@@ -1551,7 +1559,9 @@ try {
       return route.fulfill({ json: { ok: true, deviceId: 'dev1' } });
     }
     deviceRegistered = true;
-    return route.fulfill({ json: { ok: true, deviceId: 'dev1' } });
+    return route.fulfill({
+      json: { ok: true, deviceId: 'dev1', sessionToken: fixtureDeviceToken },
+    });
   });
   const registerPage = await registerContext.newPage();
   registerPage.on('pageerror', (error) => errors.push(error.message));
@@ -1596,8 +1606,15 @@ try {
   }
   await registerPage.getByRole('button', { name: 'Register', exact: true }).click();
   await expect(registerPage.getByRole('heading', { level: 1 })).toHaveText('First floor');
+  // Even if cookies and localStorage are wiped on cold restart, IndexedDB restores registration.
+  requireBackupHeader = true;
+  await registerContext.clearCookies();
+  await registerPage.evaluate(() => localStorage.removeItem('everdash:device-session:v1'));
   await registerPage.reload();
   await expect(registerPage.getByRole('heading', { level: 1 })).toHaveText('First floor');
+  await expect
+    .poll(() => registerPage.evaluate(() => localStorage.getItem('everdash:device-session:v1')))
+    .toBe(fixtureDeviceToken);
   await registerContext.close();
 
   const logoutContext = await browser.newContext();
@@ -1624,7 +1641,11 @@ try {
     });
   });
   await logoutContext.route('**/api/access', (route) =>
-    route.fulfill({ json: { status: logoutCompleted ? 'registration_required' : 'registered' } }),
+    route.fulfill({
+      json: logoutCompleted
+        ? { status: 'registration_required' }
+        : { status: 'registered', sessionToken: fixtureDeviceToken },
+    }),
   );
   const logoutPage = await logoutContext.newPage();
   logoutPage.on('pageerror', (error) => errors.push(error.message));
@@ -1668,6 +1689,10 @@ try {
   assert.equal(logoutRequests, 1);
   assert.equal(
     await logoutPage.evaluate(() => localStorage.getItem('everdash:offline-config:v1')),
+    null,
+  );
+  assert.equal(
+    await logoutPage.evaluate(() => localStorage.getItem('everdash:device-session:v1')),
     null,
   );
   assert.equal(

@@ -6,6 +6,7 @@ import type {
   NapperCommand,
   ServiceCommand,
 } from '@everdash/contracts/home-assistant/contracts';
+import { applyTabletSessionHeader } from '../auth/tabletSession';
 
 export type {
   CatalogApi,
@@ -40,6 +41,7 @@ export function createClient(baseUrl = ''): HomeAssistantClient {
       xhr.open(method, `${baseUrl}${path}`);
       xhr.timeout = 10_000;
       xhr.setRequestHeader('Accept', 'application/json');
+      applyTabletSessionHeader(xhr);
       if (data !== undefined) {
         xhr.setRequestHeader('Content-Type', 'application/json');
         xhr.setRequestHeader('X-EverDash-Request', '1');

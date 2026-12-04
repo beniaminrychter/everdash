@@ -62,7 +62,12 @@ export async function buildApp(dependencies: ServerDependencies): Promise<Fastif
     disableRequestLogging: true,
     logger: dependencies.logger
       ? {
-          redact: ['req.headers.authorization', 'req.headers.cookie', 'res.headers.set-cookie'],
+          redact: [
+            'req.headers.authorization',
+            'req.headers.cookie',
+            'req.headers.x-everdash-device',
+            'res.headers.set-cookie',
+          ],
         }
       : false,
     trustProxy: ingress

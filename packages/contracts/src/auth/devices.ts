@@ -16,6 +16,8 @@ export interface DevicesOverview {
 
 export interface TabletAccessResponse {
   status: 'registered' | 'registration_required';
+  sessionToken?: string;
+  appVersion?: string;
 }
 
 export type DashboardAddressReasonCode =

@@ -3,6 +3,7 @@ import type { ServerDependencies } from '../app';
 import {
   clearTabletCookie,
   readCookie,
+  resolveTabletSession,
   TABLET_COOKIE,
   tabletCookie,
   tabletSameSite,
@@ -136,13 +137,29 @@ export function registerTabletAccessRoutes(
   const failures = new Map<string, number[]>();
 
   app.get('/api/access', async (request, reply) => {
-    const session = readCookie(request.headers.cookie, TABLET_COOKIE) ?? '';
     const appVersion = readAppVersion();
     const versionField = appVersion ? { appVersion } : {};
-    if (access.authorized(session)) {
-      access.touchSession(session, request.ip);
-      return reply.send({ status: 'registered', ...versionField });
+    const sameSite = tabletSameSite(request.headers['user-agent']);
+    const resolved = resolveTabletSession(request.headers, (session) => access.authorized(session));
+
+    if (resolved) {
+      access.touchSession(resolved.session, request.ip);
+      return reply
+        .header(
+          'Set-Cookie',
+          tabletCookie(resolved.session, request.protocol === 'https', sameSite),
+        )
+        .send({
+          status: 'registered',
+          sessionToken: resolved.session,
+          ...versionField,
+        });
     }
+
+    if (readCookie(request.headers.cookie, TABLET_COOKIE)) {
+      reply.header('Set-Cookie', clearTabletCookie(request.protocol === 'https', sameSite));
+    }
+
     return reply.send({ status: access.status(), ...versionField });
   });
 
@@ -195,7 +212,7 @@ export function registerTabletAccessRoutes(
           'Set-Cookie',
           tabletCookie(registered.session, request.protocol === 'https', sameSite),
         )
-        .send({ ok: true, deviceId: registered.device.id });
+        .send({ ok: true, deviceId: registered.device.id, sessionToken: registered.session });
     },
   );
 
@@ -203,9 +220,9 @@ export function registerTabletAccessRoutes(
     if (!(await requireMutationOrigin(request, reply, expectedOrigin))) {
       return;
     }
-    const session = readCookie(request.headers.cookie, TABLET_COOKIE) ?? '';
-    if (session) {
-      access.removeDeviceBySession(session);
+    const resolved = resolveTabletSession(request.headers, (session) => access.authorized(session));
+    if (resolved) {
+      access.removeDeviceBySession(resolved.session);
     }
     const sameSite = tabletSameSite(request.headers['user-agent']);
 

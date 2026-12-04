@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'preact/hooks';
 import { validateDashboard } from '@everdash/contracts/config/validate';
+import { applyTabletSessionHeader } from '@everdash/dashboard/shared/auth/tabletSession';
 import {
   clearOfflineRuntimeConfig,
   runtimeConfigStorageKey,
@@ -46,6 +47,7 @@ function bootstrap(): Promise<Bootstrap> {
     xhr.open('GET', 'api/bootstrap');
     xhr.timeout = 10_000;
     xhr.setRequestHeader('Accept', 'application/json');
+    applyTabletSessionHeader(xhr);
     xhr.addEventListener('load', () => {
       let body: unknown;
       try {

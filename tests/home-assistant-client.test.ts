@@ -1,5 +1,9 @@
 import assert from 'node:assert/strict';
 import test, { afterEach } from 'node:test';
+import {
+  clearTabletSession,
+  saveTabletSession,
+} from '@everdash/dashboard/shared/auth/tabletSession';
 import { createClient } from '@everdash/dashboard/shared/home-assistant/client';
 
 class FakeXmlHttpRequest {
@@ -57,7 +61,8 @@ class FakeXmlHttpRequest {
 
 const originalXhr = globalThis.XMLHttpRequest;
 
-afterEach(() => {
+afterEach(async () => {
+  await clearTabletSession();
   globalThis.XMLHttpRequest = originalXhr;
   FakeXmlHttpRequest.requests = [];
 });
@@ -141,4 +146,16 @@ test('distinguishes a Home Assistant credential failure from a device pairing fa
   const pairingFailure = client.getStates();
   FakeXmlHttpRequest.requests[1].respond(401, { code: 'UNAUTHORIZED' });
   await assert.rejects(pairingFailure, /not paired or authorized/);
+});
+
+test('attaches the tablet backup session header when a device session is stored', async () => {
+  installFakeXhr();
+  const token = `${'a'.repeat(32)}.${'b'.repeat(32)}.${'c'.repeat(64)}`;
+  await saveTabletSession(token);
+  const client = createClient();
+  const pending = client.getStates();
+  const request = FakeXmlHttpRequest.requests[0];
+  assert.equal(request.headers.get('x-everdash-device'), token);
+  request.respond(200, []);
+  await pending;
 });

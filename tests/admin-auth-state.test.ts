@@ -11,6 +11,9 @@ import {
   clearTabletCookie,
   tabletSameSite,
   readCookie,
+  readTabletSessionHeader,
+  resolveTabletSession,
+  TABLET_COOKIE_MAX_AGE,
 } from '../apps/server/src/auth/admin-cookies';
 
 const input = {
@@ -101,17 +104,46 @@ test('cookies have scoped security attributes and reject ambiguous or unsafe val
   assert.equal(readCookie('everdash_oauth=bad%20value', 'everdash_oauth'), null);
   assert.equal(readCookie('everdash_oauth=one=two', 'everdash_oauth'), null);
   assert.throws(() => adminCookie('bad;value', false));
+  const fixedNow = Date.UTC(2026, 11, 4, 12, 0, 0);
+  const expectedExpires = new Date(fixedNow + TABLET_COOKIE_MAX_AGE * 1000).toUTCString();
   assert.equal(
-    tabletCookie('dev.nonce.sig', true),
-    'everdash_tablet=dev.nonce.sig; Path=/api; HttpOnly; SameSite=Lax; Max-Age=315360000; Secure',
+    tabletCookie('dev.nonce.sig', true, 'Lax', fixedNow),
+    `everdash_tablet=dev.nonce.sig; Path=/api; HttpOnly; SameSite=Lax; Max-Age=${TABLET_COOKIE_MAX_AGE}; Expires=${expectedExpires}; Secure`,
   );
   assert.equal(
-    tabletCookie('dev.nonce.sig', false, null),
-    'everdash_tablet=dev.nonce.sig; Path=/api; HttpOnly; Max-Age=315360000',
+    tabletCookie('dev.nonce.sig', false, null, fixedNow),
+    `everdash_tablet=dev.nonce.sig; Path=/api; HttpOnly; Max-Age=${TABLET_COOKIE_MAX_AGE}; Expires=${expectedExpires}`,
   );
   assert.equal(
     clearTabletCookie(true, null),
-    'everdash_tablet=; Path=/api; HttpOnly; Max-Age=0; Secure',
+    'everdash_tablet=; Path=/api; HttpOnly; Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Secure',
+  );
+  assert.equal(readTabletSessionHeader('dev.nonce.sig'), 'dev.nonce.sig');
+  assert.equal(readTabletSessionHeader('  dev.nonce.sig  '), 'dev.nonce.sig');
+  assert.equal(readTabletSessionHeader(['dev.nonce.sig']), null);
+  assert.equal(readTabletSessionHeader('bad value'), null);
+  assert.equal(readTabletSessionHeader(undefined), null);
+
+  assert.deepEqual(
+    resolveTabletSession(
+      { cookie: 'everdash_tablet=good.cookie.sig', 'x-everdash-device': 'good.header.sig' },
+      (session) => session === 'good.cookie.sig' || session === 'good.header.sig',
+    ),
+    { session: 'good.cookie.sig', fromCookie: true },
+  );
+  assert.deepEqual(
+    resolveTabletSession(
+      { cookie: 'everdash_tablet=stale.cookie.sig', 'x-everdash-device': 'good.header.sig' },
+      (session) => session === 'good.header.sig',
+    ),
+    { session: 'good.header.sig', fromCookie: false },
+  );
+  assert.equal(
+    resolveTabletSession(
+      { cookie: 'everdash_tablet=stale.cookie.sig', 'x-everdash-device': 'bad.header.sig' },
+      () => false,
+    ),
+    null,
   );
   assert.equal(
     tabletSameSite(

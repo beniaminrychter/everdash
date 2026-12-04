@@ -7,6 +7,10 @@ import {
   resolveTheme,
 } from '@everdash/dashboard/features/settings/data/preferences';
 import type { Preferences } from '@everdash/dashboard/features/settings/data/preferences';
+import {
+  isValidTabletSessionToken,
+  saveTabletSession,
+} from '@everdash/dashboard/shared/auth/tabletSession';
 import { detectDeviceType, detectScreenSize } from './deviceInfo';
 import { hardReload } from './hardReload';
 import { usePreventZoom } from './hooks/usePreventZoom';
@@ -136,7 +140,23 @@ function RegistrationPad({
       setCode('');
 
       if (request.status === 200) {
-        onRegistered();
+        let sessionToken: unknown;
+
+        try {
+          const body: unknown = JSON.parse(request.responseText);
+
+          if (typeof body === 'object' && body !== null && 'sessionToken' in body) {
+            sessionToken = body.sessionToken;
+          }
+        } catch {
+          sessionToken = undefined;
+        }
+
+        if (isValidTabletSessionToken(sessionToken)) {
+          void saveTabletSession(sessionToken).then(onRegistered, onRegistered);
+        } else {
+          onRegistered();
+        }
 
         return;
       }
