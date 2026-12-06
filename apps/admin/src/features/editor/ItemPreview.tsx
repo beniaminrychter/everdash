@@ -1,5 +1,5 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import * as m from '@everdash/ui/i18n/paraglide/messages.js';
 import { useDraft } from '@/app/DraftContext';
 import { CanvasIsland } from './CanvasIsland';
@@ -42,40 +42,45 @@ const forcedValues: Record<string, Partial<Record<PreviewState, string>>> = {
 
 const noValues: Partial<Record<PreviewState, string>> = {};
 
-/** The grid cells of the preview: each card, sized by its share of the row. */
-const cardCells = '[style*="grid-column"]';
+/** Rendered preview items whose width determines whether horizontal scrolling is needed. */
+const previewItems = '[style*="grid-column"], [data-sensor]';
 
 /**
- * A tablet-width row, so the share of the row a card takes (1/4, 1/2, 1/1) is true to size. The
- * card is shown at its natural size, and the whole row is scaled down only when the card is wider
- * than the pane.
+ * A tablet-width row inside a scrollable area, so a card's share of the row (1/4, 1/2, 1/1) is
+ * shown at its natural size without scaling. Trailing empty columns of the 12-column row are
+ * trimmed so horizontal scrolling appears only when the item itself overflows the pane.
  */
-function ScaledStage({ children }: { children: ReactNode }) {
-  const outer = useRef<HTMLDivElement>(null);
-  const inner = useRef<HTMLDivElement>(null);
-  const [scale, setScale] = useState(1);
-  const [height, setHeight] = useState(0);
+function PreviewStage({ children }: { children: ReactNode }) {
+  const stage = useRef<HTMLDivElement>(null);
+  const [contentWidth, setContentWidth] = useState<number | undefined>(undefined);
 
   useLayoutEffect(() => {
-    const frame = outer.current;
-    const content = inner.current;
+    const content = stage.current;
 
-    if (!frame || !content) {
+    if (!content) {
       return;
     }
 
     const measure = () => {
-      const box = content.getBoundingClientRect();
-      // Rectangles include the current scale; the card's width at natural size is what matters.
-      const current = box.width / stageWidth || 1;
-      let needed = 0;
+      const canvas = content.querySelector('[data-canvas-preview]');
 
-      for (const cell of content.querySelectorAll(cardCells)) {
-        needed = Math.max(needed, (cell.getBoundingClientRect().right - box.left) / current);
+      if (!canvas) {
+        setContentWidth(undefined);
+
+        return;
       }
 
-      setScale(needed > 0 ? Math.round(Math.min(1, frame.clientWidth / needed) * 1000) / 1000 : 1);
-      setHeight(content.offsetHeight);
+      const box = content.getBoundingClientRect();
+      const main = canvas.querySelector('main');
+      const paddingRight = main ? getComputedStyle(main).paddingRight : '';
+      const padRight = paddingRight.endsWith('px') ? Number(paddingRight.slice(0, -2)) || 0 : 0;
+      let needed = 0;
+
+      for (const item of canvas.querySelectorAll(previewItems)) {
+        needed = Math.max(needed, item.getBoundingClientRect().right - box.left);
+      }
+
+      setContentWidth(needed > 0 ? Math.min(stageWidth, Math.ceil(needed + padRight)) : undefined);
     };
 
     measure();
@@ -83,7 +88,6 @@ function ScaledStage({ children }: { children: ReactNode }) {
     const resized = new ResizeObserver(measure);
     const changed = new MutationObserver(measure);
 
-    resized.observe(frame);
     resized.observe(content);
     // A change of size moves a card's grid span without resizing the stage itself.
     changed.observe(content, {
@@ -100,13 +104,18 @@ function ScaledStage({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <div ref={outer} className="w-full overflow-hidden" style={{ height: height * scale }}>
+    <div data-preview-scroll="" className="min-h-0 min-w-0 overflow-auto">
       <div
-        ref={inner}
-        className="[&_[data-testid=empty-view]]:hidden"
-        style={{ width: stageWidth, transform: `scale(${scale})`, transformOrigin: 'top left' }}
+        className="min-w-full overflow-hidden"
+        style={contentWidth === undefined ? undefined : { width: contentWidth }}
       >
-        {children}
+        <div
+          ref={stage}
+          style={{ '--preview-stage-width': `${stageWidth}px` } as CSSProperties}
+          className="[&_[data-testid=empty-view]]:hidden [&:has([data-canvas-preview])]:w-[var(--preview-stage-width)] [&:not(:has([data-canvas-preview]))]:p-5"
+        >
+          {children}
+        </div>
       </div>
     </div>
   );
@@ -142,9 +151,11 @@ export function ItemPreview() {
   }
 
   return (
-    <div className="flex min-h-0 flex-col gap-4 p-5">
-      <div className="text-xs font-medium text-slate-600">{m.admin_editor_preview()}</div>
-      <ScaledStage>
+    <div className="flex min-h-0 flex-col">
+      <div className="shrink-0 px-5 pt-5 text-xs font-medium text-slate-600">
+        {m.admin_editor_preview()}
+      </div>
+      <PreviewStage>
         <CanvasIsland
           document={document}
           viewId={state.viewId}
@@ -153,9 +164,9 @@ export function ItemPreview() {
           forcedStates={forcedStates}
           onMessage={ignoreMessage}
         />
-      </ScaledStage>
+      </PreviewStage>
       {entity && (
-        <fieldset className="flex flex-wrap items-center gap-2">
+        <fieldset className="flex shrink-0 flex-wrap items-center gap-2 px-5 pt-2 pb-5">
           <legend className="sr-only">{m.admin_editor_preview_state()}</legend>
           <span className="text-xs text-slate-600" aria-hidden="true">
             {m.admin_editor_show_as()}

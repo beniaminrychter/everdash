@@ -1063,21 +1063,31 @@ try {
   const editorButton = (name) => editor.getByRole('button', { name, exact: true });
   const clockLayer = dialogPage.getByRole('button', { name: 'Select Time and date', exact: true });
 
-  // The preview shows the share of the row the card takes.
+  // The preview shows the share of the row the card takes without scaling.
   await dialogPage.getByRole('button', { name: 'Select Forecast', exact: true }).click();
   const forecast = editor.locator('[data-canvas-preview] [data-card="weather"]');
+  const previewScroll = editor.locator('[data-preview-scroll]');
   const sizes = editor.getByRole('group', { name: 'Size', exact: true });
   await sizes.getByRole('button', { name: '1/1', exact: true }).click();
   await expect(forecast).toBeVisible();
-  // A card wider than the pane is scaled down to fit; one that fits is shown at its natural size.
+  // Cards stay at their natural size and scroll inside the preview area when wider than the pane.
   const widthReduction = () =>
     forecast.evaluate((element) => element.offsetWidth - element.getBoundingClientRect().width);
-  await expect.poll(widthReduction).toBeGreaterThan(1);
-  await expect(forecast).toBeInViewport({ ratio: 0.99 });
+  const horizontalOverflow = () =>
+    previewScroll.evaluate((element) => element.scrollWidth - element.clientWidth);
+  await expect.poll(widthReduction).toBeCloseTo(0, 0);
+  await expect.poll(horizontalOverflow).toBeGreaterThan(20);
+  const scrolledLeft = await previewScroll.evaluate((element) => {
+    element.scrollLeft = element.scrollWidth;
+
+    return element.scrollLeft;
+  });
+  expect(scrolledLeft).toBeGreaterThan(20);
   const fullWidth = (await forecast.boundingBox()).width;
   await sizes.getByRole('button', { name: '1/4', exact: true }).click();
   await expect.poll(async () => (await forecast.boundingBox()).width).toBeLessThan(fullWidth / 2);
   await expect.poll(widthReduction).toBeCloseTo(0, 0);
+  await expect.poll(horizontalOverflow).toBeLessThanOrEqual(0);
   await editorButton('Cancel').click();
   await expect(editor).toHaveCount(0);
   await expect(editorSave).toBeDisabled();

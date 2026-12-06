@@ -39,7 +39,7 @@ export function InspectorPanel({
           {children}
         </div>
         {preview && (
-          <div className="order-first shrink-0 bg-[#e4eaf1] text-slate-900 md:order-none md:flex-1 md:overflow-y-auto">
+          <div className="order-first flex max-h-[40dvh] min-h-0 min-w-0 shrink-0 flex-col bg-[#e4eaf1] text-slate-900 md:order-none md:max-h-none md:flex-1">
             <ItemPreview />
           </div>
         )}
