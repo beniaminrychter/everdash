@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.2
+
+- Persist tablet registration across iOS standalone PWA reboots and cold restarts by setting explicit cookie expiry with a 400-day sliding lifetime, mirroring the signed device token across `localStorage`, `IndexedDB`, and `CacheStorage`, and automatically re-issuing the session cookie via the `X-EverDash-Device` header.
+- Keep admin card edit previews at natural tablet size inside a scrollable container instead of scaling wide cards down.
+- Apply device safe-area inset padding across standard and fullscreen modals (including headerless fullscreen sheets and narrow mobile viewports) so modal content stays clear of notches and home indicators.
+
 ## 0.6.1
 
 - Replace the Napper time scroll wheel with iOS 12–safe Hour/Minute stepper controls (with press-and-hold repeat and quick offset buttons) so picking timestamps works reliably on legacy Safari without snapping back.
