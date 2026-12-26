@@ -11,7 +11,7 @@ import {
   formatLogDayLabel,
 } from '../../data/format';
 import {
-  buildEditLogCommands,
+  buildEditLogCommand,
   findActiveLog,
   formatIsoWithOffset,
   groupLogsByDay,
@@ -355,7 +355,10 @@ export function NapperModal({
         reloadLogs(false);
       })
       .catch(() => {
-        // Parent displays a toast notification.
+        // Parent displays a toast notification; show what Napper really holds now.
+        if (mounted.current) {
+          reloadLogs(false);
+        }
       })
       .finally(() => {
         if (mounted.current) {
@@ -399,10 +402,10 @@ export function NapperModal({
       return;
     }
 
-    const commands = buildEditLogCommands(entry, editDraft.startMs, editDraft.endMs);
+    const command = buildEditLogCommand(entry, editDraft.startMs, editDraft.endMs);
     setBusyKey(`edit:${entry.id}`);
 
-    void onRunCommands(commands)
+    void onRunCommands([command])
       .then(() => {
         if (!mounted.current) {
           return;
@@ -412,7 +415,10 @@ export function NapperModal({
         reloadLogs(false);
       })
       .catch(() => {
-        // Parent displays a toast notification.
+        // Parent displays a toast notification; show what Napper really holds now.
+        if (mounted.current) {
+          reloadLogs(false);
+        }
       })
       .finally(() => {
         if (mounted.current) {
@@ -447,7 +453,10 @@ export function NapperModal({
         reloadLogs(false);
       })
       .catch(() => {
-        // Parent displays a toast notification.
+        // Parent displays a toast notification; show what Napper really holds now.
+        if (mounted.current) {
+          reloadLogs(false);
+        }
       })
       .finally(() => {
         if (mounted.current) {

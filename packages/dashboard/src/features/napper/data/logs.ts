@@ -204,45 +204,25 @@ export function findActiveLog(
 }
 
 /**
- * Builds the sequence of ha-napper service calls needed to change an existing log's timestamp(s).
- * ha-napper has no update_log service, so edits delete the existing log and re-create it.
+ * Builds the ha-napper call that changes an existing log's timestamp(s) in place.
+ * Never delete and re-create a log instead: a failure part-way would lose the entry.
  */
-export function buildEditLogCommands(
+export function buildEditLogCommand(
   entry: NapperLogEntry,
   nextStartMs: number,
   nextEndMs?: number,
-): NapperCommand[] {
-  const remove: NapperCommand = {
-    domain: 'napper',
-    service: 'delete_log',
-    data: { log_id: entry.id },
-  };
-  const startIso = formatIsoWithOffset(nextStartMs);
+): NapperCommand {
+  const start = formatIsoWithOffset(nextStartMs);
 
-  if (entry.category === 'WOKE_UP') {
-    return [remove, { domain: 'napper', service: 'log_wake_up', data: { timestamp: startIso } }];
-  }
-
-  if (entry.category === 'BED_TIME') {
-    return [remove, { domain: 'napper', service: 'log_bedtime', data: { timestamp: startIso } }];
-  }
-
-  if (entry.isOpen) {
-    return [
-      remove,
-      { domain: 'napper', service: 'log_sleep_start', data: { timestamp: startIso } },
-    ];
+  if (entry.category !== 'NAP' || entry.isOpen) {
+    return { domain: 'napper', service: 'update_log', data: { log_id: entry.id, start } };
   }
 
   const endMs = Math.max(nextStartMs, nextEndMs ?? entry.endMs ?? nextStartMs);
 
-  return [
-    remove,
-    { domain: 'napper', service: 'log_sleep_start', data: { timestamp: startIso } },
-    {
-      domain: 'napper',
-      service: 'log_sleep_end',
-      data: { log_id: 'current', timestamp: formatIsoWithOffset(endMs) },
-    },
-  ];
+  return {
+    domain: 'napper',
+    service: 'update_log',
+    data: { log_id: entry.id, start, end: formatIsoWithOffset(endMs) },
+  };
 }

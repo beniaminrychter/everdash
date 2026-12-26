@@ -40,6 +40,15 @@ export type NapperCommand =
     }
   | {
       domain: 'napper';
+      service: 'update_log';
+      data: {
+        log_id: string;
+        start: string;
+        end?: string;
+      };
+    }
+  | {
+      domain: 'napper';
       service: 'delete_log';
       data: {
         log_id: string;

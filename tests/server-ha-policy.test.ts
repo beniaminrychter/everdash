@@ -305,6 +305,31 @@ test('exposes configured napper entities and allows only supported napper sleep 
     { log_id: 'log-123' },
   );
 
+  const edit = {
+    end: '2026-11-29T11:20:00.000+01:00',
+    log_id: 'log-123',
+    start: '2026-11-29T10:05:00.000+01:00',
+  };
+  assert.deepEqual(validateServiceCommand('napper', 'update_log', edit, withNapper.config), edit);
+  assert.deepEqual(
+    validateServiceCommand(
+      'napper',
+      'update_log',
+      { log_id: 'log-123', start: edit.start },
+      withNapper.config,
+    ),
+    { log_id: 'log-123', start: edit.start },
+  );
+  for (const invalid of [
+    { start: edit.start },
+    { log_id: 'log-123' },
+    { ...edit, start: 'yesterday' },
+    { ...edit, end: 'later' },
+    { ...edit, extra: true },
+  ]) {
+    assert.throws(() => validateServiceCommand('napper', 'update_log', invalid, withNapper.config));
+  }
+
   assert.throws(() => validateServiceCommand('napper', 'log_feeding', {}, withNapper.config));
   assert.throws(() => validateServiceCommand('napper', 'delete_log', {}, withNapper.config));
   assert.throws(() =>

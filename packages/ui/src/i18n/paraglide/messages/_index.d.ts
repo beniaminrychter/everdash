@@ -4447,6 +4447,34 @@ export const tablet_napper_entries_load_error: ((inputs?: Tablet_Napper_Entries_
 /**
 * | output |
 * | --- |
+* | "Another nap is still open. End it first." |
+*
+*/
+export const tablet_napper_error_conflict: ((inputs?: Tablet_Napper_Error_ConflictInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_Napper_Error_ConflictInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "This entry no longer exists." |
+*
+*/
+export const tablet_napper_error_log_missing: ((inputs?: Tablet_Napper_Error_Log_MissingInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_Napper_Error_Log_MissingInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "This nap has already ended." |
+*
+*/
+export const tablet_napper_error_nap_ended: ((inputs?: Tablet_Napper_Error_Nap_EndedInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_Napper_Error_Nap_EndedInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Editing entries needs ha-napper 0.3.0 or newer." |
+*
+*/
+export const tablet_napper_error_update_required: ((inputs?: Tablet_Napper_Error_Update_RequiredInputs, options?: { locale?: "en" | "pl" }) => LocalizedString) & __ParaglideMessageMetadata<Tablet_Napper_Error_Update_RequiredInputs, { locale?: "en" | "pl" }, {}>;
+/**
+* | output |
+* | --- |
 * | "Expected end" |
 *
 */
@@ -6270,6 +6298,10 @@ export type Tablet_Napper_End_NapInputs = {};
 export type Tablet_Napper_End_TimeInputs = {};
 export type Tablet_Napper_Ends_TimeInputs = { time: NonNullable<unknown> };
 export type Tablet_Napper_Entries_Load_ErrorInputs = {};
+export type Tablet_Napper_Error_ConflictInputs = {};
+export type Tablet_Napper_Error_Log_MissingInputs = {};
+export type Tablet_Napper_Error_Nap_EndedInputs = {};
+export type Tablet_Napper_Error_Update_RequiredInputs = {};
 export type Tablet_Napper_Expected_EndInputs = {};
 export type Tablet_Napper_Expected_LengthInputs = {};
 export type Tablet_Napper_HourInputs = {};

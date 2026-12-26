@@ -37,6 +37,10 @@ test('service failures translate at the UI boundary without changing entity name
     'Nie udało się zaktualizować Living room.',
   );
   assert.equal(
+    translateMessage('Another nap is still open. End it first.', t),
+    'Inna drzemka wciąż trwa. Najpierw ją zakończ.',
+  );
+  assert.equal(
     translateMessage('Home Assistant request failed (HTTP 503).', t),
     'Błąd zapytania do Home Assistant (HTTP 503).',
   );
