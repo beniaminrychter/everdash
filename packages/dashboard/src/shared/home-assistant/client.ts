@@ -30,6 +30,27 @@ export class HomeAssistantError extends Error {
 export type HomeAssistantClient = CatalogApi & ClimateApi & NapperApi;
 export type HomeAssistantClientFactory = (baseUrl?: string) => HomeAssistantClient;
 
+/** Reads the reason EverDash gives for a rejected Napper change, if the response carries one. */
+function napperFailure(responseText: string): string | null {
+  try {
+    const body: unknown = JSON.parse(responseText);
+    if (
+      typeof body === 'object' &&
+      body !== null &&
+      'code' in body &&
+      typeof body.code === 'string' &&
+      body.code.indexOf('NAPPER_') === 0 &&
+      'message' in body &&
+      typeof body.message === 'string'
+    ) {
+      return body.message;
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
 export function createClient(baseUrl = ''): HomeAssistantClient {
   const requests = new Set<XMLHttpRequest>();
 
@@ -86,7 +107,11 @@ export function createClient(baseUrl = ''): HomeAssistantClient {
           return;
         }
         if (xhr.status < 200 || xhr.status >= 300) {
-          fail(`Home Assistant request failed (HTTP ${xhr.status}).`, xhr.status);
+          fail(
+            napperFailure(xhr.responseText) ??
+              `Home Assistant request failed (HTTP ${xhr.status}).`,
+            xhr.status,
+          );
           return;
         }
         try {

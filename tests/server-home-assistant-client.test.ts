@@ -141,3 +141,72 @@ test('rejects responses that exceed the configured bound', async () => {
   });
   await assert.rejects(client.getStates(), { statusCode: 502, code: 'HA_RESPONSE_TOO_LARGE' });
 });
+
+test('explains why Napper rejected a change without exposing other upstream messages', async () => {
+  const cases: [string, string, number, string, string][] = [
+    [
+      'log_sleep_start',
+      'Napper rejected the log because of a conflict; another nap may still be open',
+      500,
+      'NAPPER_CONFLICT',
+      'Another nap is still open. End it first.',
+    ],
+    [
+      'log_sleep_start',
+      "API request failed: 409, message='Conflict', url='https://napper.invalid/logs/secret-id'",
+      500,
+      'NAPPER_CONFLICT',
+      'Another nap is still open. End it first.',
+    ],
+    [
+      'log_sleep_end',
+      'Log nap-1 is not an open nap; use update_log to change it',
+      400,
+      'NAPPER_NAP_ENDED',
+      'This nap has already ended.',
+    ],
+    [
+      'update_log',
+      'No log found with id nap-1',
+      400,
+      'NAPPER_LOG_MISSING',
+      'This entry no longer exists.',
+    ],
+    [
+      'update_log',
+      '400: Bad Request',
+      400,
+      'NAPPER_UPDATE_REQUIRED',
+      'Editing entries needs ha-napper 0.3.0 or newer.',
+    ],
+    [
+      'delete_log',
+      'Token private-value was rejected',
+      500,
+      'HA_UPSTREAM_ERROR',
+      'Home Assistant request failed.',
+    ],
+  ];
+
+  for (const [service, upstream, status, code, message] of cases) {
+    const client = createSupervisorHomeAssistant({
+      token: 'fixture-token',
+      request: async () =>
+        upstream.startsWith('400:')
+          ? new Response(upstream, { status })
+          : Response.json({ message: upstream }, { status }),
+    });
+    await assert.rejects(client.callService('napper', service, {}), {
+      code,
+      message,
+      statusCode: status,
+    });
+  }
+
+  const other = createSupervisorHomeAssistant({
+    token: 'fixture-token',
+    request: async () =>
+      Response.json({ message: 'another nap may still be open' }, { status: 500 }),
+  });
+  await assert.rejects(other.callService('light', 'turn_on', {}), { code: 'HA_UPSTREAM_ERROR' });
+});

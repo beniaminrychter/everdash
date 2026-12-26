@@ -112,7 +112,7 @@ function assertEntity(
 const ISO_TIMESTAMP_PATTERN =
   /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,3})?)?(?:Z|[+-]\d{2}:\d{2})$/;
 
-function validateOptionalNapperTimestamp(value: unknown): string | undefined {
+function validateOptionalNapperTimestamp(value: unknown, field = 'timestamp'): string | undefined {
   if (value === undefined) {
     return undefined;
   }
@@ -123,7 +123,7 @@ function validateOptionalNapperTimestamp(value: unknown): string | undefined {
     !ISO_TIMESTAMP_PATTERN.test(value) ||
     !Number.isFinite(Date.parse(value))
   ) {
-    throw new PolicyError('timestamp must be a valid ISO 8601 date-time string.');
+    throw new PolicyError(`${field} must be a valid ISO 8601 date-time string.`);
   }
 
   return value;
@@ -250,6 +250,7 @@ export function validateServiceCommand(
       'log_sleep_end',
       'log_bedtime',
       'log_wake_up',
+      'update_log',
       'delete_log',
       'get_logs',
     ].includes(service)
@@ -277,6 +278,18 @@ export function validateServiceCommand(
         throw new PolicyError('log_id must be a non-empty string of at most 128 characters.');
       }
       return { log_id: input.log_id };
+    }
+    if (service === 'update_log') {
+      assertKeys(input, ['log_id', 'start', 'end']);
+      if (typeof input.log_id !== 'string' || !input.log_id.trim() || input.log_id.length > 128) {
+        throw new PolicyError('log_id must be a non-empty string of at most 128 characters.');
+      }
+      const start = validateOptionalNapperTimestamp(input.start, 'start');
+      const end = validateOptionalNapperTimestamp(input.end, 'end');
+      if (start === undefined) {
+        throw new PolicyError('start is required.');
+      }
+      return { log_id: input.log_id, start, ...(end !== undefined ? { end } : {}) };
     }
     if (service === 'log_sleep_end') {
       assertKeys(input, ['log_id', 'timestamp']);

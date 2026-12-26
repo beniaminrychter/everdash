@@ -9,7 +9,7 @@ import {
   primaryAwakeAction,
 } from '@everdash/dashboard/features/napper/data/model';
 import {
-  buildEditLogCommands,
+  buildEditLogCommand,
   findActiveLog,
   formatIsoWithOffset,
   groupLogsByDay,
@@ -298,7 +298,7 @@ test('selects primary awake action and includes optional timestamp on commands',
   });
 });
 
-test('parses napper logs, finds active sleep logs, and builds edit command sequences', () => {
+test('parses napper logs, finds active sleep logs, and builds in-place edit commands', () => {
   const raw = {
     service_response: {
       count: 5,
@@ -361,36 +361,30 @@ test('parses napper logs, finds active sleep logs, and builds edit command seque
 
   // Edit sequences: open nap deletes + re-starts; closed nap deletes + starts + ends; bedtime deletes + re-logs
   const newStart = Date.parse('2026-11-29T13:50:00Z');
-  const openEdit = buildEditLogCommands(logs[0], newStart);
-  assert.deepEqual(openEdit, [
-    { domain: 'napper', service: 'delete_log', data: { log_id: 'nap-open' } },
-    {
-      domain: 'napper',
-      service: 'log_sleep_start',
-      data: { timestamp: formatIsoWithOffset(newStart) },
-    },
-  ]);
+  assert.deepEqual(buildEditLogCommand(logs[0], newStart), {
+    domain: 'napper',
+    service: 'update_log',
+    data: { log_id: 'nap-open', start: formatIsoWithOffset(newStart) },
+  });
 
   const closedStart = Date.parse('2026-11-29T10:05:00Z');
   const closedEnd = Date.parse('2026-11-29T11:20:00Z');
-  const closedEdit = buildEditLogCommands(logs[1], closedStart, closedEnd);
-  assert.deepEqual(closedEdit, [
-    { domain: 'napper', service: 'delete_log', data: { log_id: 'nap-closed' } },
-    {
-      domain: 'napper',
-      service: 'log_sleep_start',
-      data: { timestamp: formatIsoWithOffset(closedStart) },
+  assert.deepEqual(buildEditLogCommand(logs[1], closedStart, closedEnd), {
+    domain: 'napper',
+    service: 'update_log',
+    data: {
+      log_id: 'nap-closed',
+      start: formatIsoWithOffset(closedStart),
+      end: formatIsoWithOffset(closedEnd),
     },
-    {
-      domain: 'napper',
-      service: 'log_sleep_end',
-      data: { log_id: 'current', timestamp: formatIsoWithOffset(closedEnd) },
-    },
-  ]);
+  });
 
-  const bedtimeEdit = buildEditLogCommands(withBedtime[0], Date.parse('2026-11-29T19:15:00Z'));
-  assert.equal(bedtimeEdit[0].service, 'delete_log');
-  assert.equal(bedtimeEdit[1].service, 'log_bedtime');
+  const bedtime = Date.parse('2026-11-29T19:15:00Z');
+  assert.deepEqual(buildEditLogCommand(withBedtime[0], bedtime), {
+    domain: 'napper',
+    service: 'update_log',
+    data: { log_id: withBedtime[0].id, start: formatIsoWithOffset(bedtime) },
+  });
 });
 
 test('groups napper logs strictly by calendar day with today first', () => {

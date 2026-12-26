@@ -148,6 +148,27 @@ test('distinguishes a Home Assistant credential failure from a device pairing fa
   await assert.rejects(pairingFailure, /not paired or authorized/);
 });
 
+test('shows the reason for a rejected Napper change and hides other server messages', async () => {
+  installFakeXhr();
+  const client = createClient();
+  const command = {
+    data: { log_id: 'nap-1' },
+    domain: 'napper',
+    service: 'delete_log',
+  } as const;
+
+  const rejected = client.callNapper(command);
+  FakeXmlHttpRequest.requests[0].respond(500, {
+    code: 'NAPPER_CONFLICT',
+    message: 'Another nap is still open. End it first.',
+  });
+  await assert.rejects(rejected, { message: 'Another nap is still open. End it first.' });
+
+  const failed = client.callNapper(command);
+  FakeXmlHttpRequest.requests[1].respond(500, { code: 'HA_UPSTREAM_ERROR', message: 'Internal' });
+  await assert.rejects(failed, { message: 'Home Assistant request failed (HTTP 500).' });
+});
+
 test('attaches the tablet backup session header when a device session is stored', async () => {
   installFakeXhr();
   const token = `${'a'.repeat(32)}.${'b'.repeat(32)}.${'c'.repeat(64)}`;

@@ -82,6 +82,43 @@ function responseError(status: number, headers: IncomingHttpHeaders): HomeAssist
   );
 }
 
+const NAPPER_FAILURES: readonly [RegExp, string, string][] = [
+  [
+    /another nap may still be open|API request failed: 409\b/,
+    'Another nap is still open. End it first.',
+    'NAPPER_CONFLICT',
+  ],
+  [/is not an open nap|^No open nap log found/, 'This nap has already ended.', 'NAPPER_NAP_ENDED'],
+  [/^No log found with id/, 'This entry no longer exists.', 'NAPPER_LOG_MISSING'],
+];
+
+/** Explains known ha-napper rejections; the upstream text itself never leaves the server. */
+function napperError(
+  service: string,
+  status: number,
+  text: string,
+): HomeAssistantUpstreamError | null {
+  let message: unknown;
+  try {
+    ({ message } = JSON.parse(text) as { message?: unknown });
+  } catch {
+    message = undefined;
+  }
+  if (typeof message !== 'string') {
+    // Home Assistant answers an unregistered service with a bare 400.
+    return service === 'update_log' && status === 400
+      ? new HomeAssistantUpstreamError(
+          'Editing entries needs ha-napper 0.3.0 or newer.',
+          status,
+          'NAPPER_UPDATE_REQUIRED',
+        )
+      : null;
+  }
+  const reason = message;
+  const failure = NAPPER_FAILURES.find(([pattern]) => pattern.test(reason));
+  return failure ? new HomeAssistantUpstreamError(failure[1], status, failure[2]) : null;
+}
+
 function validateApiRoot(apiRoot: string): string {
   let url: URL;
   try {
@@ -116,6 +153,7 @@ export function createHomeAssistantClient(
     data?: unknown,
     signal?: AbortSignal,
     retried = false,
+    explainError?: (status: number, text: string) => HomeAssistantUpstreamError | null,
   ): Promise<unknown> {
     const token = options.provider ? await options.provider.get() : null;
     if (signal?.aborted) {
@@ -168,7 +206,7 @@ export function createHomeAssistantClient(
     if (response.status === 401 && token && options.provider && !retried) {
       await response.body?.cancel();
       options.provider.invalidate(token);
-      return call(method, path, data, signal, true);
+      return call(method, path, data, signal, true, explainError);
     }
     if (response.status === 401 && token) {
       throw new HomeAssistantUpstreamError(
@@ -178,6 +216,10 @@ export function createHomeAssistantClient(
       );
     }
     if (!response.ok) {
+      const explained = explainError?.(response.status, await readBoundedResponse(response));
+      if (explained) {
+        throw explained;
+      }
       throw responseError(response.status, Object.fromEntries(response.headers.entries()));
     }
     const contentLength = Number(response.headers.get('content-length') ?? 0);
@@ -223,6 +265,8 @@ export function createHomeAssistantClient(
         `services/${encodeURIComponent(domain)}/${encodeURIComponent(service)}${returnResponse}`,
         data,
         signal,
+        false,
+        domain === 'napper' ? (status, text) => napperError(service, status, text) : undefined,
       );
     },
   };
